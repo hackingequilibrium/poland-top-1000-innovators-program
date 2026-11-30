@@ -4,3 +4,4 @@
 - Keep admin invoice tracking in a separate, admin-only table and component; retain group and per-holder statuses separately so changing invoice type does not lose recorded statuses.
 - Export ticket registrations from paginated fresh reads with one row per holder and a shared group reference; sanitize CSV cells so participant input cannot execute spreadsheet formulas.
 - Derive university filters from university-ticket holder institutions, normalizing case and whitespace; summaries count matching holders and count each group invoice only once to avoid inflated totals.
+- Keep Gala Dinner invitations in an admin-only table; public access must use token-scoped functions, with random invitation tokens in URL fragments and excluded from analytics, so guests cannot browse others' responses.

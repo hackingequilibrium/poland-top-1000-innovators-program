@@ -434,6 +434,33 @@ export type Database = {
         }
         Relationships: []
       }
+      speaker_gala_rsvps_2026: {
+        Row: {
+          attending: boolean | null
+          created_at: string
+          dietary_requirements: string
+          invitation_token: string
+          responded_at: string | null
+          speaker_name: string
+        }
+        Insert: {
+          attending?: boolean | null
+          created_at?: string
+          dietary_requirements?: string
+          invitation_token?: string
+          responded_at?: string | null
+          speaker_name: string
+        }
+        Update: {
+          attending?: boolean | null
+          created_at?: string
+          dietary_requirements?: string
+          invitation_token?: string
+          responded_at?: string | null
+          speaker_name?: string
+        }
+        Relationships: []
+      }
       speaker_suggestions: {
         Row: {
           created_at: string
@@ -672,6 +699,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      confirm_speaker_gala_rsvp_2026: {
+        Args: {
+          p_attending: boolean
+          p_dietary_requirements?: string
+          p_token: string
+        }
+        Returns: {
+          attending: boolean
+          dietary_requirements: string
+          responded_at: string
+          speaker_name: string
+        }[]
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -680,6 +720,15 @@ export type Database = {
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
+      }
+      get_speaker_gala_rsvp_2026: {
+        Args: { p_token: string }
+        Returns: {
+          attending: boolean
+          dietary_requirements: string
+          responded_at: string
+          speaker_name: string
+        }[]
       }
       has_role: {
         Args: {

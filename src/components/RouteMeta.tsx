@@ -113,6 +113,10 @@ const ROUTE_META: Record<string, Meta> = {
     title: "Guest RSVP — TOP 1000 Innovators",
     description: "Guest attendance confirmation for the summit.",
   },
+  "/gala-rsvp": {
+    title: "Gala Dinner RSVP — TOP 1000 Innovators Summit II",
+    description: "Confirm your attendance at the Summit Gala Dinner on December 15, 2026 at the Stanford Faculty Club.",
+  },
   "/unsubscribe": {
     title: "Unsubscribe — TOP 1000 Innovators",
     description: "Manage your email preferences.",
@@ -155,6 +159,12 @@ const RouteMeta = () => {
     setMeta('meta[property="og:description"]', "property", "og:description", meta.description);
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", meta.title);
     setMeta('meta[name="twitter:description"]', "name", "twitter:description", meta.description);
+    if (path === "/gala-rsvp") {
+      setMeta('meta[name="robots"]', "name", "robots", "noindex, nofollow");
+    } else {
+      const robots = document.head.querySelector('meta[name="robots"]');
+      if (robots?.getAttribute("content") === "noindex, nofollow") robots.remove();
+    }
 
     const url = `${window.location.origin}${path}`;
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -170,7 +180,7 @@ const RouteMeta = () => {
     if (typeof gtag === "function") {
       gtag("event", "page_view", {
         page_path: path,
-        page_location: window.location.href,
+        page_location: path === "/gala-rsvp" ? url : window.location.href,
         page_title: meta.title,
       });
     }

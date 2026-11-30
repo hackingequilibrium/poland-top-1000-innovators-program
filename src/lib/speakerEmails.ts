@@ -7,6 +7,7 @@ export type SpeakerEmailInput = {
   locations?: SummitLocation2026[];
   moderators?: ReadonlySet<string>;
   includeGala: boolean;
+  galaRsvpUrl?: string;
 };
 
 export const escapeEmailHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
@@ -88,6 +89,7 @@ export function generateSpeakerEmail({
   locations = [],
   moderators = new Set<string>(),
   includeGala,
+  galaRsvpUrl,
 }: SpeakerEmailInput) {
   const locationMap = locationsByDay(locations);
   const groups = new Map<string, ConfirmedSpeakerSession[]>();
@@ -104,7 +106,7 @@ export function generateSpeakerEmail({
   }).join("");
 
   const galaLocation = locationMap[2];
-  const gala = includeGala ? `<p>We would also be delighted to have you join us for the Summit Gala Dinner on ${escapeEmailHtml(galaLocation.event_date.replace(/,\s*\d{4}$/, ""))}, at 6:45 PM at the ${escapeEmailHtml(galaLocation.venue.replace(", Stanford University", ""))}, ${escapeEmailHtml(galaLocation.address)}.</p>` : "";
+  const gala = includeGala ? `<p>We would also be delighted to have you join us for the Summit Gala Dinner on ${escapeEmailHtml(galaLocation.event_date.replace(/,\s*\d{4}$/, ""))}, at 6:45 PM at the ${escapeEmailHtml(galaLocation.venue.replace(", Stanford University", ""))}, ${escapeEmailHtml(galaLocation.address)}.</p>${galaRsvpUrl ? `<p>Gala Dinner RSVP: <a href="${escapeEmailHtml(galaRsvpUrl)}">${escapeEmailHtml(galaRsvpUrl)}</a></p>` : ""}` : "";
 
   const subject = `TOP 1000 Innovators Summit II – Your ${speaker.sessions.length === 1 ? "Session" : "Sessions"} | December 14–17, 2026`;
   const firstName = speaker.name.trim().split(/\s+/)[0] ?? speaker.name;

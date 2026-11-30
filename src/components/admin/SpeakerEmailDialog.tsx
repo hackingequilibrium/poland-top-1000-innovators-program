@@ -17,6 +17,7 @@ type Props = {
   locations: SummitLocation2026[];
   moderators: ReadonlySet<string>;
   tracking: SpeakerEmailTracking;
+  galaRsvpUrl: string;
   saving: boolean;
   onGalaChange: (checked: boolean) => void;
   onClose: () => void;
@@ -65,7 +66,7 @@ async function copyRichText(element: HTMLElement) {
   return copied;
 }
 
-export function SpeakerEmailDialog({ speaker, affiliations, locations, moderators, tracking, saving, onGalaChange, onClose }: Props) {
+export function SpeakerEmailDialog({ speaker, affiliations, locations, moderators, tracking, galaRsvpUrl, saving, onGalaChange, onClose }: Props) {
   const [subject, setSubject] = useState("");
   const bodyRef = useRef<HTMLDivElement>(null);
   const generated = useMemo(() => generateSpeakerEmail({
@@ -74,7 +75,8 @@ export function SpeakerEmailDialog({ speaker, affiliations, locations, moderator
     locations,
     moderators,
     includeGala: tracking.gala_invitation,
-  }), [speaker, affiliations, locations, moderators, tracking.gala_invitation]);
+    galaRsvpUrl,
+  }), [speaker, affiliations, locations, moderators, tracking.gala_invitation, galaRsvpUrl]);
 
   useEffect(() => {
     setSubject(generated.subject);

@@ -25,3 +25,5 @@
 - [x] Add Jacek Chmielewski to the speakers grid and his photo under the AI for Research Admin workshop.
 - [x] Replace Michał Jaros speaker photo with the supplied portrait.
 - [x] Move Jaros, Kulasek and Rosati to the top row of the speakers grid.
+- [x] Add private personalized Gala Dinner RSVP links to speaker emails and admin.
+- [x] Collect attendance and optional dietary requirements; verify responses read back in admin.
