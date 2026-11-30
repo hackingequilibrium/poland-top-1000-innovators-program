@@ -127,12 +127,14 @@ export const agendaPhotoClasses: Record<string, string> = {
 };
 
 export type AgendaTrack = { title: string; details?: string[]; note?: string };
+export type AgendaSessionType = "opening" | "keynote" | "presentation" | "panel" | "fireside" | "workshop";
 export type AgendaSession = {
   time: string;
   title: string;
   details: string[];
   subtitle?: string;
   tracks?: AgendaTrack[];
+  sessionType?: AgendaSessionType;
 };
 export type AgendaDay = { id: string; day: string; date: string; venue: string; theme: string; sessions: AgendaSession[] };
 
@@ -271,6 +273,7 @@ export const agendaDays: AgendaDay[] = [
       {
         "time": "4:00–4:25 PM",
         "title": "Education for the Future",
+        "sessionType": "panel",
         "details": [
           "Esther Wojcicki",
           "Waldemar Miksa",
@@ -330,6 +333,7 @@ export const agendaDays: AgendaDay[] = [
       {
         "time": "9:50–10:10 AM",
         "title": "Understanding the AI Frontier",
+        "sessionType": "panel",
         "details": [
           "Łukasz Kaiser",
           "Agata Braja"
@@ -345,6 +349,7 @@ export const agendaDays: AgendaDay[] = [
       {
         "time": "10:30–10:50 AM",
         "title": "Defense-Tech Ecosystem",
+        "sessionType": "panel",
         "details": [
           "Adam Januszko",
           "Mike Lyons"
@@ -365,6 +370,7 @@ export const agendaDays: AgendaDay[] = [
       {
         "time": "11:30–11:50 AM",
         "title": "Semiconductors Sovereignty",
+        "sessionType": "panel",
         "details": [
           "Dominik J. Schmidt",
           "Michał Jaros"
@@ -373,6 +379,7 @@ export const agendaDays: AgendaDay[] = [
       {
         "time": "11:50–12:10 PM",
         "title": "Powering AI: The Energy Question",
+        "sessionType": "panel",
         "details": [
           "Piotr D. Moncarz",
           "Stefan Cichowski",
@@ -717,23 +724,40 @@ export const agendaDays: AgendaDay[] = [
   }
 ];
 
-export type ConfirmedSpeaker = { name: string; sessions: { day: string; time: string; title: string }[] };
+export type ConfirmedSpeakerSession = {
+  dayId: string;
+  day: string;
+  date: string;
+  time: string;
+  title: string;
+  participants: string[];
+  sessionType?: AgendaSessionType;
+};
+export type ConfirmedSpeaker = { name: string; sessions: ConfirmedSpeakerSession[] };
 
 // Every person named in a visible agenda row (incl. workshop tracks), A→Z by surname.
 export function confirmedSpeakers(days: AgendaDay[] = agendaDays): ConfirmedSpeaker[] {
   const map = new Map<string, ConfirmedSpeaker>();
-  const add = (name: string, day: AgendaDay, s: AgendaSession, title: string) => {
+  const add = (name: string, day: AgendaDay, s: AgendaSession, title: string, participants: string[]) => {
     if (!(name in agendaPhotos)) return;
     const entry = map.get(name) ?? { name, sessions: [] };
     if (!entry.sessions.some(x => x.day === day.day && x.time === s.time && x.title === title)) {
-      entry.sessions.push({ day: day.day, time: s.time, title });
+      entry.sessions.push({
+        dayId: day.id,
+        day: day.day,
+        date: day.date,
+        time: s.time,
+        title,
+        participants: [...participants],
+        sessionType: s.sessionType,
+      });
     }
     map.set(name, entry);
   };
   for (const day of days) for (const s of day.sessions) {
     if (isHiddenSession(day.id, s)) continue;
-    s.details.forEach(n => add(n, day, s, s.title));
-    s.tracks?.forEach(t => t.details?.forEach(n => add(n, day, s, `${s.title} — ${t.title}`)));
+    s.details.forEach(n => add(n, day, s, s.title, s.details));
+    s.tracks?.forEach(t => t.details?.forEach(n => add(n, day, s, `${s.title} — ${t.title}`, t.details ?? [])));
   }
   const surname = (n: string) => n.trim().split(/\s+/).pop() ?? n;
   const c = new Intl.Collator("en", { sensitivity: "base" });

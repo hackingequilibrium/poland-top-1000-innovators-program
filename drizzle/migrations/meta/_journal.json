@@ -50,6 +50,13 @@
       "when": 1796080745044,
       "tag": "0006_create_summit_locations_2026",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796081061692,
+      "tag": "0007_create_speaker_email_tracking_2026",
+      "breakpoints": true
     }
   ]
 }

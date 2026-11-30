@@ -410,6 +410,30 @@ export type Database = {
         }
         Relationships: []
       }
+      speaker_email_tracking_2026: {
+        Row: {
+          email_sent: boolean
+          gala_invitation: boolean
+          moderator: boolean
+          speaker_name: string
+          updated_at: string
+        }
+        Insert: {
+          email_sent?: boolean
+          gala_invitation?: boolean
+          moderator?: boolean
+          speaker_name: string
+          updated_at?: string
+        }
+        Update: {
+          email_sent?: boolean
+          gala_invitation?: boolean
+          moderator?: boolean
+          speaker_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       speaker_suggestions: {
         Row: {
           created_at: string

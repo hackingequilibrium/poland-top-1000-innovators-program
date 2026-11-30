@@ -930,11 +930,10 @@ const speakers = [
   },
 ];
 
-
-
-
-
-
+// Shared by the admin email generator so participant affiliations have one source of truth.
+export const speakerAffiliations: Record<string, string> = Object.fromEntries(
+  speakers.map((speaker) => [speaker.name, speaker.role]),
+);
 
 // Speakers kept in the list below but not shown on the page. Remove an id here to publish the card again.
 const hiddenSpeakerIds = ["wojciech-balczun"];
