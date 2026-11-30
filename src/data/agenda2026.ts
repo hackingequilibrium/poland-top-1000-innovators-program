@@ -53,6 +53,7 @@ import photo51 from "@/assets/jacek-chmielewski.png.asset.json";
 import photo52 from "@/assets/waldemar-miksa.png.asset.json";
 import photo53 from "@/assets/patrick-consorti.png.asset.json";
 import photo54 from "@/assets/robert-grey.jpg.asset.json";
+import photo55 from "@/assets/michal-adamkiewicz.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
   "Piotr D. Moncarz": photo0.url,
@@ -110,6 +111,7 @@ export const agendaPhotos: Record<string, string> = {
   "Waldemar Miksa": photo52.url,
   "Patrick Consorti": photo53.url,
   "Robert Grey": photo54.url,
+  "Michał Adamkiewicz": photo55.url,
 };
 
 // Per-speaker crop positions so small circular photos match the homepage cards.
@@ -272,7 +274,8 @@ export const agendaDays: AgendaDay[] = [
         "details": [
           "Esther Wojcicki",
           "Waldemar Miksa",
-          "Michał Wyrębkowski"
+          "Michał Wyrębkowski",
+          "Michał Adamkiewicz"
         ]
       },
       {
