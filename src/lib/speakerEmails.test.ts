@@ -35,16 +35,15 @@ test("conditional introductions follow session type and explicit moderator statu
   assert.match(speakerIntroduction({ name: "Hamid Farzaneh", sessions: [baseSession, { ...baseSession, time: "10:30–10:50 AM" }] }), /several sessions/);
 });
 
-test("panel emails identify moderators and other participants with affiliations, excluding the recipient", () => {
+test("panel emails escape dynamic session titles", () => {
   const { html } = generateSpeakerEmail({
-    speaker: oneSessionSpeaker(baseSession),
+    speaker: oneSessionSpeaker({ ...baseSession, title: "Panel: AI <Safety> & Security" }),
     affiliations,
     moderators: new Set(["Agata Braja"]),
     includeGala: false,
   });
-  assert.match(html, /Moderator: <strong>Agata Braja<\/strong> — Program Director, PolSV/);
-  assert.match(html, /Other participants: <strong>Michał Majerczak<\/strong> — Founder &amp; CEO, Actaware/);
-  assert.doesNotMatch(html, /Other participants:[\s\S]*?<strong>Hamid Farzaneh<\/strong>/);
+  assert.match(html, /AI &lt;Safety&gt; &amp; Security/);
+  assert.doesNotMatch(html, /<Safety>/);
 });
 
 test("multiple sessions on one day are chronological and share one venue block", () => {
@@ -56,22 +55,22 @@ test("multiple sessions on one day are chronological and share one venue block",
     ],
   };
   const { html } = generateSpeakerEmail({ speaker, affiliations, includeGala: false });
-  assert.equal((html.match(/<strong>Venue:<\/strong>/g) ?? []).length, 1);
+  assert.equal((html.match(/Venue:/g) ?? []).length, 1);
   assert.ok(html.indexOf("Earlier session") < html.indexOf("Later session"));
+  assert.ok(html.indexOf("Later session") < html.indexOf("Venue:"));
 });
 
 test("the Gala Dinner invitation is included by default and can be excluded", () => {
   const included = generateSpeakerEmail({ speaker: oneSessionSpeaker(baseSession), affiliations, includeGala: true }).html;
   const excluded = generateSpeakerEmail({ speaker: oneSessionSpeaker(baseSession), affiliations, includeGala: false }).html;
   assert.match(included, /Summit Gala Dinner/);
-  assert.match(included, /Networking Reception:<\/strong> 6:00–6:45 PM/);
-  assert.match(included, /Gala Dinner:<\/strong> 6:45–8:45 PM/);
+  assert.match(included, /Tuesday, December 15, at 6:45 PM/);
   assert.doesNotMatch(excluded, /We would also be delighted to have you join us for the Summit Gala Dinner/);
 });
 
-test("generated emails escape participant input and keep map links clickable", () => {
+test("generated emails escape participant input and keep the agenda link clickable", () => {
   const session = { ...baseSession, title: "Panel: AI <Safety> & Security" };
   const { html } = generateSpeakerEmail({ speaker: oneSessionSpeaker(session), affiliations, includeGala: false });
   assert.match(html, /AI &lt;Safety&gt; &amp; Security/);
-  assert.match(html, /<a href="https:\/\/www.google.com\/maps\/search\/[^\"]+">Google Maps<\/a>/);
+  assert.match(html, /<a href="https:\/\/top1000.polsv.org\/agenda">https:\/\/top1000.polsv.org\/agenda<\/a>/);
 });

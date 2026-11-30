@@ -1,5 +1,5 @@
 import type { ConfirmedSpeaker, ConfirmedSpeakerSession } from "@/data/agenda2026";
-import { locationsByDay, safeExternalUrl, type SummitLocation2026 } from "@/lib/locations2026";
+import { locationsByDay, type SummitLocation2026 } from "@/lib/locations2026";
 
 export type SpeakerEmailInput = {
   speaker: ConfirmedSpeaker;
@@ -40,7 +40,7 @@ export function speakerIntroduction(speaker: ConfirmedSpeaker, moderator = false
     return "Thank you for contributing to several sessions throughout this year's Summit. Below is an overview of your schedule.";
   }
   const session = speaker.sessions[0];
-  if (!session) return "We are delighted to welcome you to this year's Summit.";
+  if (!session) return "We are delighted to have you join us and look forward to your contributions.";
   const topic = topicFromTitle(session.title);
   switch (sessionKind(session, moderator)) {
     case "opening":
@@ -71,56 +71,20 @@ const startTimeValue = (time: string) => {
   return hour * 60 + Number(start[2]);
 };
 
-const participantHtml = (name: string, affiliations: Record<string, string>) => {
-  const affiliation = affiliations[name];
-  return `<strong>${escapeEmailHtml(name)}</strong>${affiliation ? ` — ${escapeEmailHtml(affiliation)}` : ""}`;
-};
-
-const sessionHtml = (
-  session: ConfirmedSpeakerSession,
-  recipient: string,
-  affiliations: Record<string, string>,
-  moderators: ReadonlySet<string>,
-) => {
-  const kind = sessionKind(session, moderators.has(recipient));
-  const lines = [`<strong>${escapeEmailHtml(session.time)} — ${escapeEmailHtml(session.title)}</strong>`];
-  if (kind === "panel" || kind === "moderator") {
-    const sessionModerators = session.participants.filter((name) => moderators.has(name));
-    const participants = session.participants.filter((name) => name !== recipient && !moderators.has(name));
-    if (sessionModerators.length) {
-      lines.push(`Moderator: ${sessionModerators.map((name) => participantHtml(name, affiliations)).join("; ")}`);
-    }
-    if (participants.length) {
-      lines.push(`Other participants: ${participants.map((name) => participantHtml(name, affiliations)).join("; ")}`);
-    }
-  } else if (kind === "fireside") {
-    const participants = otherNames(session, recipient);
-    if (participants.length) {
-      lines.push(`With: ${participants.map((name) => participantHtml(name, affiliations)).join("; ")}`);
-    }
-  }
-  return `<li style="margin:0 0 14px 0">${lines.join("<br>")}</li>`;
-};
+const sessionHtml = (session: ConfirmedSpeakerSession) =>
+  `${escapeEmailHtml(session.time)} — ${escapeEmailHtml(session.title)}`;
 
 const locationHtml = (location: SummitLocation2026) => {
-  const mapsUrl = safeExternalUrl(location.maps_url);
-  const infoUrl = safeExternalUrl(location.info_url);
-  const links = [
-    mapsUrl ? `<a href="${escapeEmailHtml(mapsUrl)}">Google Maps</a>` : "",
-    infoUrl && location.info_label ? `<a href="${escapeEmailHtml(infoUrl)}">${escapeEmailHtml(location.info_label)}</a>` : "",
-  ].filter(Boolean).join(" · ");
   return [
-    `<strong>Venue:</strong> ${escapeEmailHtml(location.venue)}`,
-    `<strong>Address:</strong> ${escapeEmailHtml(location.address)}`,
-    location.entrance ? `<strong>Entrance:</strong> ${escapeEmailHtml(location.entrance)}` : "",
-    location.parking ? `<strong>Parking:</strong> ${escapeEmailHtml(location.parking)}` : "",
-    links,
+    `Venue: ${escapeEmailHtml(location.venue)}`,
+    `Address: ${escapeEmailHtml(location.address)}`,
+    location.entrance ? `Entrance: ${escapeEmailHtml(location.entrance)}` : "",
+    location.parking ? `Parking: ${escapeEmailHtml(location.parking)}` : "",
   ].filter(Boolean).join("<br>");
 };
 
 export function generateSpeakerEmail({
   speaker,
-  affiliations,
   locations = [],
   moderators = new Set<string>(),
   includeGala,
@@ -136,14 +100,14 @@ export function generateSpeakerEmail({
     const location = locationMap[dayNumber];
     const chronological = [...sessions].sort((a, b) => startTimeValue(a.time) - startTimeValue(b.time));
     const date = location.event_date || chronological[0]?.date || "";
-    const day = chronological[0]?.day ?? `Day ${dayNumber}`;
-    return `<section style="margin:0 0 24px 0"><h3 style="margin:0 0 8px 0">${escapeEmailHtml(`${day} · ${date}`)}</h3><p style="margin:0 0 14px 0">${locationHtml(location)}</p><ul style="margin:0;padding-left:22px">${chronological.map((session) => sessionHtml(session, speaker.name, affiliations, moderators)).join("")}</ul></section>`;
+    return `<p>${escapeEmailHtml(date)}</p><p>${chronological.map(sessionHtml).join("<br>")}</p><p>${locationHtml(location)}</p>`;
   }).join("");
 
   const galaLocation = locationMap[2];
-  const gala = includeGala ? `<section style="margin:0 0 24px 0"><h3 style="margin:0 0 8px 0">Summit Gala Dinner</h3><p style="margin:0">We would also be delighted to have you join us for the Summit Gala Dinner.</p><p style="margin:12px 0 0 0"><strong>Date:</strong> Tuesday, December 15, 2026<br><strong>Networking Reception:</strong> 6:00–6:45 PM<br><strong>Gala Dinner:</strong> 6:45–8:45 PM<br><strong>Venue:</strong> ${escapeEmailHtml(galaLocation.venue.replace(", Stanford University", ""))}<br><strong>Address:</strong> ${escapeEmailHtml(galaLocation.address)}</p><p style="margin:12px 0 0 0">Please let us know if you will be able to join us for dinner.</p></section>` : "";
+  const gala = includeGala ? `<p>We would also be delighted to have you join us for the Summit Gala Dinner on ${escapeEmailHtml(galaLocation.event_date.replace(/,\s*\d{4}$/, ""))}, at 6:45 PM at the ${escapeEmailHtml(galaLocation.venue.replace(", Stanford University", ""))}, ${escapeEmailHtml(galaLocation.address)}.</p>` : "";
 
   const subject = `TOP 1000 Innovators Summit II – Your ${speaker.sessions.length === 1 ? "Session" : "Sessions"} | December 14–17, 2026`;
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#172033"><p>Dear ${escapeEmailHtml(speaker.name)},</p><p>We are delighted to welcome you to <strong>TOP 1000 Innovators of Poland in Silicon Valley – Summit II</strong>, taking place December 14–17, 2026.</p><p>${escapeEmailHtml(speakerIntroduction(speaker, moderators.has(speaker.name)))}</p><p>Below you will find your session details.</p>${schedule}${gala}<p>Warm regards,<br><strong>TOP 1000 Summit Team</strong><br>PolSV</p></div>`;
+  const firstName = speaker.name.trim().split(/\s+/)[0] ?? speaker.name;
+  const html = `<div><p>Dear ${escapeEmailHtml(firstName)},</p><p>As we approach the second TOP 1000 Innovators of Poland in Silicon Valley Summit, I wanted to share a few details regarding your participation.</p><p>${escapeEmailHtml(speakerIntroduction(speaker, moderators.has(speaker.name)))}</p>${schedule}<p>Full agenda: <a href="https://top1000.polsv.org/agenda">https://top1000.polsv.org/agenda</a></p><p>You are, of course, very welcome to join us for the entire Summit.</p>${gala}<p>We look forward to seeing you!</p><p>Best regards,<br></p></div>`;
   return { subject, html };
 }
