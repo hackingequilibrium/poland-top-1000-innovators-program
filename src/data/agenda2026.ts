@@ -716,3 +716,26 @@ export const agendaDays: AgendaDay[] = [
     ]
   }
 ];
+
+export type ConfirmedSpeaker = { name: string; sessions: { day: string; time: string; title: string }[] };
+
+// Every person named in a visible agenda row (incl. workshop tracks), A→Z by surname.
+export function confirmedSpeakers(days: AgendaDay[] = agendaDays): ConfirmedSpeaker[] {
+  const map = new Map<string, ConfirmedSpeaker>();
+  const add = (name: string, day: AgendaDay, s: AgendaSession, title: string) => {
+    if (!(name in agendaPhotos)) return;
+    const entry = map.get(name) ?? { name, sessions: [] };
+    if (!entry.sessions.some(x => x.day === day.day && x.time === s.time && x.title === title)) {
+      entry.sessions.push({ day: day.day, time: s.time, title });
+    }
+    map.set(name, entry);
+  };
+  for (const day of days) for (const s of day.sessions) {
+    if (isHiddenSession(day.id, s)) continue;
+    s.details.forEach(n => add(n, day, s, s.title));
+    s.tracks?.forEach(t => t.details?.forEach(n => add(n, day, s, `${s.title} — ${t.title}`)));
+  }
+  const surname = (n: string) => n.trim().split(/\s+/).pop() ?? n;
+  const c = new Intl.Collator("en", { sensitivity: "base" });
+  return [...map.values()].sort((a, b) => c.compare(surname(a.name), surname(b.name)) || c.compare(a.name, b.name));
+}
