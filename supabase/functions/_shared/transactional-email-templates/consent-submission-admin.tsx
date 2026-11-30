@@ -25,7 +25,7 @@ interface Props {
 const LABELS: Record<string, string> = {
   consent: 'I consent',
   do_not_consent: 'I do not consent',
-  not_applicable: 'Not applicable — not presenting a poster',
+  not_applicable: 'Not applicable - not presenting a poster',
 }
 
 const Row = ({ label, value }: { label: string; value?: string }) =>
@@ -52,7 +52,7 @@ const Email = ({
         <Heading style={h1}>New consent form submission</Heading>
         <Text style={intro}>
           A participant submitted the Media and Poster Publication Consent Form for TOP 1000
-          Innovators of Poland in Silicon Valley — Summit II (December 14–17, 2026).
+          Innovators of Poland in Silicon Valley - Summit II (December 14-17, 2026).
         </Text>
 
         <Section style={card}>
@@ -80,7 +80,7 @@ const Email = ({
 
 export const template = {
   component: Email,
-  subject: 'New consent form submission — Summit II',
+  subject: 'New consent form submission - Summit II',
   displayName: 'Consent form (admin notification)',
   to: 'agata.braja@polsv.org',
   previewData: {

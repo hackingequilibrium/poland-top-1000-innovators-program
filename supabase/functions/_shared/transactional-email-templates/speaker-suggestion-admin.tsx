@@ -51,7 +51,7 @@ const Email = ({
       <Container style={container}>
         <Heading style={h1}>New speaker suggestion</Heading>
         <Text style={intro}>
-          A new speaker was suggested for TOP 1000 Innovators of Poland in Silicon Valley — Summit II.
+          A new speaker was suggested for TOP 1000 Innovators of Poland in Silicon Valley - Summit II.
         </Text>
 
         <Section style={card}>
@@ -82,7 +82,7 @@ const Email = ({
 
 export const template = {
   component: Email,
-  subject: 'New speaker suggestion — Summit II',
+  subject: 'New speaker suggestion - Summit II',
   displayName: 'Speaker suggestion (admin notification)',
   to: 'agata.braja@polsv.org',
   previewData: {

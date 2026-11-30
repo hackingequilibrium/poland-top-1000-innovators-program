@@ -23,14 +23,14 @@ interface Props {
 const Email = ({ contactName, ticketLabel, unitPrice, quantity, total, holders = [], billingOrg, billingAddress, taxId, discountCodes }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Your TOP 1000 Summit II registration — invoice coming soon</Preview>
+    <Preview>Your TOP 1000 Summit II registration - invoice coming soon</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>Thank you for registering</Heading>
         <Text style={p}>Dear {contactName || 'participant'},</Text>
         <Text style={p}>
           Thank you for registering for the <strong>TOP 1000 Innovators Summit II</strong>, taking place{' '}
-          <strong>14–17 December 2026</strong> in Silicon Valley (UC San Francisco, Stanford University, UC Berkeley and the Computer History Museum).
+          <strong>14-17 December 2026</strong> in Silicon Valley (UC San Francisco, Stanford University, UC Berkeley and the Computer History Museum).
         </Text>
         <Text style={p}>
           We have received your registration. <strong>Our team will send your invoice with payment details within the next 2 business days.</strong>{' '}
@@ -39,7 +39,7 @@ const Email = ({ contactName, ticketLabel, unitPrice, quantity, total, holders =
 
         <Section style={card}>
           <Text style={title}>Registration summary</Text>
-          <Text style={row}>Ticket type: {ticketLabel} — USD {unitPrice} per participant</Text>
+          <Text style={row}>Ticket type: {ticketLabel} - USD {unitPrice} per participant</Text>
           <Text style={row}>Number of tickets: {quantity}</Text>
           <Text style={row}><strong>Total: USD {total}</strong></Text>
         </Section>
@@ -48,7 +48,7 @@ const Email = ({ contactName, ticketLabel, unitPrice, quantity, total, holders =
           <Text style={title}>Ticket holders</Text>
           {holders.map((h, i) => (
             <Text key={i} style={row}>
-              {i + 1}. {h.full_name} — {h.position}, {h.organization}{h.email ? ` · ${h.email}` : ''}
+              {i + 1}. {h.full_name} - {h.position}, {h.organization}{h.email ? ` · ${h.email}` : ''}
             </Text>
           ))}
         </Section>
@@ -57,10 +57,10 @@ const Email = ({ contactName, ticketLabel, unitPrice, quantity, total, holders =
           <Text style={title}>Billing details</Text>
           <Text style={row}>Organization: {billingOrg}</Text>
           <Text style={row}>Address: {billingAddress}</Text>
-          <Text style={row}>Tax ID: {taxId || '—'}</Text>
+          <Text style={row}>Tax ID: {taxId || '-'}</Text>
           {discountCodes ? (
             <Text style={row}>
-              Discount code(s) submitted: {discountCodes} — our team will review them and reflect any applicable discounts in your invoice.
+              Discount code(s) submitted: {discountCodes} - our team will review them and reflect any applicable discounts in your invoice.
             </Text>
           ) : null}
         </Section>
@@ -71,7 +71,7 @@ const Email = ({ contactName, ticketLabel, unitPrice, quantity, total, holders =
         </Text>
         <Text style={p}>
           <strong>Planning your stay:</strong> our group rate at the San Francisco Airport Marriott Waterfront is USD 209/night
-          (13–18 December 2026); book by 30 November 2026 via the link on our{' '}
+          (13-18 December 2026); book by 30 November 2026 via the link on our{' '}
           <Link href="https://top1000.polsv.org/hotels" style={link}>Travel &amp; Stay page</Link>.
         </Text>
         <Text style={p}>We look forward to welcoming you in December.</Text>
@@ -88,7 +88,7 @@ const Email = ({ contactName, ticketLabel, unitPrice, quantity, total, holders =
 
 export const template = {
   component: Email,
-  subject: 'Your TOP 1000 Summit II registration — invoice coming soon',
+  subject: 'Your TOP 1000 Summit II registration - invoice coming soon',
   displayName: 'Ticket registration (confirmation)',
   previewData: {
     contactName: 'Anna Kowalska', ticketLabel: 'University', unitPrice: '4,499', quantity: 2, total: '8,998',

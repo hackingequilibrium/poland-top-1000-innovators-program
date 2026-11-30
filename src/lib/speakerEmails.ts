@@ -18,8 +18,12 @@ export const escapeEmailHtml = (value: string) => value.replace(/[&<>"']/g, (cha
   "'": "&#039;",
 }[character] ?? character));
 
+const emailDash = (value: string) => value.replace(/[\u2013\u2014]/g, "-");
+
+const emailText = (value: string) => escapeEmailHtml(emailDash(value));
+
 const topicFromTitle = (title: string) => {
-  const trackTitle = title.split(" — ").pop() ?? title;
+  const trackTitle = emailDash(title).split(" - ").pop() ?? title;
   return trackTitle.replace(/^(Panel|Fireside|Workshop):\s*/i, "");
 };
 
@@ -73,14 +77,14 @@ const startTimeValue = (time: string) => {
 };
 
 const sessionHtml = (session: ConfirmedSpeakerSession) =>
-  `${escapeEmailHtml(session.time)} — ${escapeEmailHtml(session.title)}`;
+  `<strong>${emailText(session.time)} - ${emailText(session.title)}</strong>`;
 
 const locationHtml = (location: SummitLocation2026) => {
   return [
-    `Venue: ${escapeEmailHtml(location.venue)}`,
-    `Address: ${escapeEmailHtml(location.address)}`,
-    location.entrance ? `Entrance: ${escapeEmailHtml(location.entrance)}` : "",
-    location.parking ? `Parking: ${escapeEmailHtml(location.parking)}` : "",
+    `Venue: ${emailText(location.venue)}`,
+    `Address: ${emailText(location.address)}`,
+    location.entrance ? `Entrance: ${emailText(location.entrance)}` : "",
+    location.parking ? `Parking: ${emailText(location.parking)}` : "",
   ].filter(Boolean).join("<br>");
 };
 
@@ -102,13 +106,13 @@ export function generateSpeakerEmail({
     const location = locationMap[dayNumber];
     const chronological = [...sessions].sort((a, b) => startTimeValue(a.time) - startTimeValue(b.time));
     const date = location.event_date || chronological[0]?.date || "";
-    return `<p>${escapeEmailHtml(date)}</p><p>${chronological.map(sessionHtml).join("<br>")}</p><p>${locationHtml(location)}</p>`;
+    return `<p><strong>${emailText(date)}</strong></p><p>${chronological.map(sessionHtml).join("<br>")}</p><p>${locationHtml(location)}</p>`;
   }).join("");
 
   const galaLocation = locationMap[2];
-  const gala = includeGala ? `<p>We would also be delighted to have you join us for the Summit Gala Dinner on ${escapeEmailHtml(galaLocation.event_date.replace(/,\s*\d{4}$/, ""))}, at 6:45 PM at the ${escapeEmailHtml(galaLocation.venue.replace(", Stanford University", ""))}, ${escapeEmailHtml(galaLocation.address)}.</p>${galaRsvpUrl ? `<p>Gala Dinner RSVP: <a href="${escapeEmailHtml(galaRsvpUrl)}">${escapeEmailHtml(galaRsvpUrl)}</a></p>` : ""}` : "";
+  const gala = includeGala ? `<p>We would also be delighted to have you join us for the Summit Gala Dinner on ${emailText(galaLocation.event_date.replace(/,\s*\d{4}$/, ""))}, at 6:45 PM at the ${emailText(galaLocation.venue.replace(", Stanford University", ""))}, ${emailText(galaLocation.address)}.</p>${galaRsvpUrl ? `<p>Gala Dinner RSVP: <a href="${escapeEmailHtml(galaRsvpUrl)}">${escapeEmailHtml(galaRsvpUrl)}</a></p>` : ""}` : "";
 
-  const subject = `TOP 1000 Innovators Summit II – Your ${speaker.sessions.length === 1 ? "Session" : "Sessions"} | December 14–17, 2026`;
+  const subject = `TOP 1000 Innovators Summit II - Your ${speaker.sessions.length === 1 ? "Session" : "Sessions"} | December 14-17, 2026`;
   const firstName = speaker.name.trim().split(/\s+/)[0] ?? speaker.name;
   const html = `<div><p>Dear ${escapeEmailHtml(firstName)},</p><p>As we approach the second TOP 1000 Innovators of Poland in Silicon Valley Summit, I wanted to share a few details regarding your participation.</p><p>${escapeEmailHtml(speakerIntroduction(speaker, moderators.has(speaker.name)))}</p>${schedule}<p>Full agenda: <a href="https://top1000.polsv.org/agenda">https://top1000.polsv.org/agenda</a></p><p>You are, of course, very welcome to join us for the entire Summit.</p>${gala}<p>We look forward to seeing you!</p><p>Best regards,<br></p></div>`;
   return { subject, html };

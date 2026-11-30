@@ -40,7 +40,7 @@ const Email = ({ name, surname, organization, email, mobile }: Props) => (
         <Heading style={h1}>New IP workshop signup</Heading>
         <Text style={intro}>
           A participant signed up for the IP workshop with Soody Tronson (Tuesday, December 15,
-          2026 · Stanford University) at TOP 1000 Innovators of Poland in Silicon Valley — Summit II.
+          2026 · Stanford University) at TOP 1000 Innovators of Poland in Silicon Valley - Summit II.
         </Text>
 
         <Section style={card}>
@@ -63,7 +63,7 @@ const Email = ({ name, surname, organization, email, mobile }: Props) => (
 
 export const template = {
   component: Email,
-  subject: 'New IP workshop signup — Summit II',
+  subject: 'New IP workshop signup - Summit II',
   displayName: 'IP workshop signup (admin notification)',
   to: 'agata.braja@polsv.org',
   previewData: {

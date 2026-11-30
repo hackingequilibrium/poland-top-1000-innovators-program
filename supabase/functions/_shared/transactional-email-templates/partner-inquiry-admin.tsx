@@ -53,7 +53,7 @@ const Email = ({
       <Container style={container}>
         <Heading style={h1}>New partner inquiry</Heading>
         <Text style={intro}>
-          A new partnership inquiry was submitted for TOP 1000 Innovators of Poland in Silicon Valley — Summit II.
+          A new partnership inquiry was submitted for TOP 1000 Innovators of Poland in Silicon Valley - Summit II.
         </Text>
 
         <Section style={card}>
@@ -81,7 +81,7 @@ const Email = ({
 
 export const template = {
   component: Email,
-  subject: 'New partner inquiry — Summit II',
+  subject: 'New partner inquiry - Summit II',
   displayName: 'Partner inquiry (admin notification)',
   to: 'agata.braja@polsv.org',
   previewData: {

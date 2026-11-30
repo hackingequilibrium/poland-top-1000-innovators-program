@@ -26,14 +26,14 @@ interface Props {
 const Email = (d: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>New ticket registration: {d.ticketLabel} × {d.quantity} — {d.billingOrg}</Preview>
+    <Preview>New ticket registration: {d.ticketLabel} × {d.quantity} - {d.billingOrg}</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>New ticket registration</Heading>
         <Text style={p}>An invoice needs to be sent within 2 business days.</Text>
         <Section style={card}>
           <Text style={title}>Order</Text>
-          <Text style={row}>Ticket type: {d.ticketLabel} — USD {d.unitPrice} per participant</Text>
+          <Text style={row}>Ticket type: {d.ticketLabel} - USD {d.unitPrice} per participant</Text>
           <Text style={row}>Number of tickets: {d.quantity}</Text>
           <Text style={row}><strong>Total: USD {d.total}</strong></Text>
         </Section>
@@ -47,15 +47,15 @@ const Email = (d: Props) => (
         <Section style={card}>
           <Text style={title}>Ticket holders</Text>
           {(d.holders || []).map((h, i) => (
-            <Text key={i} style={row}>{i + 1}. {h.full_name} — {h.position}, {h.organization}{h.email ? ` · ${h.email}` : ''}</Text>
+            <Text key={i} style={row}>{i + 1}. {h.full_name} - {h.position}, {h.organization}{h.email ? ` · ${h.email}` : ''}</Text>
           ))}
         </Section>
         <Section style={card}>
           <Text style={title}>Billing details</Text>
           <Text style={row}>Organization: {d.billingOrg}</Text>
           <Text style={row}>Address: {d.billingAddress}</Text>
-          <Text style={row}>Tax ID: {d.taxId || '—'}</Text>
-          <Text style={row}>Discount code(s): {d.discountCodes || '—'}</Text>
+          <Text style={row}>Tax ID: {d.taxId || '-'}</Text>
+          <Text style={row}>Discount code(s): {d.discountCodes || '-'}</Text>
         </Section>
         {d.notes ? (
           <Section style={card}>
@@ -71,7 +71,7 @@ const Email = (d: Props) => (
 
 export const template = {
   component: Email,
-  subject: (data: Record<string, any>) => `New ticket registration — ${data.ticketLabel ?? ''} × ${data.quantity ?? ''}`,
+  subject: (data: Record<string, any>) => `New ticket registration - ${data.ticketLabel ?? ''} × ${data.quantity ?? ''}`,
   displayName: 'Ticket registration (team notice)',
   previewData: {
     contactName: 'Anna Kowalska', contactEmail: 'anna@example.com', contactPhone: '+48 600 000 000', country: 'Poland',

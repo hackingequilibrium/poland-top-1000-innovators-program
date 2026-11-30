@@ -74,3 +74,15 @@ test("generated emails escape participant input and keep the agenda link clickab
   assert.match(html, /AI &lt;Safety&gt; &amp; Security/);
   assert.match(html, /<a href="https:\/\/top1000.polsv.org\/agenda">https:\/\/top1000.polsv.org\/agenda<\/a>/);
 });
+
+test("emails use plain hyphens and bold the date, session time and title", () => {
+  const speaker: ConfirmedSpeaker = {
+    name: "Hamid Farzaneh",
+    sessions: [{ ...baseSession, time: "9:45–10:10 AM", title: "Parallel Workshops – 1A — Sales for Scientists" }],
+  };
+  const { subject, html } = generateSpeakerEmail({ speaker, affiliations, includeGala: true });
+  assert.doesNotMatch(subject, /[\u2013\u2014]/);
+  assert.doesNotMatch(html, /[\u2013\u2014]/);
+  assert.match(html, /<strong>Thursday, December 17, 2026<\/strong>/);
+  assert.match(html, /<strong>9:45-10:10 AM - Parallel Workshops - 1A - Sales for Scientists<\/strong>/);
+});
