@@ -81,6 +81,7 @@ import ministerDigitalAsset from "@/assets/minister-digital-affairs.png.asset.js
 import honoraryConsulateAsset from "@/assets/honorary-consulate-poland-san-francisco.png.asset.json";
 import robertGreyAsset from "@/assets/robert-grey.jpg.asset.json";
 import michalAdamkiewiczAsset from "@/assets/michal-adamkiewicz.png.asset.json";
+import lamiaYouseffAsset from "@/assets/lamia-youseff.png.asset.json";
 
 
 
@@ -144,6 +145,7 @@ const alojzyNowak = alojzyNowakAsset.url;
 const wojciechBalczun = wojciechBalczunAsset.url;
 const robertGrey = robertGreyAsset.url;
 const michalAdamkiewicz = michalAdamkiewiczAsset.url;
+const lamiaYouseff = lamiaYouseffAsset.url;
 
 
 
@@ -911,6 +913,19 @@ const speakers = [
     bio: [
       "Michał Adamkiewicz is Director of Platform R&D at WindBorne Systems, which flies a global constellation of weather balloons and uses their data to build AI weather forecasts. He got involved when the project was still a group of Stanford undergraduates launching balloons for fun. He holds bachelor's and master's degrees in Electrical Engineering from Stanford, where his research focused on using neural representations for robot navigation. As a master's student he created a hands-on mechatronics course, and after graduating he came back to teach it as an Adjunct Lecturer.",
       "In Poland, Michał was part of a Ministry of Science advisory group on technology transfer in 2025–26. He also co-created and helps run ADAMED SmartUP, a science program for high school students that drew over 80,000 registrations in its first 11 editions.",
+    ],
+  },
+  {
+    id: "lamia-youseff",
+    name: "Lamia Youseff",
+    role: "AI & Cloud Computing Expert | Founder, JazzComputing | Founding Engineer, Google Cloud Platform",
+    image: lamiaYouseff,
+    imageClass: "object-center",
+    bio: [
+      "Dr. Lamia Youseff is an industry leader in artificial intelligence and cloud computing. She has over 25 years of experience spanning Big Tech companies like Google, Microsoft, Facebook, and Apple as well as top academic research institutions including Stanford, MIT, and UCSB.",
+      "Dr. Youseff holds a Ph.D. and Postdoc in computer science from MIT and UCSB. She also earned a Master's degree in management and strategy from the Stanford Graduate School of Business. This unique combination of deep technical expertise and business strategy positions her at the forefront of advanced technology.",
+      "As a founding engineer of Google Cloud Platform (GCP) and early product manager for Google Cloud Storage (GCS), Dr. Youseff was instrumental in the formation and growth of Google's cloud business. She also served as a principal architect at Microsoft Azure where she led the migration of Fortune 500 companies to the Azure platform. Additionally, she led leadership and executive roles at Facebook AI infrastructure and at Apple Ads AI/ML Platforms. Her illustrious career in academia and BigTech industry, in addition to her unique positional advantage at the heart of the technology world in Silicon Valley keep her at the pulse of new developments in the AI field.",
+      "She currently runs the technology consulting firm JazzComputing.com and advises investors and Fortune 500 executives on AI strategy and implementation. Additionally, she is a tech advisor to cutting-edge startups in generative AI and remains deeply connected to emerging developments. With her unmatched and diverse experience spanning research, tech, and business, Dr. Youseff is an indispensable guide to navigating the AI and Tech Strategy landscape.",
     ],
   },
 ];
