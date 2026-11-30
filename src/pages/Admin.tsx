@@ -974,7 +974,7 @@ const Admin = () => {
               Ticket Registrations 2026
             </TabsTrigger>
             <TabsTrigger value="speakers-2026" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
-              Speakers 2026
+              Speaker Recommendations 2026
             </TabsTrigger>
             <TabsTrigger value="ip-workshop" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
               IP Workshop
@@ -1231,7 +1231,7 @@ const Admin = () => {
                   onClick={handleExportSpeakerSuggestions}
                   variant="outline" className="rounded-md font-inter font-semibold bg-card"
                 >
-                  Export Speakers 2026 to CSV
+                  Export Speaker Recommendations 2026 to CSV
                 </Button>
               </div>
             )}
@@ -1250,7 +1250,7 @@ const Admin = () => {
                         {s.speaker_name}
                       </CardTitle>
                       <span className="font-inter text-xs uppercase tracking-wide bg-[#C70828] text-white px-2 py-1">
-                        Speakers 2026
+                        Speaker Recommendations 2026
                       </span>
                     </CardHeader>
                     <CardContent className="space-y-3 font-inter text-sm">
