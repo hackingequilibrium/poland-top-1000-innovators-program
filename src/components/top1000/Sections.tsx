@@ -80,6 +80,7 @@ import ministerForeignAsset from "@/assets/minister-foreign-affairs-white.png.as
 import ministerDigitalAsset from "@/assets/minister-digital-affairs.png.asset.json";
 import honoraryConsulateAsset from "@/assets/honorary-consulate-poland-san-francisco.png.asset.json";
 import robertGreyAsset from "@/assets/robert-grey.jpg.asset.json";
+import michalAdamkiewiczAsset from "@/assets/michal-adamkiewicz.png.asset.json";
 
 
 
@@ -142,6 +143,7 @@ const julieMaigretShapiro = julieMaigretShapiroAsset.url;
 const alojzyNowak = alojzyNowakAsset.url;
 const wojciechBalczun = wojciechBalczunAsset.url;
 const robertGrey = robertGreyAsset.url;
+const michalAdamkiewicz = michalAdamkiewiczAsset.url;
 
 
 
@@ -898,6 +900,17 @@ const speakers = [
     bio: [
       "Robert Grey is Chancellor of the University of Warsaw. His work focuses on institutional development, international academic cooperation, and partnerships between academia, industry, and government. He is particularly interested in the role of artificial intelligence in modern management, governance, and economic policymaking.",
       "He previously served as Poland's Deputy Minister of Foreign Affairs with responsibility for economic diplomacy, where he helped build international partnerships and supported Polish companies expanding into new markets.",
+    ],
+  },
+  {
+    id: "michal-adamkiewicz",
+    name: "Michał Adamkiewicz",
+    role: "Director of Platform R&D, WindBorne Systems",
+    image: michalAdamkiewicz,
+    imageClass: "object-center",
+    bio: [
+      "Michał Adamkiewicz is Director of Platform R&D at WindBorne Systems, which flies a global constellation of weather balloons and uses their data to build AI weather forecasts. He got involved when the project was still a group of Stanford undergraduates launching balloons for fun. He holds bachelor's and master's degrees in Electrical Engineering from Stanford, where his research focused on using neural representations for robot navigation. As a master's student he created a hands-on mechatronics course, and after graduating he came back to teach it as an Adjunct Lecturer.",
+      "In Poland, Michał was part of a Ministry of Science advisory group on technology transfer in 2025–26. He also co-created and helps run ADAMED SmartUP, a science program for high school students that drew over 80,000 registrations in its first 11 editions.",
     ],
   },
 ];
