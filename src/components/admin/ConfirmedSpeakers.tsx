@@ -6,14 +6,19 @@ import { speakerAffiliations } from "@/components/top1000/Sections";
 import { loadLocations2026, type SummitLocation2026 } from "@/lib/locations2026";
 import {
   defaultSpeakerEmailTracking,
+  emailFilterCounts,
+  emailFilters,
+  filterSpeakersByEmail,
   loadSpeakerEmailTracking,
   saveSpeakerEmailTracking,
+  type EmailFilter,
   type SpeakerEmailTracking,
 } from "@/lib/speakerEmailTracking";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SpeakerEmailDialog } from "@/components/admin/SpeakerEmailDialog";
 
 export function ConfirmedSpeakers() {
@@ -23,6 +28,7 @@ export function ConfirmedSpeakers() {
   const [loadingTracking, setLoadingTracking] = useState(true);
   const [savingSpeaker, setSavingSpeaker] = useState<string | null>(null);
   const [selectedSpeaker, setSelectedSpeaker] = useState<ConfirmedSpeaker | null>(null);
+  const [emailFilter, setEmailFilter] = useState<EmailFilter>("all");
 
   useEffect(() => {
     let active = true;
@@ -46,6 +52,13 @@ export function ConfirmedSpeakers() {
       });
     return () => { active = false; };
   }, []);
+
+  const speakerNames = useMemo(() => speakers.map((speaker) => speaker.name), [speakers]);
+  const emailCounts = useMemo(() => emailFilterCounts(speakerNames, tracking), [speakerNames, tracking]);
+  const visibleSpeakers = useMemo(
+    () => filterSpeakersByEmail(speakers, tracking, emailFilter),
+    [speakers, tracking, emailFilter],
+  );
 
   const moderators = useMemo(() => new Set(
     Object.values(tracking).filter((row) => row.moderator).map((row) => row.speaker_name),
@@ -78,8 +91,23 @@ export function ConfirmedSpeakers() {
           </p>
         </CardHeader>
         <CardContent>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <div className="w-full sm:w-56">
+              <label className="mb-2 block text-sm text-muted-foreground" id="speaker-email-filter-label">Email status</label>
+              <Select value={emailFilter} onValueChange={(value) => setEmailFilter(value as EmailFilter)}>
+                <SelectTrigger aria-labelledby="speaker-email-filter-label" className="border-border bg-card"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {emailFilters.map((filter) => <SelectItem key={filter.value} value={filter.value}>{filter.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <dl aria-label="Email status summary" className="flex flex-wrap gap-x-8 gap-y-2">
+              <div><dt className="text-sm text-muted-foreground">Emails sent</dt><dd className="mt-1 text-2xl font-semibold">{emailCounts.sent}</dd></div>
+              <div><dt className="text-sm text-muted-foreground">Not yet sent</dt><dd className="mt-1 text-2xl font-semibold">{emailCounts.pending}</dd></div>
+            </dl>
+          </div>
           <ul className="divide-y divide-border">
-            {speakers.map((speaker, index) => {
+            {visibleSpeakers.map((speaker, index) => {
               const state = tracking[speaker.name] ?? defaultSpeakerEmailTracking(speaker.name);
               const saving = savingSpeaker === speaker.name;
               return (
@@ -114,6 +142,15 @@ export function ConfirmedSpeakers() {
               );
             })}
           </ul>
+          {visibleSpeakers.length === 0 && (
+            <p className="py-12 text-center text-muted-foreground">
+              {emailFilter === "pending"
+                ? "Everyone has received an email."
+                : emailFilter === "sent"
+                  ? "No emails have been sent yet."
+                  : "No speakers to show."}
+            </p>
+          )}
         </CardContent>
       </Card>
       {selectedSpeaker && (

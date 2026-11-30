@@ -16,6 +16,38 @@ export const defaultSpeakerEmailTracking = (speakerName: string): SpeakerEmailTr
   updated_at: "",
 });
 
+export type EmailFilter = "all" | "sent" | "pending";
+
+export const emailFilters: { value: EmailFilter; label: string }[] = [
+  { value: "all", label: "All speakers" },
+  { value: "sent", label: "Email sent" },
+  { value: "pending", label: "Not yet sent" },
+];
+
+export const hasEmailBeenSent = (
+  tracking: Record<string, SpeakerEmailTracking>,
+  speakerName: string,
+) => tracking[speakerName]?.email_sent === true;
+
+export const emailFilterCounts = (
+  speakerNames: readonly string[],
+  tracking: Record<string, SpeakerEmailTracking>,
+) => {
+  let sent = 0;
+  for (const name of speakerNames) if (hasEmailBeenSent(tracking, name)) sent += 1;
+  return { all: speakerNames.length, sent, pending: speakerNames.length - sent };
+};
+
+export const filterSpeakersByEmail = <T extends { name: string }>(
+  speakers: readonly T[],
+  tracking: Record<string, SpeakerEmailTracking>,
+  filter: EmailFilter,
+) => {
+  if (filter === "all") return [...speakers];
+  const wantSent = filter === "sent";
+  return speakers.filter((speaker) => hasEmailBeenSent(tracking, speaker.name) === wantSent);
+};
+
 export async function loadSpeakerEmailTracking() {
   const { data, error } = await supabase
     .from("speaker_email_tracking_2026")
