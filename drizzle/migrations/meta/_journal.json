@@ -43,6 +43,13 @@
       "when": 1795212812165,
       "tag": "0005_admin_delete_ticket_registrations",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796080745044,
+      "tag": "0006_create_summit_locations_2026",
+      "breakpoints": true
     }
   ]
 }

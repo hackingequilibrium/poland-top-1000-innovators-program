@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, MapPin } from "lucide-react";
 import TopNav from "@/components/top1000/TopNav";
 import { Button } from "@/components/ui/button";
 
 import { agendaDays, agendaPhotos, agendaPhotoClasses, isHiddenSession, type AgendaSession, type AgendaTrack } from "@/data/agenda2026";
+import { loadLocations2026, locationsByDay, safeExternalUrl, type SummitLocation2026 } from "@/lib/locations2026";
 
 const cleanName = (name: string) => name.replace(/\s*\((proposed|tentative)\)$/, ""), photoFor = (name: string) => agendaPhotos[cleanName(name)];
 
@@ -72,53 +74,108 @@ const Session = ({ session }: { session: AgendaSession }) => {
   );
 };
 
-const Agenda = () => (
-  <div className="flex min-h-screen flex-col bg-summit text-summit-foreground">
-    <TopNav />
-    <main className="flex-1">
-      <header className="navy-band-flush px-6 pb-12 pt-20 md:px-16 md:pb-14 md:pt-28">
-        <div className="mx-auto max-w-5xl">
-          <Link to="/" className="mb-8 inline-flex items-center gap-2 text-xs font-light text-summit-muted transition-colors hover:text-summit-foreground">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Summit
-          </Link>
-          <p className="text-xs font-light uppercase tracking-[0.2em] text-summit-accent">TOP 1000 Innovators of Poland in Silicon Valley</p>
-          <h1 className="mt-4 font-display text-4xl font-semibold md:text-5xl">Agenda</h1>
-          <nav aria-label="Agenda days" className="mt-9 flex flex-wrap gap-2">
-            {agendaDays.map((day) => (
-              <Button asChild key={day.id} variant="summit" className="h-11 rounded-none px-5">
-                <a href={`#${day.id}`}>{day.day} <span className="font-light text-summit-muted">· {day.date.split(" ")[1].slice(0, 3)} {day.date.split(" ")[2].replace(",", "")}</span></a>
-              </Button>
-            ))}
-          </nav>
-        </div>
-      </header>
+const LocationSummary = ({ location }: { location: SummitLocation2026 }) => {
+  const mapsUrl = safeExternalUrl(location.maps_url);
+  const infoUrl = safeExternalUrl(location.info_url);
 
-      <div className="mx-auto max-w-5xl px-6 pb-16 md:px-10 lg:px-0">
-        {agendaDays.map((day) => (
-          <section key={day.id} id={day.id} className="scroll-mt-24 pb-8 pt-5 md:pb-10">
-            <div className="border-b border-summit-foreground/25 pb-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-summit-accent">{day.day} · {day.date}</p>
-              <h2 className="mt-2 font-display text-2xl font-semibold md:text-3xl">{day.theme}</h2>
-              <p className="mt-2 flex items-start gap-2 text-sm font-light leading-relaxed text-summit-muted">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {day.venue}
-              </p>
-            </div>
-            <ol>{day.sessions.filter((session) => !isHiddenSession(day.id, session)).map((session) => <Session key={`${day.id}-${session.time}`} session={session} />)}</ol>
-          </section>
-        ))}
-        <Button asChild variant="summit" size="lg" className="rounded-none">
-          <Link to="/tickets-2">Get a Ticket <ArrowRight aria-hidden="true" /></Link>
-        </Button>
+  return (
+    <div className="mt-4 text-sm font-light leading-relaxed text-summit-muted">
+      <p className="flex items-start gap-2">
+        <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="text-summit-foreground">{location.venue}</span>
+      </p>
+      <div className="ml-6 mt-2 space-y-1.5">
+        <p>{location.address}</p>
+        {location.entrance && <p><span className="font-medium text-summit-foreground">Entrance:</span> {location.entrance}</p>}
+        {location.parking && <p><span className="font-medium text-summit-foreground">Parking:</span> {location.parking}</p>}
+        {(mapsUrl || (infoUrl && location.info_label)) && (
+          <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
+            {mapsUrl && (
+              <a href={mapsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-summit-accent underline-offset-4 hover:underline">
+                Google Maps <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+            {infoUrl && location.info_label && (
+              <a href={infoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-summit-accent underline-offset-4 hover:underline">
+                {location.info_label} <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        )}
       </div>
-    </main>
-    <footer className="navy-band-footer px-6 pb-10 pt-20 text-center text-xs font-light text-summit-muted">
-      <div className="flex flex-wrap justify-center gap-6">
-        <Link to="/" className="hover:text-summit-foreground">Home</Link>
-        <Link to="/hotels" className="hover:text-summit-foreground">Travel & Stay</Link>
-        <Link to="/contact" className="hover:text-summit-foreground">Contact us</Link>
-      </div>
-    </footer>
-  </div>
-);
+    </div>
+  );
+};
+
+const Agenda = () => {
+  const [locations, setLocations] = useState<Record<number, SummitLocation2026>>(() => locationsByDay([]));
+
+  useEffect(() => {
+    let active = true;
+    loadLocations2026()
+      .then((loaded) => {
+        if (active) setLocations(locationsByDay(loaded));
+      })
+      .catch(() => {
+        // The bundled details keep the public agenda complete if the live read is unavailable.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-summit text-summit-foreground">
+      <TopNav />
+      <main className="flex-1">
+        <header className="navy-band-flush px-6 pb-12 pt-20 md:px-16 md:pb-14 md:pt-28">
+          <div className="mx-auto max-w-5xl">
+            <Link to="/" className="mb-8 inline-flex items-center gap-2 text-xs font-light text-summit-muted transition-colors hover:text-summit-foreground">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Summit
+            </Link>
+            <p className="text-xs font-light uppercase tracking-[0.2em] text-summit-accent">TOP 1000 Innovators of Poland in Silicon Valley</p>
+            <h1 className="mt-4 font-display text-4xl font-semibold md:text-5xl">Agenda</h1>
+            <nav aria-label="Agenda days" className="mt-9 flex flex-wrap gap-2">
+              {agendaDays.map((day) => (
+                <Button asChild key={day.id} variant="summit" className="h-11 rounded-none px-5">
+                  <a href={`#${day.id}`}>{day.day} <span className="font-light text-summit-muted">· {day.date.split(" ")[1].slice(0, 3)} {day.date.split(" ")[2].replace(",", "")}</span></a>
+                </Button>
+              ))}
+            </nav>
+          </div>
+        </header>
+
+        <div className="mx-auto max-w-5xl px-6 pb-16 md:px-10 lg:px-0">
+          {agendaDays.map((day) => {
+            const location = locations[Number(day.id.split("-")[1])];
+            return (
+              <section key={day.id} id={day.id} className="scroll-mt-24 pb-8 pt-5 md:pb-10">
+                <div className="border-b border-summit-foreground/25 pb-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-summit-accent">{day.day} · {location.event_date}</p>
+                  <h2 className="mt-2 font-display text-2xl font-semibold md:text-3xl">{day.theme}</h2>
+                  <LocationSummary location={location} />
+                </div>
+                <ol>{day.sessions.filter((session) => !isHiddenSession(day.id, session)).map((session) => <Session key={`${day.id}-${session.time}`} session={session} />)}</ol>
+              </section>
+            );
+          })}
+          <p className="mb-8 max-w-2xl text-xs font-light leading-relaxed text-summit-muted">
+            Parking and access information is based on the venues' published visitor guidance.
+          </p>
+          <Button asChild variant="summit" size="lg" className="rounded-none">
+            <Link to="/tickets-2">Get a Ticket <ArrowRight aria-hidden="true" /></Link>
+          </Button>
+        </div>
+      </main>
+      <footer className="navy-band-footer px-6 pb-10 pt-20 text-center text-xs font-light text-summit-muted">
+        <div className="flex flex-wrap justify-center gap-6">
+          <Link to="/" className="hover:text-summit-foreground">Home</Link>
+          <Link to="/hotels" className="hover:text-summit-foreground">Travel & Stay</Link>
+          <Link to="/contact" className="hover:text-summit-foreground">Contact us</Link>
+        </div>
+      </footer>
+    </div>
+  );
+};
 
 export default Agenda;

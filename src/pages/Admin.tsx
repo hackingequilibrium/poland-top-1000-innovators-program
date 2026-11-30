@@ -12,6 +12,7 @@ import type { User, Session } from "@supabase/supabase-js";
 import { z } from "zod";
 import { TicketRegistrations, loadTicketRegistrations } from '@/components/admin/TicketRegistrations';
 import { ConfirmedSpeakers } from '@/components/admin/ConfirmedSpeakers';
+import { Locations2026 } from '@/components/admin/Locations2026';
 import type { TicketRegistration } from '@/lib/ticketInvoices';
 
 interface Submission {
@@ -977,6 +978,9 @@ const Admin = () => {
             <TabsTrigger value="confirmed-speakers" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
               Confirmed Speakers 2026
             </TabsTrigger>
+            <TabsTrigger value="locations-2026" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
+              Locations 2026
+            </TabsTrigger>
             <TabsTrigger value="speakers-2026" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
               Speaker Recommendations 2026
             </TabsTrigger>
@@ -1543,6 +1547,10 @@ const Admin = () => {
 
             <TabsContent value="confirmed-speakers" className="mt-0">
               <ConfirmedSpeakers />
+            </TabsContent>
+
+            <TabsContent value="locations-2026" className="mt-0">
+              <Locations2026 />
             </TabsContent>
 
             <TabsContent value="partners" className="mt-0">

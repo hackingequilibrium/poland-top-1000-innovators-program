@@ -452,6 +452,48 @@ export type Database = {
         }
         Relationships: []
       }
+      summit_locations_2026: {
+        Row: {
+          address: string
+          day_label: string
+          day_number: number
+          entrance: string
+          event_date: string
+          info_label: string
+          info_url: string
+          maps_url: string
+          parking: string
+          updated_at: string
+          venue: string
+        }
+        Insert: {
+          address: string
+          day_label: string
+          day_number: number
+          entrance?: string
+          event_date: string
+          info_label?: string
+          info_url?: string
+          maps_url?: string
+          parking?: string
+          updated_at?: string
+          venue: string
+        }
+        Update: {
+          address?: string
+          day_label?: string
+          day_number?: number
+          entrance?: string
+          event_date?: string
+          info_label?: string
+          info_url?: string
+          maps_url?: string
+          parking?: string
+          updated_at?: string
+          venue?: string
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string
