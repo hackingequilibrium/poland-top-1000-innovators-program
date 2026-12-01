@@ -26,6 +26,7 @@ export type Database = {
           poster_consent: string
           workshop_photo_consent: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged?: boolean
           created_at?: string
@@ -60,6 +61,7 @@ export type Database = {
           organization: string | null
           subject: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -91,6 +93,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -123,6 +126,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -151,6 +155,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -180,6 +185,7 @@ export type Database = {
           submitter_name: string
           warm_intro: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expert_email?: string | null
@@ -219,6 +225,7 @@ export type Database = {
           role: string | null
           surname: string
         }
+        ComputedFields: never
         Insert: {
           attendance: string
           created_at?: string
@@ -255,6 +262,7 @@ export type Database = {
           organization: string
           surname: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -290,6 +298,7 @@ export type Database = {
           role: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           area_of_interest: string
           collaboration_type?: string | null
@@ -328,6 +337,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -353,6 +363,7 @@ export type Database = {
           interested_sectors: string[]
           name: string
         }
+        ComputedFields: never
         Insert: {
           attendance: string
           created_at?: string
@@ -384,6 +395,7 @@ export type Database = {
           triplering: boolean | null
           workshop: string
         }
+        ComputedFields: never
         Insert: {
           berkeley?: boolean
           created_at?: string
@@ -418,6 +430,7 @@ export type Database = {
           speaker_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           email_sent?: boolean
           gala_invitation?: boolean
@@ -443,6 +456,7 @@ export type Database = {
           responded_at: string | null
           speaker_name: string
         }
+        ComputedFields: never
         Insert: {
           attending?: boolean | null
           created_at?: string
@@ -475,6 +489,7 @@ export type Database = {
           submitter_name: string
           why_speaker: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           focus_area: string
@@ -517,6 +532,7 @@ export type Database = {
           updated_at: string
           venue: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           day_label: string
@@ -553,6 +569,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -573,21 +590,22 @@ export type Database = {
         Row: {
           group_issued: boolean
           group_paid: boolean
-          individual_statuses: Json
+          individual_statuses: NonNullable<Json>
           invoice_mode: string
           registration_id: string
         }
+        ComputedFields: never
         Insert: {
           group_issued?: boolean
           group_paid?: boolean
-          individual_statuses?: Json
+          individual_statuses?: NonNullable<Json>
           invoice_mode?: string
           registration_id: string
         }
         Update: {
           group_issued?: boolean
           group_paid?: boolean
-          individual_statuses?: Json
+          individual_statuses?: NonNullable<Json>
           invoice_mode?: string
           registration_id?: string
         }
@@ -611,13 +629,14 @@ export type Database = {
           country: string
           created_at: string
           discount_codes: string | null
-          holders: Json
+          holders: NonNullable<Json>
           id: string
           notes: string | null
           quantity: number
           tax_id: string | null
           ticket_type: string
         }
+        ComputedFields: never
         Insert: {
           billing_address: string
           billing_org: string
@@ -627,7 +646,7 @@ export type Database = {
           country: string
           created_at?: string
           discount_codes?: string | null
-          holders: Json
+          holders: NonNullable<Json>
           id?: string
           notes?: string | null
           quantity: number
@@ -643,7 +662,7 @@ export type Database = {
           country?: string
           created_at?: string
           discount_codes?: string | null
-          holders?: Json
+          holders?: NonNullable<Json>
           id?: string
           notes?: string | null
           quantity?: number
@@ -659,6 +678,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -680,6 +700,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -716,7 +737,10 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
