@@ -110,7 +110,7 @@ export function generateSpeakerEmail({
   }).join("");
 
   const galaLocation = locationMap[2];
-  const gala = includeGala ? `<p>We would also be delighted to have you join us for the Summit Gala Dinner on ${emailText(galaLocation.event_date.replace(/,\s*\d{4}$/, ""))}, at 6:45 PM at the ${emailText(galaLocation.venue.replace(", Stanford University", ""))}, ${emailText(galaLocation.address)}.</p>${galaRsvpUrl ? `<p>Gala Dinner RSVP: <a href="${escapeEmailHtml(galaRsvpUrl)}">${escapeEmailHtml(galaRsvpUrl)}</a></p>` : ""}` : "";
+  const gala = includeGala ? `<p><strong>We would also be delighted to have you join us for the Summit Gala Dinner on ${emailText(galaLocation.event_date.replace(/,\s*\d{4}$/, ""))}, at 6:45 PM at the ${emailText(galaLocation.venue.replace(", Stanford University", ""))}, ${emailText(galaLocation.address)}. RSVP by December 7th.</strong></p>${galaRsvpUrl ? `<p><strong>Gala Dinner RSVP: <a href="${escapeEmailHtml(galaRsvpUrl)}">${escapeEmailHtml(galaRsvpUrl)}</a></strong></p>` : ""}` : "";
 
   const subject = `TOP 1000 Innovators Summit II - Your ${speaker.sessions.length === 1 ? "Session" : "Sessions"} | December 14-17, 2026`;
   const firstName = speaker.name.trim().split(/\s+/)[0] ?? speaker.name;
