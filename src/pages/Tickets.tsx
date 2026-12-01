@@ -89,7 +89,7 @@ const Tickets = () => {
             <Link to="/hotels" className="underline underline-offset-2 hover:text-white transition-colors">
               Book your hotel at the special TOP 1000 group rate
             </Link>
-            . Reservations close November 30.
+            . Reservations close December 4.
           </p>
 
           {type === "university" && (
