@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agendaDays } from './agenda2026';
+import { agendaDays, confirmedSpeakers } from './agenda2026';
 
 test('Stanford reception starts at 5:45 PM immediately after the AI workshop', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
@@ -11,4 +11,19 @@ test('Stanford reception starts at 5:45 PM immediately after the AI workshop', (
   assert.equal(day.sessions[index].time, '4:45–5:45 PM');
   assert.equal(day.sessions[index + 1].title, 'Reception');
   assert.equal(day.sessions[index + 1].time, '5:45–6:45 PM');
+});
+
+test('Lamia Youseff joins the Day 4 VC funding panel', () => {
+  const day = agendaDays.find(day => day.id === 'day-4');
+  assert.ok(day);
+  const panel = day.sessions.find(session => session.title === 'Panel: Demystifying Angel and VC Funding');
+  assert.ok(panel);
+  assert.ok(panel.details.includes('Lamia Youseff'));
+  assert.ok(panel.details.includes('Hamid Farzaneh'));
+});
+
+test('Confirmed speakers includes Lamia Youseff with her Day 4 panel', () => {
+  const lamia = confirmedSpeakers().find(speaker => speaker.name === 'Lamia Youseff');
+  assert.ok(lamia);
+  assert.ok(lamia.sessions.some(session => session.dayId === 'day-4' && session.title === 'Panel: Demystifying Angel and VC Funding'));
 });
