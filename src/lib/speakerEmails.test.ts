@@ -68,7 +68,8 @@ test("the Gala Dinner invitation is included by default and can be excluded", ()
   assert.match(included, /<p>We would also be delighted to have you join us for the Summit Gala Dinner[\s\S]*Stanford, CA 94305\.<\/p>/);
   assert.doesNotMatch(included, /<strong>We would also be delighted/);
   const withLink = generateSpeakerEmail({ speaker: oneSessionSpeaker(baseSession), affiliations, includeGala: true, galaRsvpUrl: "https://top1000.polsv.org/gala-rsvp#abc123" }).html;
-  assert.match(withLink, /<p><strong>RSVP by December 7th\.<\/strong><br>Gala Dinner RSVP: <a href="https:\/\/top1000\.polsv\.org\/gala-rsvp#abc123"/);
+  assert.match(withLink, /<p><strong>RSVP by December 7th\.<\/strong><br><a href="https:\/\/top1000\.polsv\.org\/gala-rsvp#abc123">Gala Dinner RSVP<\/a><\/p>/);
+  assert.doesNotMatch(withLink, /gala-rsvp#abc123<\/a>/);
   assert.doesNotMatch(excluded, /We would also be delighted to have you join us for the Summit Gala Dinner/);
 });
 
