@@ -27,3 +27,12 @@ test('Confirmed speakers includes Lamia Youseff with her Day 4 panel', () => {
   assert.ok(lamia);
   assert.ok(lamia.sessions.some(session => session.dayId === 'day-4' && session.title === 'Panel: Demystifying Angel and VC Funding'));
 });
+
+test('Stefan Cichowski is not in the 2026 agenda', () => {
+  for (const day of agendaDays) {
+    for (const session of day.sessions) {
+      assert.ok(!session.details.some(detail => detail.includes('Stefan Cichowski')));
+    }
+  }
+  assert.ok(!confirmedSpeakers().some(speaker => speaker.name === 'Stefan Cichowski'));
+});
