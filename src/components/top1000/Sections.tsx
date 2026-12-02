@@ -5,6 +5,7 @@ import taubePhilanthropiesAsset from "@/assets/taube-philanthropies.png.asset.js
 import sbsSolutionsLogo from "@/assets/sbs-solutions.png";
 import renaissanceDevelopmentsAsset from "@/assets/renaissance-developments.png.asset.json";
 import sfStartupLabsAsset from "@/assets/sf-startup-labs.png.asset.json";
+import bilingersAsset from "@/assets/bilingers.png.asset.json";
 import venueStanford from "@/assets/venue-stanford.jpg";
 import venueUcsf from "@/assets/venue-ucsf.jpg";
 import venueBerkeley from "@/assets/venue-berkeley.jpg";
@@ -1300,6 +1301,12 @@ const organizers: Partner[] = [
 ];
 
 const sponsorsAndPartners: Partner[] = [
+  {
+    name: "Bilingers",
+    href: "https://bilingers.com/en/",
+    img: bilingersAsset.url,
+    imgClass: "h-16 md:h-24 w-auto object-contain",
+  },
   {
     name: "South Bay Solutions",
     href: "https://southbaysolutions.com/",
