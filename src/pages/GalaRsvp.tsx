@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import { confirmGalaResponse, galaTokenFromHash, getGalaResponse, validateGalaResponse, type GalaResponse } from "@/lib/galaRsvp";
+import { Input } from "@/components/ui/input";
+import { checkSharedGalaLink, galaInviteFromHash, sharedGalaConfirmation, submitSharedGalaRsvp, validateSharedGalaRsvp, confirmGalaResponse, galaTokenFromHash, getGalaResponse, validateGalaResponse, type GalaResponse } from "@/lib/galaRsvp";
 import { loadLocations2026, locationsByDay, type SummitLocation2026 } from "@/lib/locations2026";
 
-export default function GalaRsvp() {
-  const { hash } = useLocation();
+function PersonalGalaRsvp({ hash }: { hash: string }) {
   const token = galaTokenFromHash(hash);
   const [invitation, setInvitation] = useState<GalaResponse | null>(null);
   const [locations, setLocations] = useState<SummitLocation2026[]>([]);
@@ -103,6 +103,87 @@ export default function GalaRsvp() {
             )}
           </>
         ) : <p role="alert" className="leading-relaxed text-summit-muted">{error}</p>}
+      </main>
+      <footer className="mx-auto flex w-full max-w-2xl gap-6 px-6 pb-8 sm:px-10">
+        <Button asChild variant="link" className="h-auto p-0 text-summit-muted"><Link to="/agenda">Full agenda</Link></Button>
+        <Button asChild variant="link" className="h-auto p-0 text-summit-muted"><Link to="/contact">Contact us</Link></Button>
+      </footer>
+    </div>
+  );
+}
+
+export default function GalaRsvp() {
+  const { hash } = useLocation();
+  const invite = galaInviteFromHash(hash);
+  return invite ? <SharedGalaRsvp token={invite} /> : <PersonalGalaRsvp hash={hash} />;
+}
+
+function SharedGalaRsvp({ token }: { token: string }) {
+  const [valid, setValid] = useState<boolean | null>(null);
+  const [locations, setLocations] = useState<SummitLocation2026[]>([]);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [attending, setAttending] = useState<boolean | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    checkSharedGalaLink(token).then((ok) => { if (active) setValid(ok); }).catch(() => { if (active) { setValid(false); } });
+    loadLocations2026().then((rows) => { if (active) setLocations(rows); }).catch(() => {});
+    return () => { active = false; };
+  }, [token]);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const validation = validateSharedGalaRsvp(fullName, email, attending);
+    if (validation || attending === null) { setError(validation ?? ""); return; }
+    setError(""); setSaving(true);
+    try { await submitSharedGalaRsvp(token, fullName, email, attending); setDone(attending); }
+    catch { setError("Your RSVP couldn't be saved. Please check your details and try again."); }
+    finally { setSaving(false); }
+  };
+
+  const venue = locationsByDay(locations)[2];
+  const inputClass = "h-11 rounded-md border-summit-foreground/25 bg-summit-surface text-summit-foreground input-autofill-dark focus-visible:ring-summit-accent";
+
+  return (
+    <div className="flex min-h-screen flex-col bg-summit font-sans text-summit-foreground">
+      <header className="mx-auto w-full max-w-2xl px-6 pt-8 sm:px-10">
+        <Button asChild variant="link" className="h-auto p-0"><Link to="/" aria-label="TOP 1000 Summit home"><img src="/assets/polsv-logo-color-dark-bg.svg" alt="PolSV" className="h-16 w-auto" /></Link></Button>
+      </header>
+      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10 sm:px-10 sm:py-14">
+        <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">Summit Gala Dinner</h1>
+        {valid === null ? <p role="status" className="flex items-center gap-2 text-summit-muted"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Opening your invitation…</p> : !valid ? (
+          <p role="alert" className="leading-relaxed text-summit-muted">This invitation link is invalid. Please use the link from your invitation email.</p>
+        ) : (
+          <>
+            <p className="mb-8 leading-relaxed text-summit-muted">TOP 1000 Innovators of Poland in Silicon Valley - Gala Dinner on {venue?.event_date ?? "Tuesday, December 15, 2026"} at 6:45 PM at the {(venue?.venue ?? "Stanford Faculty Club").replace(", Stanford University", "")}.</p>
+            {done !== null ? (
+              <div className="border-t border-summit-foreground/20 pt-8" role="status">
+                <h2 className="mb-3 flex items-center gap-2 text-2xl font-semibold"><Check className="h-6 w-6 text-summit-accent" /> RSVP received</h2>
+                <p className="text-summit-muted">{sharedGalaConfirmation(done)}</p>
+              </div>
+            ) : (
+              <form onSubmit={submit} className="space-y-8" noValidate>
+                <div className="space-y-5">
+                  <div className="space-y-2"><Label htmlFor="shared-gala-name">Full name</Label><Input id="shared-gala-name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={200} autoComplete="name" required disabled={saving} className={inputClass} /></div>
+                  <div className="space-y-2"><Label htmlFor="shared-gala-email">Email address</Label><Input id="shared-gala-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email" required disabled={saving} className={inputClass} /></div>
+                </div>
+                <fieldset disabled={saving} className="space-y-4">
+                  <legend className="mb-4 text-lg font-medium">Will you be joining us for the Gala Dinner?</legend>
+                  <RadioGroup value={attending === null ? "" : attending ? "yes" : "no"} onValueChange={(v) => { setAttending(v === "yes"); setError(""); }} aria-label="Will you be joining us for the Gala Dinner?" className="gap-5">
+                    <div className="flex items-start gap-3"><RadioGroupItem id="shared-gala-yes" value="yes" className="mt-0.5 shrink-0" /><Label htmlFor="shared-gala-yes" className="text-base font-normal leading-snug">Yes, I will be attending.</Label></div>
+                    <div className="flex items-start gap-3"><RadioGroupItem id="shared-gala-no" value="no" className="mt-0.5 shrink-0" /><Label htmlFor="shared-gala-no" className="text-base font-normal leading-snug">Unfortunately, I will not be able to attend.</Label></div>
+                  </RadioGroup>
+                </fieldset>
+                {error && <p role="alert" className="text-summit-accent">{error}</p>}
+                <Button type="submit" variant="summit" disabled={saving} className="h-12 w-full sm:w-auto sm:px-8">{saving && <Loader2 className="animate-spin motion-reduce:animate-none" />}{saving ? "Submitting…" : "Submit RSVP"}</Button>
+              </form>
+            )}
+          </>
+        )}
       </main>
       <footer className="mx-auto flex w-full max-w-2xl gap-6 px-6 pb-8 sm:px-10">
         <Button asChild variant="link" className="h-auto p-0 text-summit-muted"><Link to="/agenda">Full agenda</Link></Button>

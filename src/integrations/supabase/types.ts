@@ -212,6 +212,64 @@ export type Database = {
         }
         Relationships: []
       }
+      gala_shared_links_2026: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          token?: string
+        }
+        Relationships: []
+      }
+      gala_shared_rsvps_2026: {
+        Row: {
+          attending: boolean
+          email: string
+          full_name: string
+          id: string
+          link_id: string
+          submitted_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attending: boolean
+          email: string
+          full_name: string
+          id?: string
+          link_id: string
+          submitted_at?: string
+        }
+        Update: {
+          attending?: boolean
+          email?: string
+          full_name?: string
+          id?: string
+          link_id?: string
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gala_shared_rsvps_2026_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "gala_shared_links_2026"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guest_rsvp_submissions: {
         Row: {
           attendance: string
@@ -720,6 +778,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_gala_shared_link_2026: {
+        Args: { p_token: string }
+        Returns: boolean
+      }
       confirm_speaker_gala_rsvp_2026: {
         Args: {
           p_attending: boolean
@@ -777,6 +839,15 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      submit_gala_shared_rsvp_2026: {
+        Args: {
+          p_attending: boolean
+          p_email: string
+          p_full_name: string
+          p_token: string
+        }
+        Returns: boolean
       }
     }
     Enums: {

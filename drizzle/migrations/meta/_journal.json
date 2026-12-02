@@ -64,6 +64,13 @@
       "when": 1796082246934,
       "tag": "0008_speaker_gala_rsvp_2026",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796245549531,
+      "tag": "0009_gala_shared_rsvp_links_2026",
+      "breakpoints": true
     }
   ]
 }
