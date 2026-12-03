@@ -70,3 +70,15 @@ test('Jerzy Orkiszewski is no longer in the Fireside: Drug Discovery in the Age 
   assert.ok(jerzy);
   assert.ok(!jerzy.sessions.some(session => session.title === 'Fireside: Drug Discovery in the Age of AI'));
 });
+
+test('Paul Marca replaces Mark Chandler in the Day 1 Summit Opening', () => {
+  const day = agendaDays.find(day => day.id === 'day-1');
+  assert.ok(day);
+  const opening = day.sessions.find(session => session.title === 'Summit Opening');
+  assert.ok(opening);
+  assert.ok(opening.details.includes('Paul Marca'));
+  assert.ok(!opening.details.includes('Mark Chandler'));
+  const marca = confirmedSpeakers().find(speaker => speaker.name === 'Paul Marca');
+  assert.ok(marca);
+  assert.ok(marca.sessions.some(session => session.dayId === 'day-1' && session.title === 'Summit Opening'));
+});

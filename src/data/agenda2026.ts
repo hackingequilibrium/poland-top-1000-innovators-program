@@ -171,7 +171,7 @@ export const agendaDays: AgendaDay[] = [
           "Michał Jaros",
           "Dianne Taube",
           "Jerzy Orkiszewski",
-          "Mark Chandler"
+          "Paul Marca"
         ]
       },
       {
