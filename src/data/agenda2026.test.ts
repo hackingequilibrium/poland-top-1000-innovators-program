@@ -60,3 +60,13 @@ test('Jerzy Orkiszewski joins the Day 2 Semiconductors Sovereignty panel', () =>
   assert.ok(jerzy);
   assert.ok(jerzy.sessions.some(session => session.dayId === 'day-2' && session.title === 'Semiconductors Sovereignty'));
 });
+
+test('Jerzy Orkiszewski is no longer in the Fireside: Drug Discovery in the Age of AI session', () => {
+  const day = agendaDays.find(day => day.id === 'day-1');
+  assert.ok(day);
+  const fireside = day.sessions.find(session => session.title === 'Fireside: Drug Discovery in the Age of AI');
+  assert.ok(!fireside || !fireside.details.includes('Jerzy Orkiszewski'));
+  const jerzy = confirmedSpeakers().find(speaker => speaker.name === 'Jerzy Orkiszewski');
+  assert.ok(jerzy);
+  assert.ok(!jerzy.sessions.some(session => session.title === 'Fireside: Drug Discovery in the Age of AI'));
+});

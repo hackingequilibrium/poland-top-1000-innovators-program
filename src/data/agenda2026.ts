@@ -201,13 +201,6 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:20–11:40 AM",
-        "title": "Fireside: Drug Discovery in the Age of AI",
-        "details": [
-          "Jerzy Orkiszewski"
-        ]
-      },
-      {
         "time": "11:40 AM–12:15 PM",
         "title": "PolSV: Mission, Funding Model and the 2027 Quarterly Program",
         "details": [
