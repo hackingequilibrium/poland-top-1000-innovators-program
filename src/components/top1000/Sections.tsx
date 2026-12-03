@@ -83,6 +83,7 @@ import honoraryConsulateAsset from "@/assets/honorary-consulate-poland-san-franc
 import robertGreyAsset from "@/assets/robert-grey.jpg.asset.json";
 import michalAdamkiewiczAsset from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffAsset from "@/assets/lamia-youseff.png.asset.json";
+import agataMroczkowskaAsset from "@/assets/agata-mroczkowska.png.asset.json";
 
 
 
@@ -147,6 +148,7 @@ const wojciechBalczun = wojciechBalczunAsset.url;
 const robertGrey = robertGreyAsset.url;
 const michalAdamkiewicz = michalAdamkiewiczAsset.url;
 const lamiaYouseff = lamiaYouseffAsset.url;
+const agataMroczkowska = agataMroczkowskaAsset.url;
 
 
 
@@ -927,6 +929,17 @@ const speakers = [
       "Dr. Youseff holds a Ph.D. and Postdoc in computer science from MIT and UCSB. She also earned a Master's degree in management and strategy from the Stanford Graduate School of Business. This unique combination of deep technical expertise and business strategy positions her at the forefront of advanced technology.",
       "As a founding engineer of Google Cloud Platform (GCP) and early product manager for Google Cloud Storage (GCS), Dr. Youseff was instrumental in the formation and growth of Google's cloud business. She also served as a principal architect at Microsoft Azure where she led the migration of Fortune 500 companies to the Azure platform. Additionally, she led leadership and executive roles at Facebook AI infrastructure and at Apple Ads AI/ML Platforms. Her illustrious career in academia and BigTech industry, in addition to her unique positional advantage at the heart of the technology world in Silicon Valley keep her at the pulse of new developments in the AI field.",
       "She currently runs the technology consulting firm JazzComputing.com and advises investors and Fortune 500 executives on AI strategy and implementation. Additionally, she is a tech advisor to cutting-edge startups in generative AI and remains deeply connected to emerging developments. With her unmatched and diverse experience spanning research, tech, and business, Dr. Youseff is an indispensable guide to navigating the AI and Tech Strategy landscape.",
+    ],
+  },
+  {
+    id: "agata-mroczkowska",
+    name: "Agata Mroczkowska",
+    role: "Founder & Managing Partner at Teleport | 2x Unicorn GTM | ex-Booksy, ex-Rocket Internet | Forbes 30u30",
+    image: agataMroczkowska,
+    imageClass: "object-center",
+    bio: [
+      "Agata Mroczkowska is the Founder and Managing Partner of Teleport, a San Francisco accelerator and fund for top European founders to win the US. GTM-focused, based at Shack15, where Silicon Valley's best founders and investors meet.",
+      "Agata ran GTM at two unicorns. As employee #1 at Booksy, she built its markets in the US, Spain, France and around the world, scaling it from zero to 40M users and into the top 5 apps in the US. She then co-founded Smartschool (AI edtech) and took it to the US. Forbes 30 Under 30. Born in Poland, based in SF.",
     ],
   },
 ];
