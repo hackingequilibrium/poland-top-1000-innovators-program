@@ -55,7 +55,7 @@ import photo53 from "@/assets/patrick-consorti.png.asset.json";
 import photo54 from "@/assets/robert-grey.jpg.asset.json";
 import photo55 from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffPhoto from "@/assets/lamia-youseff.png.asset.json";
-import agataMroczkowskaPhoto from "@/assets/agata-mroczkowska-portrait.png.asset.json";
+import agataMroczkowskaPhoto from "@/assets/agata-mroczkowska-face.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
   "Piotr D. Moncarz": photo0.url,
