@@ -82,12 +82,12 @@ const LocationSummary = ({ location }: { location: SummitLocation2026 }) => {
     <div className="mt-4 text-sm font-light leading-relaxed text-summit-muted">
       <p className="flex items-start gap-2">
         <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="text-summit-foreground">{location.venue}</span>
+        <span className="font-semibold text-summit-foreground">{location.venue}</span>
       </p>
       <div className="ml-6 mt-2 space-y-1.5">
         <p>{location.address}</p>
         {location.entrance && <p><span className="font-medium text-summit-foreground">Entrance:</span> {location.entrance}</p>}
-        {location.parking && <p><span className="font-medium text-summit-foreground">Parking:</span> {location.parking}</p>}
+        {location.parking && <p><span>Parking:</span> {location.parking}</p>}
         {(mapsUrl || (infoUrl && location.info_label)) && (
           <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
             {mapsUrl && (
