@@ -36,3 +36,14 @@ test('Stefan Cichowski is not in the 2026 agenda', () => {
   }
   assert.ok(!confirmedSpeakers().some(speaker => speaker.name === 'Stefan Cichowski'));
 });
+
+test('Michał Adamkiewicz speaks on The University as a Testbed for Emerging Technologies', () => {
+  const day = agendaDays.find(day => day.id === 'day-1');
+  assert.ok(day);
+  const testbed = day.sessions.find(session => session.title === 'The University as a Testbed for Emerging Technologies');
+  assert.ok(testbed);
+  assert.ok(testbed.details.includes('Michał Adamkiewicz'));
+  const education = day.sessions.find(session => session.title === 'Education for the Future');
+  assert.ok(education);
+  assert.ok(!education.details.includes('Michał Adamkiewicz'));
+});

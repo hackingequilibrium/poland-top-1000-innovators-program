@@ -279,8 +279,7 @@ export const agendaDays: AgendaDay[] = [
         "details": [
           "Esther Wojcicki",
           "Waldemar Miksa",
-          "Michał Wyrębkowski",
-          "Michał Adamkiewicz"
+          "Michał Wyrębkowski"
         ]
       },
       {
@@ -288,7 +287,8 @@ export const agendaDays: AgendaDay[] = [
         "title": "The University as a Testbed for Emerging Technologies",
         "details": [
           "Renate Fruchter",
-          "Robert Grey"
+          "Robert Grey",
+          "Michał Adamkiewicz"
         ]
       },
       {
