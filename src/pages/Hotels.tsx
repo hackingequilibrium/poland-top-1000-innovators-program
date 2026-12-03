@@ -95,7 +95,7 @@ const Hotels = () => {
               <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {groupRate()}
                 {rateItem("Booking deadline", "December 4, 2026", "Final extension — no further extensions")}
-                {rateItem("Group rate dates", "December 10–20, 2026")}
+                {rateItem("Group rate dates", "December 13–18, 2026")}
                 {rateItem("Summit dates", "December 14–17, 2026")}
               </div>
 
