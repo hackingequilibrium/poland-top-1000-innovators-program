@@ -375,7 +375,8 @@ export const agendaDays: AgendaDay[] = [
         "sessionType": "panel",
         "details": [
           "Dominik J. Schmidt",
-          "Michał Jaros"
+          "Michał Jaros",
+          "Jerzy Orkiszewski"
         ]
       },
       {

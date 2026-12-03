@@ -47,3 +47,16 @@ test('Michał Adamkiewicz speaks on The University as a Testbed for Emerging Tec
   assert.ok(education);
   assert.ok(!education.details.includes('Michał Adamkiewicz'));
 });
+
+test('Jerzy Orkiszewski joins the Day 2 Semiconductors Sovereignty panel', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  assert.ok(day);
+  const panel = day.sessions.find(session => session.title === 'Semiconductors Sovereignty');
+  assert.ok(panel);
+  assert.ok(panel.details.includes('Jerzy Orkiszewski'));
+  assert.ok(panel.details.includes('Dominik J. Schmidt'));
+  assert.ok(panel.details.includes('Michał Jaros'));
+  const jerzy = confirmedSpeakers().find(speaker => speaker.name === 'Jerzy Orkiszewski');
+  assert.ok(jerzy);
+  assert.ok(jerzy.sessions.some(session => session.dayId === 'day-2' && session.title === 'Semiconductors Sovereignty'));
+});
