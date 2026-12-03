@@ -83,7 +83,7 @@ import honoraryConsulateAsset from "@/assets/honorary-consulate-poland-san-franc
 import robertGreyAsset from "@/assets/robert-grey.jpg.asset.json";
 import michalAdamkiewiczAsset from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffAsset from "@/assets/lamia-youseff.png.asset.json";
-import agataMroczkowskaAsset from "@/assets/agata-mroczkowska.png.asset.json";
+import agataMroczkowskaAsset from "@/assets/agata-mroczkowska-portrait.png.asset.json";
 
 
 

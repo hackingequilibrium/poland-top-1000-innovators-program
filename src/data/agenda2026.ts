@@ -55,6 +55,7 @@ import photo53 from "@/assets/patrick-consorti.png.asset.json";
 import photo54 from "@/assets/robert-grey.jpg.asset.json";
 import photo55 from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffPhoto from "@/assets/lamia-youseff.png.asset.json";
+import agataMroczkowskaPhoto from "@/assets/agata-mroczkowska-portrait.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
   "Piotr D. Moncarz": photo0.url,
@@ -114,6 +115,7 @@ export const agendaPhotos: Record<string, string> = {
   "Robert Grey": photo54.url,
   "Michał Adamkiewicz": photo55.url,
   "Lamia Youseff": lamiaYouseffPhoto.url,
+  "Agata Mroczkowska": agataMroczkowskaPhoto.url,
 };
 
 // Per-speaker crop positions so small circular photos match the homepage cards.
@@ -686,7 +688,8 @@ export const agendaDays: AgendaDay[] = [
         "title": "Panel: Demystifying Angel and VC Funding",
         "details": [
           "Hamid Farzaneh",
-          "Lamia Youseff"
+          "Lamia Youseff",
+          "Agata Mroczkowska"
         ]
       },
       {
