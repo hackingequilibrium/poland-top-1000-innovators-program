@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { SHOW_TRAVEL_AND_STAY } from "@/lib/featureFlags";
 
 const linkClass =
   "font-inter font-light text-xs md:text-sm text-white/70 hover:text-white transition-colors whitespace-nowrap";
@@ -31,9 +32,11 @@ const TopNav = () => {
           Agenda
         </Link>
 
-        <Link to="/hotels" className={linkClass}>
-          Travel &amp; Stay
-        </Link>
+        {SHOW_TRAVEL_AND_STAY && (
+          <Link to="/hotels" className={linkClass}>
+            Travel &amp; Stay
+          </Link>
+        )}
         <Link to="/tickets-2" className={linkClass}>
           Get a Ticket
         </Link>

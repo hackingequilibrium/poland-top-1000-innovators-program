@@ -16,6 +16,7 @@ import {
   FinalCtaSection,
 } from "@/components/top1000/Sections";
 import TopNav from "@/components/top1000/TopNav";
+import { SHOW_TRAVEL_AND_STAY } from "@/lib/featureFlags";
 
 
 const Index2026 = () => {
@@ -162,7 +163,7 @@ const Index2026 = () => {
       <ProgramSection />
       <PreviousSummitSection />
       <TicketsSection />
-      <TravelSection />
+      {SHOW_TRAVEL_AND_STAY && <TravelSection />}
 
       <FinalCtaSection />
       <PartnersSection />
