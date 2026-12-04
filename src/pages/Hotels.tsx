@@ -3,22 +3,11 @@ import {
   MapPin,
   Plane,
   Bus,
-  CalendarDays,
   CheckCircle2,
   ArrowUpRight,
 } from "lucide-react";
 import polsvLogo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
 import hotelPhoto from "@/assets/marriott-waterfront-hd.png.asset.json";
-
-const groupRate = () => (
-  <div className="border border-white/12 bg-[#0a1230]/60 p-4 md:p-5">
-    <p className="font-inter text-[10px] uppercase tracking-[0.18em] text-white/55">
-      Special group rate
-    </p>
-    <p className="mt-1.5 font-inter font-medium text-base md:text-lg">$209</p>
-    <p className="font-inter font-extralight text-[11px] text-white/60">USD per night</p>
-  </div>
-);
 
 const rateItem = (label: string, value: string, note?: string) => (
   <div className="border border-white/12 bg-[#0a1230]/60 p-4 md:p-5">
@@ -29,6 +18,44 @@ const rateItem = (label: string, value: string, note?: string) => (
     {note ? (
       <p className="font-inter font-extralight text-[11px] text-white/60">{note}</p>
     ) : null}
+  </div>
+);
+
+const hotelOption = (o: {
+  badge: string;
+  badgeClass: string;
+  name: string;
+  place: string;
+  text: string;
+  cta: string;
+  href: string;
+  primary: boolean;
+}) => (
+  <div className="rounded-xl border border-white/15 bg-[#0a1230]/60 p-6 md:p-8">
+    <span className={`inline-block rounded-full border px-3 py-1 font-inter text-[10px] uppercase tracking-[0.15em] ${o.badgeClass}`}>
+      {o.badge}
+    </span>
+    <h2 className="mt-3 font-inter font-bold text-lg md:text-xl tracking-tight">{o.name}</h2>
+    <p className="mt-2 flex items-start gap-2 font-inter font-extralight text-sm text-white/60">
+      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9DB8FF]" />
+      <span>{o.place}</span>
+    </p>
+    <p className="mt-3 font-inter font-extralight text-sm md:text-base leading-relaxed text-white/70">
+      {o.text}
+    </p>
+    <a
+      href={o.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`group mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full transition-colors duration-300 ${
+        o.primary
+          ? "bg-white text-[#0B1A3F] hover:bg-white/85"
+          : "border border-white/30 text-white hover:bg-white/10"
+      }`}
+    >
+      <span className="font-inter text-base font-medium tracking-wide">{o.cta}</span>
+      <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+    </a>
   </div>
 );
 
@@ -57,7 +84,7 @@ const Hotels = () => {
             {/* Photo */}
             <img
               src={hotelPhoto.url}
-              alt="San Francisco Airport Marriott Waterfront"
+              alt="Hotels near San Francisco International Airport"
               className="h-60 w-full object-cover md:h-80"
             />
 
@@ -70,66 +97,43 @@ const Hotels = () => {
                 Accommodation &amp; Travel
               </h1>
               <p className="mt-4 max-w-[640px] font-inter font-extralight text-sm md:text-base leading-relaxed text-white/70">
-                We've secured a preferred hotel rate for TOP 1000 participants at the San
-                Francisco Airport Marriott Waterfront. Stay alongside fellow attendees,
-                speakers, and organizers throughout the Summit.
+                The TOP 1000 group rate at the San Francisco Airport Marriott Waterfront is now
+                fully booked. Here are two easy options for staying near fellow attendees.
               </p>
+
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {rateItem("Summit dates", "December 14–17, 2026")}
+                {rateItem("Location", "Near SFO", "Both hotels are a short walk apart")}
+              </div>
 
               <hr className="my-8 border-white/10" />
 
-              {/* Hotel identity */}
-              <p>
-                <span className="inline-block rounded-full border border-[#3661F6]/40 bg-[#3661F6]/15 px-3 py-1 font-inter text-[10px] uppercase tracking-[0.15em] text-[#9DB8FF]">
-                  Official Summit Hotel
-                </span>
-              </p>
-              <h2 className="mt-3 block font-inter font-bold text-xl md:text-2xl tracking-tight underline decoration-white/20 decoration-dotted underline-offset-8">
-                San Francisco Airport Marriott Waterfront
-              </h2>
-              <p className="mt-3 flex items-center gap-2 font-inter font-extralight text-sm md:text-base text-white/60">
-                <MapPin className="h-4 w-4 shrink-0 text-[#9DB8FF]" />
-                Burlingame, California · Near San Francisco International Airport (SFO)
-              </p>
+              {hotelOption({
+                badge: "Recommended alternative",
+                badgeClass: "border-[#3661F6]/40 bg-[#3661F6]/15 text-[#9DB8FF]",
+                name: "The Westin San Francisco Airport",
+                place: "Millbrae, California · A short walk from the Marriott Waterfront",
+                text: "Please check availability and rates directly with the hotel.",
+                cta: "View the Westin",
+                href: "https://www.marriott.com/en-us/hotels/sfowi-the-westin-san-francisco-airport/overview/",
+                primary: true,
+              })}
 
-              {/* Rate + dates grid */}
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {groupRate()}
-                {rateItem("Booking deadline", "December 4, 2026", "Final extension — no further extensions")}
-                {rateItem(
-                  "Group rate dates",
-                  "December 13–18, 2026",
-                  "5 nights · check in December 13, check out December 18",
-                )}
-                {rateItem("Summit dates", "December 14–17, 2026")}
+              <div className="mt-6">
+                {hotelOption({
+                  badge: "Group rate fully booked",
+                  badgeClass: "border-white/20 bg-white/5 text-white/60",
+                  name: "San Francisco Airport Marriott Waterfront",
+                  place: "Burlingame, California · Near San Francisco International Airport (SFO)",
+                  text: "Rooms may still be available at Marriott's standard rates (without the TOP 1000 discount).",
+                  cta: "Book at the Marriott",
+                  href: "https://www.marriott.com/en-us/hotels/sfoap-san-francisco-airport-marriott-waterfront/overview/",
+                  primary: false,
+                })}
               </div>
-
-              {/* Reserve band */}
-              <div className="mt-8 rounded-xl border border-white/15 bg-[#0a1230]/60 p-6 md:p-8">
-                <div className="flex items-center gap-3">
-                  <CalendarDays className="h-4 w-4 shrink-0 text-[#9DB8FF]" />
-                  <h3 className="font-inter font-semibold text-base md:text-lg uppercase tracking-tight">
-                    Reserve Your Room
-                  </h3>
-                </div>
-                <p className="mt-3 font-inter font-extralight text-sm md:text-base leading-relaxed text-white/70">
-                  Book using the dedicated TOP 1000 reservation link to access the negotiated
-                  group rate.
-                </p>
-                <a
-                  href="https://app.marriott.com/resview2?id=1792079283117&key=GRP&app=resvlink"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-white text-[#0B1A3F] transition-colors duration-300 hover:bg-white/85"
-                >
-                  <span className="font-inter text-base font-medium tracking-wide">
-                    Book Your Room
-                  </span>
-                  <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-                <p className="mt-3 text-center font-inter font-extralight text-xs text-white/60">
-                  Reservations are managed directly by Marriott.
-                </p>
-              </div>
+              <p className="mt-4 text-center font-inter font-extralight text-xs text-white/60">
+                Reservations are managed directly by each hotel.
+              </p>
             </div>
           </section>
 
@@ -188,12 +192,12 @@ const Hotels = () => {
           {/* ============ Why stay ============ */}
           <section className="mt-14 px-2 md:px-6">
             <h2 className="font-inter font-extrabold text-xl md:text-2xl uppercase tracking-tight">
-              Why Stay at the Recommended Hotel?
+              Why Stay Near SFO?
             </h2>
             <ul className="mt-6 space-y-4">
               {[
                 "Stay alongside fellow participants, speakers, and organizers",
-                "Access exclusive Summit group rates",
+                "Both hotels are a short walk apart, close to fellow attendees",
                 "Convenient location near SFO",
                 "Make the most of informal networking opportunities",
               ].map((text) => (
@@ -206,10 +210,6 @@ const Hotels = () => {
                 </li>
               ))}
             </ul>
-            <p className="mt-8 flex items-center gap-2 font-inter font-extralight text-sm text-white/50">
-              <CalendarDays className="h-4 w-4 shrink-0" />
-              Reservations close December 4, 2026 — the hotel will not extend the room block again.
-            </p>
           </section>
         </div>
       </main>

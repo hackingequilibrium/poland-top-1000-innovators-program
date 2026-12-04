@@ -70,8 +70,8 @@ const Email = ({ contactName, ticketLabel, unitPrice, quantity, total, holders =
           <Link href="mailto:info@polsv.org" style={link}>info@polsv.org</Link>.
         </Text>
         <Text style={p}>
-          <strong>Planning your stay:</strong> our group rate at the San Francisco Airport Marriott Waterfront is USD 209/night
-          (5 nights: check in 13 December 2026, check out 18 December 2026); book by 4 December 2026 via the link on our{' '}
+          <strong>Planning your stay:</strong> our group rate at the San Francisco Airport Marriott Waterfront is fully booked.
+          We recommend the nearby Westin San Francisco Airport, a short walk away, or booking the Marriott at standard rates. Details are on our{' '}
           <Link href="https://top1000.polsv.org/hotels" style={link}>Travel &amp; Stay page</Link>.
         </Text>
         <Text style={p}>We look forward to welcoming you in December.</Text>

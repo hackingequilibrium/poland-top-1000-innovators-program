@@ -1544,11 +1544,8 @@ export const TravelSection = () => (
           Traveling to Silicon Valley?
         </h3>
         <p className="mt-2 text-white/60 text-sm md:text-base font-extralight leading-relaxed max-w-xl">
-          Stay at the San Francisco Airport Marriott Waterfront with exclusive TOP 1000 group
-          rates at $209/night.
-        </p>
-        <p className="mt-2 text-white/45 text-xs md:text-sm font-light">
-          Book by December 4, 2026
+          Our group rate is fully booked. Stay at the nearby Westin San Francisco Airport, a
+          short walk from the Marriott Waterfront, or book the Marriott at standard rates.
         </p>
       </div>
       <Link

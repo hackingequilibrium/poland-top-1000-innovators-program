@@ -87,9 +87,9 @@ const Tickets = () => {
           <p className="max-w-[640px] mx-auto mb-10 text-center font-inter text-[11px] md:text-xs font-light leading-relaxed text-white/80">
             Traveling to Silicon Valley?{" "}
             <Link to="/hotels" className="underline underline-offset-2 hover:text-white transition-colors">
-              Book your hotel at the special TOP 1000 group rate
+              See hotel options near SFO
             </Link>
-            . Reservations close December 4.
+            .
           </p>
 
           {type === "university" && (
