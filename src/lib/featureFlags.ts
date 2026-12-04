@@ -8,4 +8,4 @@
  * Travel & Stay: the pill-nav link and the homepage card.
  * The /hotels page itself stays live and reachable by URL.
  */
-export const SHOW_TRAVEL_AND_STAY = false;
+export const SHOW_TRAVEL_AND_STAY = true;
