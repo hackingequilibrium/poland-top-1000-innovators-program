@@ -59,6 +59,7 @@ const Session = ({ session }: { session: AgendaSession }) => {
       <div className="min-w-0">
         <h3 className={isBreakRow(session.title) ? "text-sm font-light leading-snug text-summit-foreground/85 md:text-base" : "text-base font-medium leading-snug md:text-lg"}>{session.title}</h3>
         {session.subtitle && <p className="mt-1 text-xs font-light leading-relaxed text-summit-muted">{session.subtitle}</p>}
+        {session.speakerPlaceholder && <p className="mt-2.5 text-sm font-light leading-relaxed text-summit-muted">{session.speakerPlaceholder}</p>}
         {people.length > 0 && <People names={people} />}
         {notes.length > 0 && (
           <div className="mt-2.5 space-y-1 text-sm font-light leading-relaxed text-summit-muted">

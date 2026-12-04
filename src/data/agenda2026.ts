@@ -141,6 +141,8 @@ export type AgendaSession = {
   sessionType?: AgendaSessionType;
   // Keeps planned speakers in the data (admin roster, email drafts) while showing none of them on the public agenda.
   hideSpeakers?: boolean;
+  // Shown in place of speaker names while a speaker is still to be announced.
+  speakerPlaceholder?: string;
 };
 export type AgendaDay = { id: string; day: string; date: string; venue: string; theme: string; sessions: AgendaSession[] };
 
@@ -331,9 +333,10 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "9:50–10:10 AM",
-        "title": "Understanding the AI Frontier (TBC)",
+        "title": "Silicon Valley Perspectives",
         "sessionType": "panel",
         "hideSpeakers": true,
+        "speakerPlaceholder": "Speaker to be announced",
         "details": [
           "Łukasz Kaiser",
           "Agata Braja"
