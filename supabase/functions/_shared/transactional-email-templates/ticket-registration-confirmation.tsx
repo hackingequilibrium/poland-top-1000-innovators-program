@@ -71,7 +71,8 @@ const Email = ({ contactName, ticketLabel, unitPrice, quantity, total, holders =
         </Text>
         <Text style={p}>
           <strong>Planning your stay:</strong> our group rate at the San Francisco Airport Marriott Waterfront is fully booked.
-          We recommend the nearby Westin San Francisco Airport, a short walk away, or booking the Marriott at standard rates. Details are on our{' '}
+          We recommend the nearby Westin San Francisco Airport, a short walk away, or booking the Marriott at standard rates. Summit
+          transportation departs from the Marriott Waterfront. Details are on our{' '}
           <Link href="https://top1000.polsv.org/hotels" style={link}>Travel &amp; Stay page</Link>.
         </Text>
         <Text style={p}>We look forward to welcoming you in December.</Text>

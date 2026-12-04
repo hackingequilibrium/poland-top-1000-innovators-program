@@ -1546,6 +1546,7 @@ export const TravelSection = () => (
         <p className="mt-2 text-white/60 text-sm md:text-base font-extralight leading-relaxed max-w-xl">
           Our group rate is fully booked. Stay at the nearby Westin San Francisco Airport, a
           short walk from the Marriott Waterfront, or book the Marriott at standard rates.
+          Summit transportation departs from the Marriott Waterfront.
         </p>
       </div>
       <Link

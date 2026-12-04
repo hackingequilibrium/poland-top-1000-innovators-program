@@ -103,7 +103,11 @@ const Hotels = () => {
 
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {rateItem("Summit dates", "December 14–17, 2026")}
-                {rateItem("Location", "Near SFO", "Both hotels are a short walk apart")}
+                {rateItem(
+                  "Location",
+                  "Near SFO",
+                  "Transportation to the venues departs from the Marriott Waterfront",
+                )}
               </div>
 
               <hr className="my-8 border-white/10" />
@@ -113,7 +117,7 @@ const Hotels = () => {
                 badgeClass: "border-[#3661F6]/40 bg-[#3661F6]/15 text-[#9DB8FF]",
                 name: "The Westin San Francisco Airport",
                 place: "Millbrae, California · A short walk from the Marriott Waterfront",
-                text: "Please check availability and rates directly with the hotel.",
+                text: "Please check availability and rates directly with the hotel. Summit transportation departs from the Marriott Waterfront, a short walk from the Westin.",
                 cta: "View the Westin",
                 href: "https://www.marriott.com/en-us/hotels/sfowi-the-westin-san-francisco-airport/overview/",
                 primary: true,
@@ -150,9 +154,10 @@ const Hotels = () => {
                   Airport → Hotel
                 </h3>
                 <p className="mt-2 font-inter font-extralight text-sm leading-relaxed text-white/70">
-                  Conveniently located near San Francisco International Airport (SFO). Please
-                  check directly with the hotel for airport shuttle availability and operating
-                  hours.
+                  Both hotels are near San Francisco International Airport (SFO). The San
+                  Francisco Airport Marriott Waterfront operates an airport shuttle; please
+                  check directly with the hotel for availability and operating hours. For the
+                  Westin San Francisco Airport, please check with that hotel.
                 </p>
               </div>
             </div>
@@ -166,6 +171,10 @@ const Hotels = () => {
                   Hotel → Summit Venues
                 </h3>
                 <p className="mt-2 font-inter font-extralight text-sm leading-relaxed text-white/70">
+                  <span className="font-semibold text-summit-foreground">
+                    Transportation to the Summit venues departs from the San Francisco Airport
+                    Marriott Waterfront.
+                  </span>{" "}
                   The Summit takes place across multiple locations:
                 </p>
                 <ul className="mt-2 space-y-1.5 font-inter font-extralight text-sm text-white/70">
@@ -182,8 +191,13 @@ const Hotels = () => {
                   ))}
                 </ul>
                 <p className="mt-3 font-inter font-extralight text-sm leading-relaxed text-white/70">
-                  Transportation arrangements between the hotel and Summit venues will be
-                  communicated to registered participants.
+                  If you are staying at the Westin San Francisco Airport, please allow time to
+                  walk to the Marriott Waterfront for pickup. The two hotels are a short walk
+                  apart.
+                </p>
+                <p className="mt-2 font-inter font-extralight text-sm leading-relaxed text-white/70">
+                  Transportation arrangements between the Marriott Waterfront and the Summit
+                  venues will be communicated to registered participants.
                 </p>
               </div>
             </div>
@@ -198,6 +212,7 @@ const Hotels = () => {
               {[
                 "Stay alongside fellow participants, speakers, and organizers",
                 "Both hotels are a short walk apart, close to fellow attendees",
+                "Summit transportation departs from the Marriott Waterfront",
                 "Convenient location near SFO",
                 "Make the most of informal networking opportunities",
               ].map((text) => (
