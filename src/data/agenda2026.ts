@@ -139,6 +139,8 @@ export type AgendaSession = {
   subtitle?: string;
   tracks?: AgendaTrack[];
   sessionType?: AgendaSessionType;
+  // Keeps planned speakers in the data (admin roster, email drafts) while showing none of them on the public agenda.
+  hideSpeakers?: boolean;
 };
 export type AgendaDay = { id: string; day: string; date: string; venue: string; theme: string; sessions: AgendaSession[] };
 
@@ -329,8 +331,9 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "9:50–10:10 AM",
-        "title": "Understanding the AI Frontier",
+        "title": "Understanding the AI Frontier (TBC)",
         "sessionType": "panel",
+        "hideSpeakers": true,
         "details": [
           "Łukasz Kaiser",
           "Agata Braja"

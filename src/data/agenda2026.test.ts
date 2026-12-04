@@ -71,6 +71,18 @@ test('Jerzy Orkiszewski is no longer in the Fireside: Drug Discovery in the Age 
   assert.ok(!jerzy.sessions.some(session => session.title === 'Fireside: Drug Discovery in the Age of AI'));
 });
 
+test('Understanding the AI Frontier is marked TBC with its speakers hidden', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  assert.ok(day);
+  const session = day.sessions.find(s => s.time === '9:50–10:10 AM' && s.title.startsWith('Understanding the AI Frontier'));
+  assert.ok(session);
+  assert.ok(session.title.includes('TBC'));
+  assert.equal(session.hideSpeakers, true);
+  const kaiser = confirmedSpeakers().find(speaker => speaker.name === 'Łukasz Kaiser');
+  assert.ok(kaiser);
+  assert.ok(kaiser.sessions.some(s => s.dayId === 'day-2' && s.title.startsWith('Understanding the AI Frontier')));
+});
+
 test('Paul Marca replaces Mark Chandler in the Day 1 Summit Opening', () => {
   const day = agendaDays.find(day => day.id === 'day-1');
   assert.ok(day);

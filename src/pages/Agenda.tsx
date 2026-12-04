@@ -49,8 +49,9 @@ const Track = ({ track }: { track: AgendaTrack }) => {
 };
 
 const Session = ({ session }: { session: AgendaSession }) => {
-  const people = session.details.filter((detail) => photoFor(detail));
-  const notes = session.details.filter((detail) => !photoFor(detail));
+  // A TBC session keeps its planned speakers in the data for admin tracking while showing none of them publicly.
+  const people = session.hideSpeakers ? [] : session.details.filter((detail) => photoFor(detail));
+  const notes = session.hideSpeakers ? [] : session.details.filter((detail) => !photoFor(detail));
 
   return (
     <li className="grid gap-2 border-b border-summit-foreground/10 py-3 md:grid-cols-[180px_1fr] md:gap-8 md:py-4">
