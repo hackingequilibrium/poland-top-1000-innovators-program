@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ExternalLink, MapPin } from "lucide-react";
 import TopNav from "@/components/top1000/TopNav";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { speakerBios } from "@/components/top1000/Sections";
 
 import { agendaDays, agendaPhotos, agendaPhotoClasses, isHiddenSession, type AgendaSession, type AgendaTrack } from "@/data/agenda2026";
 import { loadLocations2026, locationsByDay, safeExternalUrl, type SummitLocation2026 } from "@/lib/locations2026";
@@ -12,21 +14,60 @@ const cleanName = (name: string) => name.replace(/\s*\((proposed|tentative)\)$/,
 // Logistics rows (breaks, lunches, registrations, receptions) are styled more quietly than program sessions.
 const isBreakRow = (title: string) => /(coffee break|break|networking|lunch|reception|registration)/i.test(title);
 
+const SpeakerFigure = ({ person }: { person: string }) => {
+  const [open, setOpen] = useState(false);
+  const name = cleanName(person);
+  const info = speakerBios[name];
+  const figure = (
+    <figure className="flex w-24 flex-col items-center">
+      <img
+        src={photoFor(person)}
+        alt={name}
+        width={80}
+        height={80}
+        loading="lazy"
+        className={`h-20 w-20 rounded-full border border-summit-foreground/20 object-cover ${agendaPhotoClasses[name] ?? "object-top"}`}
+      />
+      <figcaption className="mt-1 text-center text-xs font-light leading-relaxed text-summit-muted">{name}</figcaption>
+    </figure>
+  );
+  if (!info) return figure;
+  // Hover opens the bio on desktop; tap toggles it on touch screens.
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Show bio of ${name}`}
+          className="rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-summit-accent"
+          onMouseEnter={() => setOpen(true)}
+          onMouseLeave={() => setOpen(false)}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+        >
+          {figure}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        className="w-80 max-w-[90vw] border-summit-foreground/15 bg-summit text-summit-foreground"
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
+        <p className="text-sm font-medium">{name}</p>
+        <p className="mt-0.5 text-xs font-light leading-relaxed text-summit-accent">{info.role}</p>
+        <div className="mt-2 max-h-60 space-y-2 overflow-y-auto pr-1 text-xs font-light leading-relaxed text-summit-muted">
+          {info.bio.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
 const People = ({ names }: { names: string[] }) => (
   <div className="mt-2.5 flex flex-wrap items-start gap-x-4 gap-y-3">
-    {names.map((person) => (
-      <figure key={person} className="flex w-24 flex-col items-center">
-        <img
-          src={photoFor(person)}
-          alt={cleanName(person)}
-          width={80}
-          height={80}
-          loading="lazy"
-          className={`h-20 w-20 rounded-full border border-summit-foreground/20 object-cover ${agendaPhotoClasses[cleanName(person)] ?? "object-top"}`}
-        />
-        <figcaption className="mt-1 text-center text-xs font-light leading-relaxed text-summit-muted">{cleanName(person)}</figcaption>
-      </figure>
-    ))}
+    {names.map((person) => <SpeakerFigure key={person} person={person} />)}
   </div>
 );
 

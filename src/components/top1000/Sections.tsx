@@ -949,6 +949,11 @@ export const speakerAffiliations: Record<string, string> = Object.fromEntries(
   speakers.map((speaker) => [speaker.name, speaker.role]),
 );
 
+// Agenda hover cards read bios from the same speaker list so each bio has one source of truth.
+export const speakerBios: Record<string, { role: string; bio: string[] }> = Object.fromEntries(
+  speakers.map((speaker) => [speaker.name, { role: speaker.role, bio: speaker.bio }]),
+);
+
 // Speakers kept in the list below but not shown on the page. Remove an id here to publish the card again.
 const hiddenSpeakerIds = ["wojciech-balczun"];
 // Names are compared ignoring case and diacritics, so "Łukasz" sits under L and "Paweł" under P.
