@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PopoverArrow } from "@radix-ui/react-popover";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ExternalLink, MapPin } from "lucide-react";
 import TopNav from "@/components/top1000/TopNav";
@@ -14,10 +15,23 @@ const cleanName = (name: string) => name.replace(/\s*\((proposed|tentative)\)$/,
 // Logistics rows (breaks, lunches, registrations, receptions) are styled more quietly than program sessions.
 const isBreakRow = (title: string) => /(coffee break|break|networking|lunch|reception|registration)/i.test(title);
 
+const OPEN_DELAY = 150, CLOSE_DELAY = 100;
+// Touch screens show the bio below the photo; pointer devices show it beside the photo.
+const isTouchOnly = () => typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+
 const SpeakerFigure = ({ person }: { person: string }) => {
   const [open, setOpen] = useState(false);
+  const timer = useRef<number>();
   const name = cleanName(person);
   const info = speakerBios[name];
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // A short hover pause keeps cards from flashing as the pointer crosses a row of photos.
+  const schedule = (next: boolean) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(next), next ? OPEN_DELAY : CLOSE_DELAY);
+  };
+  const hoverOnly = (fn: () => void) => (e: React.PointerEvent) => { if (e.pointerType === "mouse") fn(); };
+
   const figure = (
     <figure className="flex w-24 flex-col items-center">
       <img
@@ -26,38 +40,41 @@ const SpeakerFigure = ({ person }: { person: string }) => {
         width={80}
         height={80}
         loading="lazy"
-        className={`h-20 w-20 rounded-full border border-summit-foreground/20 object-cover ${agendaPhotoClasses[name] ?? "object-top"}`}
+        className={`h-20 w-20 rounded-full border object-cover ring-offset-2 ring-offset-summit transition-[box-shadow,border-color] duration-200 ${open ? "border-summit-accent/70 ring-1 ring-summit-accent/60" : "border-summit-foreground/20"} ${agendaPhotoClasses[name] ?? "object-top"}`}
       />
-      <figcaption className="mt-1 text-center text-xs font-light leading-relaxed text-summit-muted">{name}</figcaption>
+      <figcaption className={`mt-1 text-center text-xs font-light leading-relaxed transition-colors duration-200 ${open ? "text-summit-foreground" : "text-summit-muted"}`}>{name}</figcaption>
     </figure>
   );
   if (!info) return figure;
-  // Hover opens the bio on desktop; tap toggles it on touch screens.
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
           aria-label={`Show bio of ${name}`}
-          className="rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-summit-accent"
-          onMouseEnter={() => setOpen(true)}
-          onMouseLeave={() => setOpen(false)}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
+          className="rounded-lg text-left focus:outline-none"
+          onPointerEnter={hoverOnly(() => schedule(true))}
+          onPointerLeave={hoverOnly(() => schedule(false))}
         >
           {figure}
         </button>
       </PopoverTrigger>
       <PopoverContent
-        side="top"
-        className="w-80 max-w-[90vw] border-summit-foreground/15 bg-summit text-summit-foreground"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
+        side={isTouchOnly() ? "bottom" : "right"}
+        align={isTouchOnly() ? "center" : "start"}
+        sideOffset={12}
+        collisionPadding={16}
+        onPointerEnter={hoverOnly(() => schedule(true))}
+        onPointerLeave={hoverOnly(() => schedule(false))}
         onOpenAutoFocus={(e) => e.preventDefault()}
+        onCloseAutoFocus={(e) => e.preventDefault()}
+        className="w-80 max-w-[calc(100vw-2rem)] rounded-xl border-summit-foreground/10 bg-summit-surface p-5 text-summit-foreground shadow-summit-card duration-200 ease-out data-[state=closed]:duration-100 data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-[0.98] data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 motion-reduce:data-[state=open]:zoom-in-100 motion-reduce:data-[side=right]:slide-in-from-left-0 motion-reduce:data-[side=left]:slide-in-from-right-0"
       >
-        <p className="text-sm font-medium">{name}</p>
-        <p className="mt-0.5 text-xs font-light leading-relaxed text-summit-accent">{info.role}</p>
-        <div className="mt-2 max-h-60 space-y-2 overflow-y-auto pr-1 text-xs font-light leading-relaxed text-summit-muted">
+        <PopoverArrow width={12} height={6} className="fill-summit-surface" />
+        <p className="text-sm font-medium tracking-tight">{name}</p>
+        <p className="mt-1 text-xs font-light leading-snug text-summit-accent">{info.role}</p>
+        <div className="my-3 h-px bg-summit-foreground/10" />
+        <div className="mask-fade-bottom max-h-36 space-y-2 overflow-y-auto pb-4 pr-1 text-xs font-light leading-relaxed text-summit-muted">
           {info.bio.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>
       </PopoverContent>
