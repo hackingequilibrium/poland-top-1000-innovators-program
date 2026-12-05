@@ -84,6 +84,7 @@ import robertGreyAsset from "@/assets/robert-grey.jpg.asset.json";
 import michalAdamkiewiczAsset from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffAsset from "@/assets/lamia-youseff.png.asset.json";
 import agataMroczkowskaAsset from "@/assets/agata-mroczkowska-portrait.png.asset.json";
+import sinaFarzanehAsset from "@/assets/sina-farzaneh.png.asset.json";
 
 
 
@@ -940,6 +941,18 @@ const speakers = [
     bio: [
       "Agata Mroczkowska is the Founder and Managing Partner of Teleport, a San Francisco accelerator and fund for top European founders to win the US. GTM-focused, based at Shack15, where Silicon Valley's best founders and investors meet.",
       "Agata ran GTM at two unicorns. As employee #1 at Booksy, she built its markets in the US, Spain, France and around the world, scaling it from zero to 40M users and into the top 5 apps in the US. She then co-founded Smartschool (AI edtech) and took it to the US. Forbes 30 Under 30. Born in Poland, based in SF.",
+    ],
+  },
+  {
+    id: "sina-farzaneh",
+    name: "Sina Farzaneh",
+    role: "VP of Marketing, TrueNAS",
+    image: sinaFarzanehAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "Sina Farzaneh is a marketing executive and two-time founder with extensive international experience in brand positioning, go-to-market strategy, and community-led growth. As VP of Marketing at TrueNAS, he leads the positioning and marketing strategy of the world's most widely adopted storage platform, competing with the established enterprise storage incumbents.",
+      "Prior to joining TrueNAS, Sina spent 15 years as an entrepreneur in China. He co-founded Advocacy, an award-winning word-of-mouth marketing agency, and Pullpath, a digital platform that enabled millions of community engagements for global brands. He has led marketing initiatives for L’Oréal, P&G, Heineken, and Unilever across 20 countries and taught marketing at Fudan University in Shanghai, China.",
+      "Sina holds degrees in cultural anthropology and philosophy from the University of California, Santa Barbara, and serves on the board of the Palo Alto Museum.",
     ],
   },
 ];
