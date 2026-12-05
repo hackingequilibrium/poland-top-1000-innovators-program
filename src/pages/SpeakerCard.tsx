@@ -102,7 +102,6 @@ const SpeakerCard = () => {
       <div className="mx-auto max-w-7xl px-6 py-12">
         <p className="text-xs uppercase tracking-[0.2em] text-summit-accent">TOP 1000 Summit II</p>
         <h1 className="mt-2 text-3xl font-bold md:text-4xl">Speaker image generator</h1>
-        <p className="mt-2 max-w-2xl text-summit-muted">Create your own image to share on LinkedIn, Instagram or X. Pick yourself from the list, adjust the text and download.</p>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[380px_1fr]">
           <div className="space-y-7">
