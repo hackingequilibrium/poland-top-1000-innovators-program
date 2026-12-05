@@ -209,6 +209,66 @@ All colors MUST be HSL.
 .speaker-square-footer { position: absolute; left: 64px; right: 56px; top: 934px; border-top: 1px solid hsl(var(--speaker-card-muted) / 0.25); padding-top: 27px; display: grid; grid-template-columns: 312px 302px 1fr; gap: 30px; font-size: 19px; font-weight: 500; line-height: 1.8; }
 .speaker-square-date { color: hsl(var(--card-accent)); font-size: 39px; font-weight: 600; line-height: 1.3; }
 
+/* Wide, story and group use the square's navy grid, typography, red tag,
+   outlined photography and venue footer, recomposed for each canvas. */
+.speaker-wide,
+.speaker-story,
+.speaker-group {
+  --card-accent: var(--speaker-card-accent);
+  position: relative;
+  overflow: hidden;
+  background-color: hsl(var(--speaker-card-background));
+  background-image: linear-gradient(hsl(var(--speaker-card-muted) / 0.045) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--speaker-card-muted) / 0.045) 1px, transparent 1px);
+  background-size: 54px 54px;
+  color: hsl(var(--summit-foreground));
+  font-family: Inter, sans-serif;
+  letter-spacing: 0;
+}
+.speaker-wide { width: 1200px; height: 675px; }
+.speaker-story { width: 1080px; height: 1920px; }
+.speaker-group { width: 1080px; height: 1080px; }
+.speaker-wide--blue,
+.speaker-story--blue,
+.speaker-group--blue { --card-accent: var(--summit-accent); }
+.speaker-wide--mono,
+.speaker-story--mono,
+.speaker-group--mono { --card-accent: var(--summit-foreground); }
+
+.speaker-wide-header { top: 12px; }
+.speaker-wide-event { top: 136px; left: 56px; width: 650px; }
+.speaker-wide-event h2 { font-size: 52px; }
+.speaker-wide-event .speaker-square-subtitle { margin-top: 10px; font-size: 20px; }
+.speaker-wide-event .speaker-square-eyebrow { margin-top: 18px; padding: 8px 16px; font-size: 15px; }
+.speaker-wide-photo { left: 756px; top: 140px; width: 388px; height: 406px; border-radius: 24px; }
+.speaker-wide-photo::before { inset: 14px 0 -14px 14px; }
+.speaker-wide-person { left: 56px; top: 348px; width: 620px; }
+.speaker-wide-person .speaker-square-organization { margin-top: 14px; max-height: 42px; font-size: 15px; }
+.speaker-wide-footer { left: 56px; right: 56px; top: 574px; padding-top: 20px; grid-template-columns: 250px 280px 1fr; gap: 24px; font-size: 15px; line-height: 1.65; }
+.speaker-wide-footer .speaker-square-date { font-size: 32px; }
+
+.speaker-story-event { top: 220px; left: 64px; width: 952px; }
+.speaker-story-event h2 { font-size: 100px; }
+.speaker-story-event .speaker-square-subtitle { margin-top: 14px; font-size: 38px; }
+.speaker-story-event .speaker-square-eyebrow { margin-top: 24px; padding: 12px 24px; font-size: 22px; }
+.speaker-story-photo { left: 64px; top: 540px; width: 952px; height: 780px; border-radius: 36px; }
+.speaker-story-photo::before { inset: 22px 0 -22px 22px; }
+.speaker-story-person { left: 64px; top: 1400px; width: 952px; }
+.speaker-story-person .speaker-square-organization { max-height: 68px; font-size: 24px; }
+.speaker-story-footer { top: 1730px; grid-template-columns: 300px 300px 1fr; }
+
+.speaker-group-header .speaker-square-badge { max-width: 340px; font-size: 14px; }
+.speaker-group-event { top: 176px; left: 64px; width: 900px; }
+.speaker-group-event h2 { font-size: 64px; }
+.speaker-group-event .speaker-square-subtitle { font-size: 24px; }
+.speaker-group-grid { position: absolute; left: 64px; right: 56px; top: 424px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 226.5px); gap: 18px; }
+.speaker-group-grid::before { content: ""; position: absolute; inset: 18px 0 -18px 18px; border: 1px solid hsl(var(--speaker-card-muted) / 0.4); border-radius: 28px; pointer-events: none; }
+.speaker-group-tile { position: relative; min-width: 0; overflow: hidden; border-radius: 18px; background: hsl(var(--summit-surface)); }
+.speaker-group-tile--empty { border: 1px solid hsl(var(--speaker-card-muted) / 0.18); background: hsl(var(--speaker-card-muted) / 0.035); }
+.speaker-group-tile--accent { background: hsl(var(--card-accent)); }
+.speaker-group-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.speaker-group-shade { position: absolute; inset: 0; background: linear-gradient(to top, hsl(var(--speaker-card-background)) 0%, hsl(var(--speaker-card-background) / 0) 72%); }
+.speaker-group-name { position: absolute; left: 14px; right: 14px; bottom: 14px; font-weight: 600; line-height: 1.15; color: hsl(var(--summit-foreground)); }
+
 /* Navy bands that melt into the page background instead of ending on a hard line */
 .navy-band {
   background-color: #0B1A3F;
