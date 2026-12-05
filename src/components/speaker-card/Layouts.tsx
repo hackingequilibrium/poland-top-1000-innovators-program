@@ -104,9 +104,9 @@ export const SquareCard = ({ person, headline, accent }: CardProps) => {
         <div className="speaker-square-badge"><span />{headline.replace(/\s+at$/i, "")}</div>
       </header>
       <div className="speaker-square-event">
-        <p className="speaker-square-eyebrow">II Summit</p>
         <h2>TOP 1000<br />INNOVATORS</h2>
         <p className="speaker-square-subtitle">OF POLAND IN <span>SILICON VALLEY</span></p>
+        <p className="speaker-square-eyebrow">II Summit</p>
       </div>
       <div className="speaker-square-photo">
         {person.image && <img src={person.image} alt={person.name} crossOrigin="anonymous" />}

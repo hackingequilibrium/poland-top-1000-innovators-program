@@ -187,7 +187,7 @@ All colors MUST be HSL.
 .speaker-square-badge { display: flex; align-items: center; gap: 12px; max-width: 270px; border: 1px solid hsl(var(--speaker-card-muted) / 0.35); border-radius: 40px; padding: 13px 22px; font-size: 14px; font-weight: 600; text-transform: uppercase; }
 .speaker-square-badge span { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--card-accent)); }
 .speaker-square-event { position: absolute; top: 180px; left: 64px; width: 510px; }
-.speaker-square-eyebrow { display: inline-block; margin: 0 0 26px; padding: 14px 28px; font-size: 18px; font-weight: 400; text-transform: uppercase; color: hsl(var(--summit-foreground)); background: hsl(var(--speaker-card-accent)); }
+.speaker-square-eyebrow { display: inline-block; margin: 24px 0 0; padding: 10px 20px; font-size: 18px; font-weight: 400; text-transform: uppercase; color: hsl(var(--summit-foreground)); background: hsl(var(--speaker-card-accent)); }
 .speaker-square-event h2 { font-family: Inter, sans-serif; font-size: 70px; font-weight: 700; line-height: 0.88; margin: 0; }
 .speaker-square-subtitle { margin: 12px 0 0; font-size: 26px; font-weight: 700; line-height: 0.88; white-space: nowrap; color: hsl(var(--summit-foreground)); }
 .speaker-square-subtitle span { white-space: nowrap; }
