@@ -26,7 +26,7 @@ export type CardProps = { person: Person; people: Person[]; headline: string; ac
 
 // Shrinks the name so its longest word fits the column (uppercase Inter 800 ≈ 0.72em per letter).
 const fit = (name: string, max: number, width: number) => {
-  const longest = Math.max(...name.split(/\s+/).map((w) => w.length), 1);
+  const longest = Math.max(...nameLines(name).map((w) => w.length), 1);
   return Math.min(max, Math.floor(width / (longest * 0.72)));
 };
 
@@ -64,7 +64,7 @@ const PersonBlock = ({ person, className = "", maxSize, width }: { person: Perso
   return (
     <div className={`speaker-square-person${descender} ${className}`}>
       <div className="speaker-square-name font-display" style={{ fontSize: fit(person.name, maxSize, width) }}>
-        {person.name.split(/\s+/).map((word, index) => <span key={index}>{word}{" "}</span>)}
+        {nameLines(person.name).map((word, index) => <span key={index}>{word}{" "}</span>)}
       </div>
       {organization && <p className="speaker-square-organization">{organization}</p>}
     </div>
@@ -149,3 +149,13 @@ export const LAYOUTS: Record<LayoutId, (p: CardProps) => JSX.Element> = {
   story: StoryCard,
   group: GroupCard,
 };
+
+/** Splits a name into display lines, keeping a middle initial (e.g. "J." or "J") on the first name's line. */
+export function nameLines(name: string): string[] {
+  const lines: string[] = [];
+  for (const word of name.trim().split(/\s+/).filter(Boolean)) {
+    if (lines.length === 1 && /^[A-Za-zÀ-ž]\.?$/.test(word)) lines[0] += ` ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
