@@ -18,6 +18,7 @@ import EventifyApp from "./pages/EventifyApp";
 import Tickets from "./pages/Tickets";
 import Tickets2 from "./pages/Tickets2";
 import { Navigate } from "react-router-dom";
+import SpeakerCard from "./pages/SpeakerCard";
 import Hotels from "./pages/Hotels";
 import Agenda from "./pages/Agenda";
 import SuggestSpeaker from "./pages/SuggestSpeaker";
@@ -63,6 +64,7 @@ const App = () => (
           <Route path="/tickets" element={<Tickets />} />
           <Route path="/tickets-2" element={<Tickets2 />} />
           <Route path="/business-ticket-registration" element={<Navigate to="/tickets-2?type=business" replace />} />
+          <Route path="/speaker-card" element={<SpeakerCard />} />
           <Route path="/hotels" element={<Hotels />} />
           <Route path="/agenda" element={<Agenda />} />
           <Route path="/suggest-speaker" element={<SuggestSpeaker />} />

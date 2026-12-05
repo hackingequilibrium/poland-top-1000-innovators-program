@@ -949,6 +949,12 @@ export const speakerAffiliations: Record<string, string> = Object.fromEntries(
   speakers.map((speaker) => [speaker.name, speaker.role]),
 );
 
+// The speaker social image generator reads names, roles and photos from the same list.
+export const speakerCards: { id: string; name: string; role: string; image: string }[] = speakers
+  .filter((speaker) => speaker.id !== "wojciech-balczun")
+  .map((speaker) => ({ id: speaker.id, name: speaker.name, role: speaker.role, image: speaker.image as string }))
+  .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+
 // Agenda hover cards read bios from the same speaker list so each bio has one source of truth.
 export const speakerBios: Record<string, { role: string; bio: string[] }> = Object.fromEntries(
   speakers.map((speaker) => [speaker.name, { role: speaker.role, bio: speaker.bio }]),
