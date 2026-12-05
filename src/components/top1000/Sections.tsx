@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Dna, Leaf, Rocket, ShieldCheck, Cpu, FlaskConical, Network, Route, Handshake, X } from "lucide-react";
+import { Dna, Leaf, Rocket, ShieldCheck, Cpu, FlaskConical, Network, Route, Handshake, X, ImagePlus } from "lucide-react";
 import taubePhilanthropiesAsset from "@/assets/taube-philanthropies.png.asset.json";
 import sbsSolutionsLogo from "@/assets/sbs-solutions.png";
 import renaissanceDevelopmentsAsset from "@/assets/renaissance-developments.png.asset.json";
@@ -1021,29 +1021,39 @@ export const SpeakersSection = () => {
 
       <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 md:gap-6">
         {visibleSpeakers.map((speaker) => (
-          <button
+          <div
             key={speaker.id}
-            type="button"
-            onClick={() => setActiveId(speaker.id)}
-            className="text-left rounded-none border border-white/10 bg-white/[0.04] backdrop-blur-sm overflow-hidden transition-colors hover:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-[#8FC7F5]/50 h-full flex flex-col"
+            className="flex h-full flex-col overflow-hidden border border-white/10 bg-white/[0.04] backdrop-blur-sm transition-colors hover:bg-white/[0.07]"
           >
-            <div className="aspect-[10/13] w-full overflow-hidden shrink-0">
-              <img
-                src={speaker.image}
-                alt={speaker.name}
-                className={`w-full h-full object-cover transition-transform duration-500 hover:scale-105 ${speaker.imageClass || "object-center"}`}
-              />
-            </div>
-            <div className="p-4 md:p-5 flex flex-col items-start">
-              <h3 className="font-display text-lg md:text-xl font-semibold text-white leading-tight">
-                {speaker.name.split(" ").slice(0, -1).join(" ")}
-                <br />
-                {speaker.name.split(" ").slice(-1)}
-              </h3>
-              <p className="text-[#8FC7F5] text-xs md:text-sm font-light mt-1 leading-snug">
-                {speaker.role}
-              </p>
-              <span className="inline-flex items-center gap-2 mt-3 text-white/70 text-xs md:text-sm font-light hover:text-white transition-colors">
+            <button
+              type="button"
+              onClick={() => setActiveId(speaker.id)}
+              className="flex flex-1 flex-col text-left focus:outline-none focus:ring-2 focus:ring-[#8FC7F5]/50"
+            >
+              <div className="aspect-[10/13] w-full overflow-hidden shrink-0">
+                <img
+                  src={speaker.image}
+                  alt={speaker.name}
+                  className={`w-full h-full object-cover transition-transform duration-500 hover:scale-105 ${speaker.imageClass || "object-center"}`}
+                />
+              </div>
+              <div className="p-4 md:p-5 flex flex-col items-start">
+                <h3 className="font-display text-lg md:text-xl font-semibold text-white leading-tight">
+                  {speaker.name.split(" ").slice(0, -1).join(" ")}
+                  <br />
+                  {speaker.name.split(" ").slice(-1)}
+                </h3>
+                <p className="text-[#8FC7F5] text-xs md:text-sm font-light mt-1 leading-snug">
+                  {speaker.role}
+                </p>
+              </div>
+            </button>
+            <div className="mt-auto flex items-center justify-between gap-3 px-4 pb-4 md:px-5 md:pb-5">
+              <button
+                type="button"
+                onClick={() => setActiveId(speaker.id)}
+                className="inline-flex items-center gap-2 whitespace-nowrap text-white/70 text-xs md:text-sm font-light hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-[#8FC7F5]/50"
+              >
                 Read bio
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -1059,9 +1069,17 @@ export const SpeakersSection = () => {
                   <path d="M5 12h14" />
                   <path d="m12 5 7 7-7 7" />
                 </svg>
-              </span>
+              </button>
+              <Link
+                to={`/speaker-card?speaker=${speaker.id}`}
+                aria-label={`Create a social image for ${speaker.name}`}
+                title="Create a social image"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-white/15 text-white/60 transition-colors hover:border-white/40 hover:text-white focus:outline-none focus:ring-2 focus:ring-[#8FC7F5]/50"
+              >
+                <ImagePlus className="h-4 w-4" strokeWidth={1.5} />
+              </Link>
             </div>
-          </button>
+          </div>
         ))}
       </div>
 
