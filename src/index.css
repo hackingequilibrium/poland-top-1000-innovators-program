@@ -50,6 +50,8 @@ All colors MUST be HSL.
     --speaker-card-background: 245 62% 9%;
     --speaker-card-muted: 246 28% 75%;
     --speaker-card-accent: 358.09 75.12% 59.02%;
+    /* Deeper red for filled tags only: white text on #E5484D is too low contrast. */
+    --speaker-card-accent-deep: 357.27 66.95% 45.1%;
     --shadow-summit-card: 0 24px 48px -16px hsl(240 60% 2% / 0.7), 0 2px 6px -2px hsl(240 60% 2% / 0.5);
     
     /* Gradients */
@@ -193,7 +195,7 @@ All colors MUST be HSL.
 /* 176 not 180: Inter's tight 0.88 leading lifts the capital tops ~4px above the
    line box, so this puts the cap top of "TOP 1000" on the photo frame's top edge. */
 .speaker-square-event { position: absolute; top: 176px; left: 64px; width: 510px; }
-.speaker-square-eyebrow { display: inline-block; margin: 24px 0 0; padding: 10px 20px; font-size: 18px; font-weight: 400; text-transform: uppercase; color: hsl(var(--summit-foreground)); background: hsl(var(--speaker-card-accent)); }
+.speaker-square-eyebrow { display: inline-block; margin: 24px 0 0; padding: 10px 20px; font-size: 18px; font-weight: 400; text-transform: uppercase; color: hsl(var(--summit-foreground)); background: hsl(var(--speaker-card-accent-deep)); }
 .speaker-square-event h2 { font-family: Inter, sans-serif; font-size: 70px; font-weight: 700; line-height: 0.88; margin: 0; }
 .speaker-square-subtitle { margin: 12px 0 0; font-size: 26px; font-weight: 700; line-height: 0.88; white-space: nowrap; color: hsl(var(--summit-foreground)); }
 .speaker-square-subtitle span { white-space: nowrap; }
