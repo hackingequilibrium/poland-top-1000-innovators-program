@@ -106,14 +106,13 @@ export const SquareCard = ({ person, headline, accent }: CardProps) => {
       </header>
       <div className="speaker-square-event">
         <p className="speaker-square-eyebrow">II Summit</p>
-        <h2 className="font-display">Top 1000<br />Innovators</h2>
-        <p className="speaker-square-subtitle">of Poland in Silicon Valley</p>
+        <h2>TOP 1000<br />INNOVATORS</h2>
+        <p className="speaker-square-subtitle">OF POLAND IN <span>SILICON VALLEY</span></p>
       </div>
       <div className="speaker-square-photo">
         {person.image && <img src={person.image} alt={person.name} crossOrigin="anonymous" />}
       </div>
       <div className="speaker-square-person">
-        <span className="speaker-square-rule" />
         <div className="speaker-square-name font-display" style={{ fontSize: fit(person.name, 54, 500) }}>
           {person.name.split(/\s+/).map((word, index) => <span key={index}>{word}{" "}</span>)}
         </div>
