@@ -11,7 +11,7 @@ export const LAYOUT_SIZES: Record<LayoutId, { w: number; h: number; label: strin
 
 export const ACCENTS = {
   blue: { label: "Summit blue", value: "hsl(var(--summit-accent))" },
-  red: { label: "Polish red", value: "hsl(350 85% 52%)" },
+  red: { label: "Polish red", value: "hsl(var(--speaker-card-accent))" },
   mono: { label: "Mono", value: "hsl(var(--summit-foreground))" },
 } as const;
 export type AccentId = keyof typeof ACCENTS;
@@ -94,15 +94,36 @@ const Kicker = ({ children, accent, size = 22 }: { children: ReactNode; accent: 
 );
 
 export const SquareCard = ({ person, headline, accent }: CardProps) => {
-  const a = ACCENTS[accent].value;
+  const organization = person.org || person.role.split("|")[0].split(",").slice(1).join(",").trim() || person.role;
   return (
-    <div style={{ ...base, width: 1080, height: 1080 }}>
-      <DotGrid style={{ top: 0, right: 0, width: 420, height: 300 }} />
-      <Photo src={person.image} style={{ position: "absolute", right: -30, bottom: 0, width: 500, height: 640, borderTopLeftRadius: 250, borderTopRightRadius: 250 }} />
-      <div style={{ position: "absolute", right: -30, bottom: 0, width: 500, height: 220, background: `linear-gradient(to top, ${bg}, ${bgClear})` }} />
-      <div style={{ position: "absolute", left: 90, top: 90 }}><Brand accent={a} /></div>
-      <div style={{ position: "absolute", left: 90, top: 440, width: 480 }}><NameBlock person={person} accent={a} size={fit(person.name, 70, 480)} /></div>
-      <div style={{ position: "absolute", left: 90, bottom: 90 }}><Kicker accent={a}>{headline}</Kicker></div>
+    <div className={`speaker-square speaker-square--${accent}`}>
+      <header className="speaker-square-header">
+        <div className="speaker-square-brand">
+          <img src={polsvLogo.url} alt="PolSV" crossOrigin="anonymous" />
+          <span>Poland in Silicon Valley Center<br />for Science, Innovation, and Entrepreneurship</span>
+        </div>
+        <div className="speaker-square-badge"><span />{headline.replace(/\s+at$/i, "")}</div>
+      </header>
+      <div className="speaker-square-event">
+        <p className="speaker-square-eyebrow">II Summit</p>
+        <h2 className="font-display">Top 1000<br />Innovators</h2>
+        <p className="speaker-square-subtitle">of Poland in Silicon Valley</p>
+      </div>
+      <div className="speaker-square-photo">
+        {person.image && <img src={person.image} alt={person.name} crossOrigin="anonymous" />}
+      </div>
+      <div className="speaker-square-person">
+        <span className="speaker-square-rule" />
+        <div className="speaker-square-name font-display" style={{ fontSize: fit(person.name, 54, 500) }}>
+          {person.name.split(/\s+/).map((word, index) => <span key={index}>{word}{" "}</span>)}
+        </div>
+        {organization && <p className="speaker-square-organization">{organization}</p>}
+      </div>
+      <footer className="speaker-square-footer">
+        <div className="speaker-square-date font-display">Dec 14–17</div>
+        <div>Stanford University<br />UC San Francisco</div>
+        <div>UC Berkeley<br />Computer History Museum</div>
+      </footer>
     </div>
   );
 };

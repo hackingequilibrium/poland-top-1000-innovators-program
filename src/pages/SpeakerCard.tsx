@@ -13,7 +13,7 @@ const GROUP_HEADLINES = ["Meet our speakers", "Speaking at TOP 1000"];
 
 const SpeakerCard = () => {
   const [layout, setLayout] = useState<LayoutId>("square");
-  const [accent, setAccent] = useState<AccentId>("blue");
+  const [accent, setAccent] = useState<AccentId>("red");
   const [speakerId, setSpeakerId] = useState("");
   const [person, setPerson] = useState<Person>({ name: "Your Name", role: "Your title", org: "", image: "" });
   const [headline, setHeadline] = useState(HEADLINES[0]);
@@ -198,8 +198,8 @@ const SpeakerCard = () => {
             </div>
           </div>
 
-          <div>
-            <div ref={wrapRef} className="w-full">
+          <div className="min-w-0">
+            <div ref={wrapRef} className="w-full min-w-0">
               <div className="mx-auto overflow-hidden rounded-lg shadow-summit-card" style={{ width: size.w * scale, height: size.h * scale }}>
                 <div ref={canvasRef} style={{ width: size.w, height: size.h, transform: `scale(${scale})`, transformOrigin: "top left" }}>
                   <Card person={person} people={people} headline={layout === "group" ? groupHeadline : headline} accent={accent} />
