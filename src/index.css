@@ -181,10 +181,9 @@ All colors MUST be HSL.
 }
 .speaker-square--blue { --card-accent: var(--summit-accent); }
 .speaker-square--mono { --card-accent: var(--summit-foreground); }
-.speaker-square-header { position: absolute; top: 64px; left: 64px; right: 56px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.speaker-square-brand { display: flex; align-items: center; gap: 18px; }
-.speaker-square-brand img { width: 144px; height: 100px; object-fit: contain; }
-.speaker-square-brand span { max-width: 465px; font-size: 13px; font-weight: 500; text-transform: uppercase; line-height: 1.55; color: hsl(var(--summit-foreground)); }
+.speaker-square-header { position: absolute; top: 24px; left: 64px; right: 56px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.speaker-square-brand { position: relative; width: 180px; height: 148px; overflow: hidden; }
+.speaker-square-brand img { position: absolute; width: 200px; height: 200px; max-width: none; left: -14px; top: -26px; object-fit: contain; }
 .speaker-square-badge { display: flex; align-items: center; gap: 12px; max-width: 270px; border: 1px solid hsl(var(--speaker-card-muted) / 0.35); border-radius: 40px; padding: 13px 22px; font-size: 14px; font-weight: 600; text-transform: uppercase; }
 .speaker-square-badge span { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--card-accent)); }
 .speaker-square-event { position: absolute; top: 180px; left: 64px; width: 510px; }
