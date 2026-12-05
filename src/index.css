@@ -183,10 +183,14 @@ All colors MUST be HSL.
 .speaker-square--mono { --card-accent: var(--summit-foreground); }
 .speaker-square-header { position: absolute; top: 24px; left: 64px; right: 56px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .speaker-square-brand { position: relative; width: 180px; height: 148px; overflow: hidden; }
-.speaker-square-brand img { position: absolute; width: 200px; height: 200px; max-width: none; left: -14px; top: -26px; object-fit: contain; }
+/* 153px box, offset so the visible mark sits on the header's centre line (y=98)
+   with its left edge on the 64px text margin. */
+.speaker-square-brand img { position: absolute; width: 153px; height: 153px; max-width: none; left: -11px; top: -3px; object-fit: contain; }
 .speaker-square-badge { display: flex; align-items: center; gap: 12px; max-width: 270px; border: 1px solid hsl(var(--speaker-card-muted) / 0.35); border-radius: 40px; padding: 13px 22px; font-size: 14px; font-weight: 600; text-transform: uppercase; }
 .speaker-square-badge span { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--card-accent)); }
-.speaker-square-event { position: absolute; top: 180px; left: 64px; width: 510px; }
+/* 176 not 180: Inter's tight 0.88 leading lifts the capital tops ~4px above the
+   line box, so this puts the cap top of "TOP 1000" on the photo frame's top edge. */
+.speaker-square-event { position: absolute; top: 176px; left: 64px; width: 510px; }
 .speaker-square-eyebrow { display: inline-block; margin: 24px 0 0; padding: 10px 20px; font-size: 18px; font-weight: 400; text-transform: uppercase; color: hsl(var(--summit-foreground)); background: hsl(var(--speaker-card-accent)); }
 .speaker-square-event h2 { font-family: Inter, sans-serif; font-size: 70px; font-weight: 700; line-height: 0.88; margin: 0; }
 .speaker-square-subtitle { margin: 12px 0 0; font-size: 26px; font-weight: 700; line-height: 0.88; white-space: nowrap; color: hsl(var(--summit-foreground)); }
