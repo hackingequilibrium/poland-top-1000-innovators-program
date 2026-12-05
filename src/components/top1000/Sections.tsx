@@ -87,6 +87,7 @@ import agataMroczkowskaAsset from "@/assets/agata-mroczkowska-portrait.png.asset
 import sinaFarzanehAsset from "@/assets/sina-farzaneh.png.asset.json";
 import gaiaMontelaticiAsset from "@/assets/gaia-montelatici.png.asset.json";
 import whitneyHischierAsset from "@/assets/whitney-hischier.png.asset.json";
+import matthewRappaportAsset from "@/assets/matthew-rappaport.png.asset.json";
 
 
 
@@ -978,6 +979,16 @@ const speakers = [
     bio: [
       "Whitney Hischier is a member of the Continuing Professional Faculty at UC Berkeley's Haas School of Business, specializing in Entrepreneurship & Innovation and Management of Organizations.",
       "She previously served as Assistant Dean at Berkeley Haas and holds an MBA from UC Berkeley and a BA from Stanford University.",
+    ],
+  },
+  {
+    id: "matthew-rappaport",
+    name: "Matthew Rappaport",
+    role: "Professional Faculty, Haas School of Business, UC Berkeley",
+    image: matthewRappaportAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "Matthew Rappaport is a member of the Professional Faculty at UC Berkeley's Haas School of Business, with a focus on Entrepreneurship & Innovation and an affiliation with the Institute for Business Innovation.",
     ],
   },
 ];

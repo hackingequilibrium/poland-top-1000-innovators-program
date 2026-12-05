@@ -121,3 +121,17 @@ test('Whitney Hischier mentors both Day 3 parallel workshop groups', () => {
   assert.ok(whitney.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3A')));
   assert.ok(whitney.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3B')));
 });
+
+test('Matthew Rappaport mentors both Day 3 parallel workshop groups', () => {
+  const day = agendaDays.find(day => day.id === 'day-3');
+  assert.ok(day);
+  for (const title of ['Parallel Workshops – 3A', 'Parallel Workshops – 3B']) {
+    const session = day.sessions.find(s => s.title === title);
+    assert.ok(session, title);
+    assert.ok(session.tracks?.some(track => track.details.includes('Matthew Rappaport')), title);
+  }
+  const matthew = confirmedSpeakers().find(speaker => speaker.name === 'Matthew Rappaport');
+  assert.ok(matthew);
+  assert.ok(matthew.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3A')));
+  assert.ok(matthew.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3B')));
+});
