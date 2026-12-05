@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
-const HEADLINES = ["I'm speaking at", "Meet me at", "Official speaker", "Organizer"];
+const HEADLINES = ["I'm speaking at", "Meet me at", "Official speaker", "Organizer", "Volunteer"];
 
 const SpeakerCard = () => {
   const [accent, setAccent] = useState<AccentId>("red");
