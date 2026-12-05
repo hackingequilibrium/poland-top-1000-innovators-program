@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { Download, Upload } from "lucide-react";
 import { speakerCards } from "@/components/top1000/Sections";
-import { ACCENTS, AccentId, LAYOUTS, LAYOUT_SIZES, Person } from "@/components/speaker-card/Layouts";
+import { ACCENTS, AccentId, LAYOUTS, LAYOUT_SIZES, Person, organizationFromRole } from "@/components/speaker-card/Layouts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +13,7 @@ const HEADLINES = ["I'm speaking at", "Meet me at", "Official speaker", "Organiz
 const SpeakerCard = () => {
   const [accent, setAccent] = useState<AccentId>("red");
   const [speakerId, setSpeakerId] = useState("");
-  const [person, setPerson] = useState<Person>({ name: "Your Name", role: "Your title", org: "", image: "" });
+  const [person, setPerson] = useState<Person>({ name: "Your Name", org: "", image: "" });
   const [headline, setHeadline] = useState(HEADLINES[0]);
   const [busy, setBusy] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -51,7 +51,7 @@ const SpeakerCard = () => {
       const found = speakerCards.find((x) => x.id === s || x.name.toLowerCase() === s.toLowerCase());
       if (found) {
         setSpeakerId(found.id);
-        setPerson({ name: found.name, role: found.role, org: "", image: found.image });
+        setPerson({ name: found.name, org: organizationFromRole(found.role), image: found.image });
       }
     }
   }, []);
@@ -59,7 +59,7 @@ const SpeakerCard = () => {
   const pickSpeaker = (id: string) => {
     setSpeakerId(id);
     const s = speakerCards.find((x) => x.id === id);
-    if (s) setPerson({ name: s.name, role: s.role, org: "", image: s.image });
+    if (s) setPerson({ name: s.name, org: organizationFromRole(s.role), image: s.image });
   };
 
   const onUpload = (file?: File) => {
@@ -115,8 +115,7 @@ const SpeakerCard = () => {
             </div>
             <div className="space-y-3">
               <div><Label htmlFor="nm" className="text-summit-muted">Name</Label><Input id="nm" className={`mt-1 ${field}`} value={person.name} onChange={(e) => setPerson({ ...person, name: e.target.value })} /></div>
-              <div><Label htmlFor="rl" className="text-summit-muted">Title</Label><Input id="rl" className={`mt-1 ${field}`} value={person.role} onChange={(e) => setPerson({ ...person, role: e.target.value })} /></div>
-              <div><Label htmlFor="og" className="text-summit-muted">Organization (optional)</Label><Input id="og" className={`mt-1 ${field}`} value={person.org} onChange={(e) => setPerson({ ...person, org: e.target.value })} /></div>
+              <div><Label htmlFor="og" className="text-summit-muted">Organization</Label><Input id="og" className={`mt-1 ${field}`} value={person.org} onChange={(e) => setPerson({ ...person, org: e.target.value })} /></div>
             </div>
             <div>
               <Label className="text-summit-muted">Photo</Label>

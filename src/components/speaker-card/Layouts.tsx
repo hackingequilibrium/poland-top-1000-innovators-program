@@ -21,7 +21,7 @@ export const EVENT = {
   place: "Silicon Valley",
 };
 
-export type Person = { name: string; role: string; org: string; image: string };
+export type Person = { name: string; org: string; image: string };
 export type CardProps = { person: Person; people: Person[]; headline: string; accent: AccentId };
 
 // Shrinks the name so its longest word fits the column (uppercase Inter 800 ≈ 0.72em per letter).
@@ -30,8 +30,14 @@ const fit = (name: string, max: number, width: number) => {
   return Math.min(max, Math.floor(width / (longest * 0.72)));
 };
 
-const organizationFor = (person: Person) =>
-  person.org || person.role.split("|")[0].split(",").slice(1).join(",").trim() || person.role;
+// Speaker lists store "Title, Organization | extra detail"; the card shows the organization only.
+export const organizationFromRole = (role: string) => {
+  const first = role.split("|")[0];
+  const afterComma = first.split(",").slice(1).join(",").trim();
+  if (afterComma) return afterComma;
+  const at = first.match(/\bat\s+([A-Z][^|,]+)/);
+  return at ? at[1].trim() : "";
+};
 
 const CardHeader = ({ headline, className = "" }: { headline: string; className?: string }) => (
   <header className={`speaker-square-header ${className}`}>
@@ -51,7 +57,7 @@ const EventBlock = ({ className = "" }: { className?: string }) => (
 );
 
 const PersonBlock = ({ person, className = "", maxSize, width }: { person: Person; className?: string; maxSize: number; width: number }) => {
-  const organization = organizationFor(person);
+  const organization = person.org.trim();
   return (
     <div className={`speaker-square-person ${className}`}>
       <div className="speaker-square-name font-display" style={{ fontSize: fit(person.name, maxSize, width) }}>
