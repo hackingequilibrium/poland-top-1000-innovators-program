@@ -107,3 +107,17 @@ test('Gaia Montelatici mentors both Day 3 parallel workshop groups', () => {
   assert.ok(gaia.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3A')));
   assert.ok(gaia.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3B')));
 });
+
+test('Whitney Hischier mentors both Day 3 parallel workshop groups', () => {
+  const day = agendaDays.find(day => day.id === 'day-3');
+  assert.ok(day);
+  for (const title of ['Parallel Workshops – 3A', 'Parallel Workshops – 3B']) {
+    const session = day.sessions.find(s => s.title === title);
+    assert.ok(session, title);
+    assert.ok(session.tracks?.some(track => track.details.includes('Whitney Hischier')), title);
+  }
+  const whitney = confirmedSpeakers().find(speaker => speaker.name === 'Whitney Hischier');
+  assert.ok(whitney);
+  assert.ok(whitney.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3A')));
+  assert.ok(whitney.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3B')));
+});

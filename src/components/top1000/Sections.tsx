@@ -86,6 +86,7 @@ import lamiaYouseffAsset from "@/assets/lamia-youseff.png.asset.json";
 import agataMroczkowskaAsset from "@/assets/agata-mroczkowska-portrait.png.asset.json";
 import sinaFarzanehAsset from "@/assets/sina-farzaneh.png.asset.json";
 import gaiaMontelaticiAsset from "@/assets/gaia-montelatici.png.asset.json";
+import whitneyHischierAsset from "@/assets/whitney-hischier.png.asset.json";
 
 
 
@@ -966,6 +967,17 @@ const speakers = [
       "Gaia Montelatici is a Berkeley-based cross-border ecosystem builder with 25+ years architecting venture and market-entry programs at the intersection of climate tech, AI, and regenerative economy sectors between Europe and the US. She collaborates with Thruline Networks as a Business Development & Ecosystem Partner, bringing her cross-border network into Thruline's pipeline of regenerative-economy ventures. Through Studio X Ventures, she designs US market-entry strategies for European climate and deep-tech founders.",
       "She most recently led the CleanTech & GreenTech Program at INNOVIT, and spent twelve years as Co-Founder & Chief Innovation Officer of Impact Hub Belgrade, securing $5M+ in public funding and launching Serbia's first women angel network.",
       "A cultural anthropologist by training (M.A., Arizona State University), she brings a distinctive lens to reading context and building trust across borders and institutions.",
+    ],
+  },
+  {
+    id: "whitney-hischier",
+    name: "Whitney Hischier",
+    role: "Lecturer, Haas School of Business, UC Berkeley",
+    image: whitneyHischierAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "Whitney Hischier is a member of the Continuing Professional Faculty at UC Berkeley's Haas School of Business, specializing in Entrepreneurship & Innovation and Management of Organizations.",
+      "She previously served as Assistant Dean at Berkeley Haas and holds an MBA from UC Berkeley and a BA from Stanford University.",
     ],
   },
 ];
