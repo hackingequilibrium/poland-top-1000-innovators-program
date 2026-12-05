@@ -94,3 +94,16 @@ test('Paul Marca replaces Mark Chandler in the Day 1 Summit Opening', () => {
   assert.ok(marca);
   assert.ok(marca.sessions.some(session => session.dayId === 'day-1' && session.title === 'Summit Opening'));
 });
+test('Gaia Montelatici mentors both Day 3 parallel workshop groups', () => {
+  const day = agendaDays.find(day => day.id === 'day-3');
+  assert.ok(day);
+  for (const title of ['Parallel Workshops – 3A', 'Parallel Workshops – 3B']) {
+    const session = day.sessions.find(s => s.title === title);
+    assert.ok(session, title);
+    assert.ok(session.tracks?.some(track => track.details.includes('Gaia Montelatici')), title);
+  }
+  const gaia = confirmedSpeakers().find(speaker => speaker.name === 'Gaia Montelatici');
+  assert.ok(gaia);
+  assert.ok(gaia.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3A')));
+  assert.ok(gaia.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3B')));
+});

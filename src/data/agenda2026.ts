@@ -1,4 +1,5 @@
 import sinaFarzanehPhoto from "@/assets/sina-farzaneh.png.asset.json";
+import gaiaMontelaticiPhoto from "@/assets/gaia-montelatici.png.asset.json";
 import photo0 from "@/assets/piotr-moncarz.png.asset.json";
 import photo1 from "@/assets/wojciech-balczun.png.asset.json";
 import photo2 from "@/assets/dianne-taube.png.asset.json";
@@ -118,6 +119,7 @@ export const agendaPhotos: Record<string, string> = {
   "Lamia Youseff": lamiaYouseffPhoto.url,
   "Agata Mroczkowska": agataMroczkowskaPhoto.url,
   "Sina Farzaneh": sinaFarzanehPhoto.url,
+  "Gaia Montelatici": gaiaMontelaticiPhoto.url,
 };
 
 // Per-speaker crop positions so small circular photos match the homepage cards.
@@ -586,7 +588,8 @@ export const agendaDays: AgendaDay[] = [
             "details": [
               "Agata Braja",
               "Hamid Farzaneh",
-              "Patrick Consorti"
+              "Patrick Consorti",
+              "Gaia Montelatici"
             ]
           }
         ]
@@ -607,7 +610,8 @@ export const agendaDays: AgendaDay[] = [
             "details": [
               "Agata Braja",
               "Hamid Farzaneh",
-              "Patrick Consorti"
+              "Patrick Consorti",
+              "Gaia Montelatici"
             ]
           }
         ]

@@ -85,6 +85,7 @@ import michalAdamkiewiczAsset from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffAsset from "@/assets/lamia-youseff.png.asset.json";
 import agataMroczkowskaAsset from "@/assets/agata-mroczkowska-portrait.png.asset.json";
 import sinaFarzanehAsset from "@/assets/sina-farzaneh.png.asset.json";
+import gaiaMontelaticiAsset from "@/assets/gaia-montelatici.png.asset.json";
 
 
 
@@ -953,6 +954,18 @@ const speakers = [
       "Sina Farzaneh is a marketing executive and two-time founder with extensive international experience in brand positioning, go-to-market strategy, and community-led growth. As VP of Marketing at TrueNAS, he leads the positioning and marketing strategy of the world's most widely adopted storage platform, competing with the established enterprise storage incumbents.",
       "Prior to joining TrueNAS, Sina spent 15 years as an entrepreneur in China. He co-founded Advocacy, an award-winning word-of-mouth marketing agency, and Pullpath, a digital platform that enabled millions of community engagements for global brands. He has led marketing initiatives for L’Oréal, P&G, Heineken, and Unilever across 20 countries and taught marketing at Fudan University in Shanghai, China.",
       "Sina holds degrees in cultural anthropology and philosophy from the University of California, Santa Barbara, and serves on the board of the Palo Alto Museum.",
+    ],
+  },
+  {
+    id: "gaia-montelatici",
+    name: "Gaia Montelatici",
+    role: "Startup & Entrepreneurship Ecosystem Leader | Europe–US Innovation Programs | AI, Climate & Deep Tech",
+    image: gaiaMontelaticiAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "Gaia Montelatici is a Berkeley-based cross-border ecosystem builder with 25+ years architecting venture and market-entry programs at the intersection of climate tech, AI, and regenerative economy sectors between Europe and the US. She collaborates with Thruline Networks as a Business Development & Ecosystem Partner, bringing her cross-border network into Thruline's pipeline of regenerative-economy ventures. Through Studio X Ventures, she designs US market-entry strategies for European climate and deep-tech founders.",
+      "She most recently led the CleanTech & GreenTech Program at INNOVIT, and spent twelve years as Co-Founder & Chief Innovation Officer of Impact Hub Belgrade, securing $5M+ in public funding and launching Serbia's first women angel network.",
+      "A cultural anthropologist by training (M.A., Arizona State University), she brings a distinctive lens to reading context and building trust across borders and institutions.",
     ],
   },
 ];
