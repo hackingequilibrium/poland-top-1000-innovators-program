@@ -58,8 +58,11 @@ const EventBlock = ({ className = "" }: { className?: string }) => (
 
 const PersonBlock = ({ person, className = "", maxSize, width }: { person: Person; className?: string; maxSize: number; width: number }) => {
   const organization = person.org.trim();
+  // Only the bottom line of the name can crowd the company line, so check its last word's tails.
+  const lastWord = person.name.trim().split(/\s+/).slice(-1)[0] || "";
+  const descender = /[gjpqyQ]/.test(lastWord) ? " speaker-square-person--descender" : "";
   return (
-    <div className={`speaker-square-person ${className}`}>
+    <div className={`speaker-square-person${descender} ${className}`}>
       <div className="speaker-square-name font-display" style={{ fontSize: fit(person.name, maxSize, width) }}>
         {person.name.split(/\s+/).map((word, index) => <span key={index}>{word}{" "}</span>)}
       </div>

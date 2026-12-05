@@ -205,7 +205,7 @@ All colors MUST be HSL.
 .speaker-square-person { position: absolute; left: 64px; top: 698px; width: 500px; }
 .speaker-square-name { font-weight: 600; line-height: 1.08; }
 .speaker-square-name span { display: block; }
-.speaker-square-organization { margin: 18px 0 0; max-height: 52px; overflow: hidden; font-size: 17px; font-weight: 600; line-height: 1.4; text-transform: uppercase; color: hsl(var(--card-accent)); }
+.speaker-square-organization { margin: -4px 0 0; max-height: 70px; overflow: hidden; font-size: 25px; font-weight: 600; letter-spacing: 0.1em; line-height: 1.4; text-transform: uppercase; color: hsl(var(--card-accent)); }
 .speaker-square-footer { position: absolute; left: 64px; right: 56px; top: 934px; border-top: 1px solid hsl(var(--speaker-card-muted) / 0.25); padding-top: 27px; display: grid; grid-template-columns: 312px 302px 1fr; gap: 30px; font-size: 19px; font-weight: 500; line-height: 1.8; }
 .speaker-square-date { color: hsl(var(--card-accent)); font-size: 39px; font-weight: 600; line-height: 1.3; }
 
@@ -268,6 +268,9 @@ All colors MUST be HSL.
 .speaker-group-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .speaker-group-shade { position: absolute; inset: 0; background: linear-gradient(to top, hsl(var(--speaker-card-background)) 0%, hsl(var(--speaker-card-background) / 0) 72%); }
 .speaker-group-name { position: absolute; left: 14px; right: 14px; bottom: 14px; font-weight: 600; line-height: 1.15; color: hsl(var(--summit-foreground)); }
+
+/* A name whose last letter drops below the line needs more room before the company line. */
+.speaker-square-person--descender .speaker-square-organization { margin-top: 7px; }
 
 /* Navy bands that melt into the page background instead of ending on a hard line */
 .navy-band {
