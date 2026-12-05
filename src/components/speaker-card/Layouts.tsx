@@ -11,7 +11,7 @@ export const LAYOUT_SIZES: Record<LayoutId, { w: number; h: number; label: strin
 
 export const ACCENTS = {
   blue: { label: "Summit blue", value: "hsl(var(--summit-accent))" },
-  red: { label: "Polish red", value: "hsl(var(--speaker-card-accent))" },
+  red: { label: "Red", value: "hsl(var(--speaker-card-accent))" },
   mono: { label: "Mono", value: "hsl(var(--summit-foreground))" },
 } as const;
 export type AccentId = keyof typeof ACCENTS;
