@@ -200,7 +200,7 @@ All colors MUST be HSL.
 .speaker-square-subtitle { margin: 12px 0 0; font-size: 26px; font-weight: 700; line-height: 0.88; white-space: nowrap; color: hsl(var(--summit-foreground)); }
 .speaker-square-subtitle span { white-space: nowrap; }
 .speaker-square-photo { position: absolute; left: 608px; top: 180px; width: 416px; height: 696px; border-radius: 28px; background: hsl(var(--summit-surface)); }
-.speaker-square-photo::before { content: ""; position: absolute; inset: 18px 0 -18px 18px; border: 1px solid hsl(var(--speaker-card-muted) / 0.4); border-radius: inherit; }
+.speaker-square-photo::before { content: ""; position: absolute; inset: 18px -18px -18px 18px; border: 1px solid hsl(var(--speaker-card-muted) / 0.4); border-radius: inherit; }
 .speaker-square-photo img { position: relative; width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: inherit; }
 .speaker-square-person { position: absolute; left: 64px; top: 698px; width: 500px; }
 .speaker-square-name { font-weight: 600; line-height: 1.08; }
@@ -240,7 +240,7 @@ All colors MUST be HSL.
 .speaker-wide-event .speaker-square-subtitle { margin-top: 10px; font-size: 20px; }
 .speaker-wide-event .speaker-square-eyebrow { margin-top: 18px; padding: 8px 16px; font-size: 15px; }
 .speaker-wide-photo { left: 756px; top: 140px; width: 388px; height: 406px; border-radius: 24px; }
-.speaker-wide-photo::before { inset: 14px 0 -14px 14px; }
+.speaker-wide-photo::before { inset: 14px -14px -14px 14px; }
 .speaker-wide-person { left: 56px; top: 348px; width: 620px; }
 .speaker-wide-person .speaker-square-organization { margin-top: 14px; max-height: 42px; font-size: 15px; }
 .speaker-wide-footer { left: 56px; right: 56px; top: 574px; padding-top: 20px; grid-template-columns: 250px 280px 1fr; gap: 24px; font-size: 15px; line-height: 1.65; }
@@ -251,7 +251,7 @@ All colors MUST be HSL.
 .speaker-story-event .speaker-square-subtitle { margin-top: 14px; font-size: 38px; }
 .speaker-story-event .speaker-square-eyebrow { margin-top: 24px; padding: 12px 24px; font-size: 22px; }
 .speaker-story-photo { left: 64px; top: 540px; width: 952px; height: 780px; border-radius: 36px; }
-.speaker-story-photo::before { inset: 22px 0 -22px 22px; }
+.speaker-story-photo::before { inset: 22px -22px -22px 22px; }
 .speaker-story-person { left: 64px; top: 1400px; width: 952px; }
 .speaker-story-person .speaker-square-organization { max-height: 68px; font-size: 24px; }
 .speaker-story-footer { top: 1730px; grid-template-columns: 300px 300px 1fr; }
@@ -261,7 +261,7 @@ All colors MUST be HSL.
 .speaker-group-event h2 { font-size: 64px; }
 .speaker-group-event .speaker-square-subtitle { font-size: 24px; }
 .speaker-group-grid { position: absolute; left: 64px; right: 56px; top: 424px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 226.5px); gap: 18px; }
-.speaker-group-grid::before { content: ""; position: absolute; inset: 18px 0 -18px 18px; border: 1px solid hsl(var(--speaker-card-muted) / 0.4); border-radius: 28px; pointer-events: none; }
+.speaker-group-grid::before { content: ""; position: absolute; inset: 18px -18px -18px 18px; border: 1px solid hsl(var(--speaker-card-muted) / 0.4); border-radius: 28px; pointer-events: none; }
 .speaker-group-tile { position: relative; min-width: 0; overflow: hidden; border-radius: 18px; background: hsl(var(--summit-surface)); }
 .speaker-group-tile--empty { border: 1px solid hsl(var(--speaker-card-muted) / 0.18); background: hsl(var(--speaker-card-muted) / 0.035); }
 .speaker-group-tile--accent { background: hsl(var(--card-accent)); }
