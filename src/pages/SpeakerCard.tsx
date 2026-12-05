@@ -42,6 +42,30 @@ const SpeakerCard = () => {
     return () => ro.disconnect();
   }, []);
 
+  // Prefill from the address bar so a ready-made link can be sent to one speaker,
+  // e.g. /speaker-card?speaker=zuzanna-stamirowska&layout=square&accent=blue
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const l = q.get("layout");
+    if (l && l in LAYOUT_SIZES) setLayout(l as LayoutId);
+    const a = q.get("accent");
+    if (a && a in ACCENTS) setAccent(a as AccentId);
+    const h = q.get("headline");
+    if (h) setHeadline(h);
+    const gh = q.get("groupHeadline");
+    if (gh) setGroupHeadline(gh);
+    const g = q.get("group");
+    if (g) setGroupIds(g.split(",").map((x) => x.trim()).filter((id) => speakerCards.some((s) => s.id === id)).slice(0, 8));
+    const s = q.get("speaker");
+    if (s) {
+      const found = speakerCards.find((x) => x.id === s || x.name.toLowerCase() === s.toLowerCase());
+      if (found) {
+        setSpeakerId(found.id);
+        setPerson({ name: found.name, role: found.role, org: "", image: found.image });
+      }
+    }
+  }, []);
+
   const pickSpeaker = (id: string) => {
     setSpeakerId(id);
     const s = speakerCards.find((x) => x.id === id);
