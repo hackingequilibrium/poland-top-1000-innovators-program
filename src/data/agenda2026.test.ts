@@ -182,8 +182,8 @@ test('Day 2: the morning order after Designing Your Innovation Journey', () => {
     '9:50–10:10 AM | Designing Your Innovation Journey',
     '10:10–10:30 AM | Powering AI: The Energy Question',
     '10:30–10:50 AM | Coffee Break',
-    '10:50–11:30 AM | Semiconductors Sovereignty',
-    '11:30–11:50 AM | Building a Silicon Valley Legend',
+    '10:50–11:10 AM | Building a Silicon Valley Legend',
+    '11:10–11:50 AM | Semiconductors Sovereignty',
     '11:50–12:10 PM | Diplomacy in a World Without Borders',
     '12:10–12:25 PM | Bringing Polish History to Light – Digitization of the Hoover Institution Collections',
     '12:25–1:30 PM | Networking Lunch',
@@ -193,10 +193,10 @@ test('Day 2: the morning order after Designing Your Innovation Journey', () => {
   assert.deepEqual(semi.details, ['Dominik J. Schmidt', 'Michał Jaros', 'Jerzy Orkiszewski']);
 });
 
-test('Day 2: Building a Silicon Valley Legend takes the 11:30 slot and Hoover digitization takes the 12:10 slot', () => {
+test('Day 2: Building a Silicon Valley Legend takes the 10:50 slot and Hoover digitization takes the 12:10 slot', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
-  const early = day.sessions.find(session => session.time === '11:30–11:50 AM');
+  const early = day.sessions.find(session => session.time === '10:50–11:10 AM');
   assert.ok(early);
   assert.equal(early.title, 'Building a Silicon Valley Legend');
   assert.deepEqual(early.details, ['Piotr D. Moncarz', 'Skip Ross']);

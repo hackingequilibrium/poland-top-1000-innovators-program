@@ -381,21 +381,21 @@ export const agendaDays: AgendaDay[] = [
         "details": []
       },
       {
-        "time": "10:50–11:30 AM",
+        "time": "10:50–11:10 AM",
+        "title": "Building a Silicon Valley Legend",
+        "details": [
+          "Piotr D. Moncarz",
+          "Skip Ross"
+        ]
+      },
+      {
+        "time": "11:10–11:50 AM",
         "title": "Semiconductors Sovereignty",
         "sessionType": "panel",
         "details": [
           "Dominik J. Schmidt",
           "Michał Jaros",
           "Jerzy Orkiszewski"
-        ]
-      },
-      {
-        "time": "11:30–11:50 AM",
-        "title": "Building a Silicon Valley Legend",
-        "details": [
-          "Piotr D. Moncarz",
-          "Skip Ross"
         ]
       },
       {
