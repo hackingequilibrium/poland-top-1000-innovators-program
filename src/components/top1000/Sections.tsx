@@ -995,10 +995,8 @@ const speakers = [
     image: cyrylKozaczewskiAsset.url,
     imageClass: "object-center",
     bio: [
-      "Ambassador Cyryl Kozaczewski is a Polish career diplomat with over 30 years of experience in international relations, economic diplomacy, and security policy. He currently serves as Board Advisor at Hynfra, Board Member of Hynfra Capital, and Honorary President of the Polish-Taiwanese Chamber of Commerce and Industry.",
-      "He served as Ambassador of the Republic of Poland to Japan (2012–2016) and Director of the Polish Office in Taipei (2021–2025). Throughout his diplomatic career, he held senior positions at the Polish Ministry of Foreign Affairs, including Political Director, Director of the EU Foreign and Security Policy Department, and Head of Strategic Projects. His international assignments also included the Polish Embassy in Seoul and Poland's Permanent Representation to NATO in Brussels.",
-      "His current activities focus on strengthening economic, industrial, and technological cooperation between Poland and the Indo-Pacific region.",
-      "He holds a master's degree in International Relations from the University of Warsaw and completed postgraduate studies at the Geneva Centre for Security Policy. He was awarded Poland's Silver Cross of Merit and Japan's Order of the Rising Sun, Gold and Silver Star.",
+      "Cyryl Kozaczewski is currently Board Advisor to Hynfra, a Polish developer of global green hydrogen and ammonia projects, as well as Board Member of the company's Luxembourg-based Capital Fund. Over nearly three decades at Poland's Ministry of Foreign Affairs, he served as Ambassador to Japan, Political Director and Head of the Polish Office in Taipei, after postings in Seoul and at Poland's Permanent Representation to NATO.",
+      "He brings deep expertise in European security, EU foreign policy and Asia-Pacific affairs, and helps companies and institutions to engage with decision-makers in Poland, Japan and Taiwan. He studied international relations at the University of Warsaw and security policy at the Geneva Centre for Security Policy, and works in Polish, English and French.",
     ],
   },
 ];
