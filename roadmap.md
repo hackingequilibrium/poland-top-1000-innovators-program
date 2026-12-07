@@ -41,3 +41,4 @@
 - [x] Swap Building a Silicon Valley Legend and Semiconductors Sovereignty on Day 2, keeping the 40 minutes with Semiconductors.
 - [x] Swap the Hoover digitization talk and Diplomacy in a World Without Borders on Day 2, keeping each session's own length.
 - [x] Swap Diplomacy in a World Without Borders and the Intellectual Property plenary on Day 2.
+- [x] Add Anik Bose to Speakers and the Day 4 Demystifying Angel and VC Funding panel.

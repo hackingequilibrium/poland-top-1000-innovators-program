@@ -73,6 +73,17 @@ test('Confirmed speakers includes Lamia Youseff with her Day 4 panel', () => {
   assert.ok(lamia.sessions.some(session => session.dayId === 'day-4' && session.title === 'Panel: Demystifying Angel and VC Funding'));
 });
 
+test('Anik Bose joins the Day 4 VC funding panel and confirmed roster', () => {
+  const day = agendaDays.find(day => day.id === 'day-4');
+  assert.ok(day);
+  const panel = day.sessions.find(session => session.title === 'Panel: Demystifying Angel and VC Funding');
+  assert.ok(panel);
+  assert.ok(panel.details.includes('Anik Bose'));
+  const anik = confirmedSpeakers().find(speaker => speaker.name === 'Anik Bose');
+  assert.ok(anik);
+  assert.ok(anik.sessions.some(session => session.dayId === 'day-4' && session.title === panel.title));
+});
+
 test('Stefan Cichowski is not in the 2026 agenda', () => {
   for (const day of agendaDays) {
     for (const session of day.sessions) {

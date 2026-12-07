@@ -65,8 +65,10 @@ import khalidAlsweilemPhoto from "@/assets/khalid-alsweilem.png.asset.json";
 import dioneRossiterPhoto from "@/assets/dione-rossiter.png.asset.json";
 import tomaszZawistowskiPhoto from "@/assets/tomasz-zawistowski.png.asset.json";
 import alexMocarskiPhoto from "@/assets/alex-mocarski.png.asset.json";
+import anikBosePhoto from "@/assets/anik-bose.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
+  "Anik Bose": anikBosePhoto.url,
   "Alex Mocarski": alexMocarskiPhoto.url,
   "Tomasz Zawistowski": tomaszZawistowskiPhoto.url,
   "Dione Rossiter": dioneRossiterPhoto.url,
@@ -743,7 +745,8 @@ export const agendaDays: AgendaDay[] = [
         "details": [
           "Hamid Farzaneh",
           "Lamia Youseff",
-          "Agata Mroczkowska"
+          "Agata Mroczkowska",
+          "Anik Bose"
         ]
       },
       {
