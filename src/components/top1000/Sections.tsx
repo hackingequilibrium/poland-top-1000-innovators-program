@@ -16,7 +16,6 @@ import summitPanelAsset from "@/assets/summit-2025-panel.jpg.asset.json";
 import summitCertificatesAsset from "@/assets/summit-2025-certificates.png.asset.json";
 import summitOpenAiAsset from "@/assets/summit-2025-openai-interview.jpg.asset.json";
 import lukaszKaiserAsset from "@/assets/lukasz-kaiser.jpg.asset.json";
-import maciejKaweckiAsset from "@/assets/maciej-kawecki.jpg.asset.json";
 import michaelLepechAsset from "@/assets/michael-lepech.jpg.asset.json";
 import marcinKulasekAsset from "@/assets/marcin-kulasek.png.asset.json";
 import bobKleinAsset from "@/assets/bob-klein.png.asset.json";
@@ -48,7 +47,6 @@ import michalHabdankKolaczkowskiAsset from "@/assets/michal-habdank-kolaczkowski
 import agataBrajaAsset from "@/assets/agata-braja.png.asset.json";
 import soodyTronsonAsset from "@/assets/soody-tronson.png.asset.json";
 import hamidFarzanehAsset from "@/assets/hamid-farzaneh.png.asset.json";
-import michalWyrebkowskiAsset from "@/assets/michal-wyrebkowski.png.asset.json";
 import barryKatzAsset from "@/assets/barry-katz.png.asset.json";
 import camilleCrittendenAsset from "@/assets/camille-crittenden.png.asset.json";
 import darrenCookeAsset from "@/assets/darren-cooke.png.asset.json";
@@ -106,7 +104,6 @@ const summitPanel = summitPanelAsset.url;
 const summitCertificates = summitCertificatesAsset.url;
 const summitOpenAi = summitOpenAiAsset.url;
 const lukaszKaiser = lukaszKaiserAsset.url;
-const maciejKawecki = maciejKaweckiAsset.url;
 const michaelLepech = michaelLepechAsset.url;
 const markChandler = markChandlerAsset.url;
 const michalJaros = michalJarosAsset.url;
@@ -125,7 +122,6 @@ const agataBraja = agataBrajaAsset.url;
 const soodyTronson = soodyTronsonAsset.url;
 const hamidFarzaneh = hamidFarzanehAsset.url;
 const barryKatz = barryKatzAsset.url;
-const michalWyrebkowski = michalWyrebkowskiAsset.url;
 const camilleCrittenden = camilleCrittendenAsset.url;
 const alexandreBayen = alexandreBayenAsset.url;
 const martinKawalski = martinKawalskiAsset.url;
@@ -427,17 +423,6 @@ const speakers = [
     ],
   },
   {
-    id: "maciej-kawecki",
-    name: "Maciej Kawecki",
-    role: "Technology Journalist & Science Communicator | President, Lem Institute",
-    image: maciejKawecki,
-    imageClass: "object-top",
-    bio: [
-      "Maciej Kawecki is one of Poland's leading technology journalists and science communicators, known for making breakthrough science and emerging technologies accessible to a broad audience. He is the creator and host of “This Is IT,” where he explores the technologies shaping our present and future through conversations with some of the world's most prominent scientists and innovators, including Nobel laureates Geoffrey Hinton, David Baker, Roger Penrose, and Klaus von Klitzing.",
-      "He is also President of the Lem Institute and has held leadership roles in academia and Poland's Ministry of Digital Affairs. His work sits at the intersection of technology, science, media, and public engagement, with a strong focus on the human impact of technological progress.",
-    ],
-  },
-  {
     id: "nuri-capanoglu",
     name: "Nuri Capanoglu",
     role: "Product Manager, Muon Space | Stanford National Security Innovation Scholar",
@@ -556,17 +541,6 @@ const speakers = [
     bio: [
       "Hamid Farzaneh is a serial entrepreneur who has built and scaled companies across Silicon Valley, Europe, and Asia. His experience spans the automotive, semiconductor, deep tech, and energy management sectors, with a focus on market entry, commercialization, and growth.",
       "As Executive Vice President of PolSV, he works with entrepreneurs and technology companies to develop market strategies, build strategic partnerships, and connect innovation with commercial opportunities in the Silicon Valley ecosystem.",
-    ],
-  },
-  {
-    id: "michal-wyrebkowski",
-    name: "Michał Wyrębkowski",
-    role: "Co-Founder, This Is The World | Bison Fellowship | Poland’s UN Youth Delegate",
-    image: michalWyrebkowski,
-    imageClass: "object-center",
-    bio: [
-      "Michał Wyrębkowski is co-founder of This Is The World and leads Bison Fellowship, an initiative connecting exceptional Polish technical talent with ambitious real-world challenges and the Silicon Valley technology ecosystem. Through Bison Fellowship, he works with young engineers and researchers on AI and technology projects developed in collaboration with major Polish companies, with a focus on turning technical talent into high-impact innovation.",
-      "He currently serves as Poland’s UN Youth Delegate and previously spent more than four years as European Research Director at Yale School of Management, where his work covered technology, energy, economic policy, and global business. He is a graduate of the Wharton School, where he studied economics with concentrations in Finance and Business Analytics.",
     ],
   },
   {
