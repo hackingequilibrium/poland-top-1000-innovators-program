@@ -181,8 +181,8 @@ test('Day 2: the morning order after Designing Your Innovation Journey', () => {
   assert.deepEqual(visible.slice(start, start + 8), [
     '9:50–10:10 AM | Designing Your Innovation Journey',
     '10:10–10:30 AM | Powering AI: The Energy Question',
-    '10:30–11:10 AM | Semiconductors Sovereignty',
-    '11:10–11:30 AM | Coffee Break',
+    '10:30–10:50 AM | Coffee Break',
+    '10:50–11:30 AM | Semiconductors Sovereignty',
     '11:30–11:50 AM | Building a Silicon Valley Legend',
     '11:50–12:10 PM | Diplomacy in a World Without Borders',
     '12:10–12:25 PM | Bringing Polish History to Light – Digitization of the Hoover Institution Collections',

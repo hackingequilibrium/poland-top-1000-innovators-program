@@ -376,7 +376,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "10:30–11:10 AM",
+        "time": "10:30–10:50 AM",
+        "title": "Coffee Break",
+        "details": []
+      },
+      {
+        "time": "10:50–11:30 AM",
         "title": "Semiconductors Sovereignty",
         "sessionType": "panel",
         "details": [
@@ -384,11 +389,6 @@ export const agendaDays: AgendaDay[] = [
           "Michał Jaros",
           "Jerzy Orkiszewski"
         ]
-      },
-      {
-        "time": "11:10–11:30 AM",
-        "title": "Coffee Break",
-        "details": []
       },
       {
         "time": "11:30–11:50 AM",
