@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agendaDays, confirmedSpeakers } from './agenda2026';
+import { agendaDays, confirmedSpeakers, isHiddenSession } from './agenda2026';
 
 test('Day 1 closes the 11:20 gap, ends lunch at 1:00 PM and shifts every remaining slot', () => {
   const day = agendaDays.find(day => day.id === 'day-1');
@@ -170,17 +170,17 @@ test('Day 1 ends with the Understanding the AI Frontier fireside before Open Mic
   assert.equal(day.sessions[index + 1].time, '4:55–5:05 PM');
 });
 
-test('Day 2: Powering AI takes the 10:30 slot and Defense-Tech takes the 11:50 slot', () => {
+test('Day 2: Powering AI takes the 10:30 slot and Semiconductors Sovereignty runs 40 minutes', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
   const early = day.sessions.find(session => session.time === '10:30–10:50 AM');
   assert.ok(early);
   assert.equal(early.title, 'Powering AI: The Energy Question');
   assert.deepEqual(early.details, ['Piotr D. Moncarz', 'Marta Gajowa', 'Khalid Alsweilem']);
-  const later = day.sessions.find(session => session.time === '11:50–12:10 PM');
-  assert.ok(later);
-  assert.equal(later.title, 'Defense-Tech Ecosystem');
-  assert.deepEqual(later.details, ['Mike Lyons', 'Nuri Capanoglu']);
+  const semi = day.sessions.find(session => session.title === 'Semiconductors Sovereignty');
+  assert.ok(semi);
+  assert.equal(semi.time, '11:30–12:10 PM');
+  assert.deepEqual(semi.details, ['Dominik J. Schmidt', 'Michał Jaros', 'Jerzy Orkiszewski']);
 });
 
 test('Day 2: Building a Silicon Valley Legend takes the 11:10 slot and Hoover digitization takes the 12:10 slot', () => {
@@ -196,13 +196,15 @@ test('Day 2: Building a Silicon Valley Legend takes the 11:10 slot and Hoover di
   assert.deepEqual(later.details, ['Joanna Jaworek-Korjakowska']);
 });
 
-test('Nuri Capanoglu joins Mike Lyons in Defense-Tech and appears in the confirmed roster', () => {
-  const nuri = confirmedSpeakers().find(speaker => speaker.name === 'Nuri Capanoglu');
-  assert.ok(nuri);
-  const session = nuri.sessions.find(s => s.dayId === 'day-2' && s.title === 'Defense-Tech Ecosystem');
+test('Defense-Tech Ecosystem is hidden from the public agenda while its speakers stay in the data', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  assert.ok(day);
+  const session = day.sessions.find(s => s.title === 'Defense-Tech Ecosystem');
   assert.ok(session);
-  assert.equal(session.time, '11:50–12:10 PM');
-  assert.ok(session.participants.includes('Mike Lyons'));
+  assert.ok(isHiddenSession('day-2', session));
+  assert.deepEqual(session.details, ['Mike Lyons', 'Nuri Capanoglu']);
+  const roster = confirmedSpeakers();
+  assert.ok(!roster.some(s => s.sessions.some(x => x.title === 'Defense-Tech Ecosystem')));
 });
 
 test('Adam Januszko is removed from Defense-Tech Ecosystem and its confirmed-speaker assignment', () => {

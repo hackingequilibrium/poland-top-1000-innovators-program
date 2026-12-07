@@ -162,7 +162,9 @@ export type AgendaDay = { id: string; day: string; date: string; venue: string; 
 
 // Schedule rows kept in the data below but not shown on the page.
 // Remove an entry here to publish the row again.
-export const hiddenSessions: Record<string, string[]> = {};
+export const hiddenSessions: Record<string, string[]> = {
+  "day-2": ["11:50–12:10 PM | Defense-Tech Ecosystem"],
+};
 
 export const isHiddenSession = (dayId: string, session: AgendaSession) =>
   (hiddenSessions[dayId] ?? []).includes(`${session.time} | ${session.title}`);
@@ -394,7 +396,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:30–11:50 AM",
+        "time": "11:30–12:10 PM",
         "title": "Semiconductors Sovereignty",
         "sessionType": "panel",
         "details": [
