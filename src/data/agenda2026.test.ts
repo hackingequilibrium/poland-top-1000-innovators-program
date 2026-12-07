@@ -267,3 +267,18 @@ for (const [workshop, trackTitle] of [
     assert.ok(paul.sessions.some(s => s.dayId === 'day-3' && s.title === `${workshop} — ${trackTitle}`));
   });
 }
+
+test('Nico Fara is on every Commercialization: From Technology to Market Opportunity workshop', () => {
+  const matches: string[] = [];
+  for (const day of agendaDays) {
+    for (const session of day.sessions) {
+      for (const track of session.tracks ?? []) {
+        if (track.title === 'Commercialization: From Technology to Market Opportunity') {
+          matches.push(`${day.id} | ${session.title}`);
+          assert.ok(track.details.includes('Nico Fara'), `${day.id} ${session.title}`);
+        }
+      }
+    }
+  }
+  assert.equal(matches.length, 4);
+});
