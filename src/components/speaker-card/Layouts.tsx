@@ -44,7 +44,7 @@ const CardHeader = ({ headline, className = "" }: { headline: string; className?
     <div className="speaker-square-brand">
       <img src={polsvLogo.url} alt="PolSV" crossOrigin="anonymous" />
     </div>
-    <div className="speaker-square-badge"><span />{headline.replace(/\s+at$/i, "")}</div>
+    <div className="speaker-square-badge"><span />{headline}</div>
   </header>
 );
 
