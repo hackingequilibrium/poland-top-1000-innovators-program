@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const HEADLINES = ["Meet me at", "I'm speaking at", "Official speaker", "Organizer", "Volunteer"];
 
@@ -85,6 +86,15 @@ const SpeakerCard = ({ showSpeakerDropdown = true }: { showSpeakerDropdown?: boo
       a.download = `top1000-${slug}-square.png`;
       a.href = url;
       a.click();
+      // Log who saved an image for the admin tracker: text only, the photo never leaves the device.
+      const picked = speakerCards.find((x) => x.id === speakerId);
+      void supabase.from("speaker_card_downloads").insert({
+        name: person.name.trim().slice(0, 200) || "(no name)",
+        organization: person.org.trim().slice(0, 200),
+        headline: headline.trim().slice(0, 200),
+        page: showSpeakerDropdown ? "/speaker-card" : "/speaker-card-2",
+        from_speaker_list: !!picked && picked.name === person.name,
+      }).then(({ error }) => { if (error) console.error("Download log failed:", error); });
     } catch (e) {
       console.error(e);
       toast.error("Couldn't create the image. Please try again or use a different photo.");

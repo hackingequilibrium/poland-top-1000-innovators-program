@@ -480,6 +480,37 @@ export type Database = {
         }
         Relationships: []
       }
+      speaker_card_downloads: {
+        Row: {
+          created_at: string
+          from_speaker_list: boolean
+          headline: string
+          id: string
+          name: string
+          organization: string
+          page: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_speaker_list?: boolean
+          headline?: string
+          id?: string
+          name: string
+          organization?: string
+          page: string
+        }
+        Update: {
+          created_at?: string
+          from_speaker_list?: boolean
+          headline?: string
+          id?: string
+          name?: string
+          organization?: string
+          page?: string
+        }
+        Relationships: []
+      }
       speaker_email_tracking_2026: {
         Row: {
           email_sent: boolean

@@ -8,3 +8,4 @@
 - Agenda speaker bio popups read `speakerBios`, derived from the homepage speakers list, so each bio is edited in one place.
 - The speaker social image generator (/speaker-card) reads names, roles and photos from `speakerCards` in the homepage speakers list and exports PNGs in the browser, so no speaker data is duplicated and uploaded photos never leave the device.
 - Keep /speaker-card-2 as the same generator with its speaker dropdown hidden through a prop, so editing and PNG export stay consistent between versions.
+- Speaker image downloads are logged from both generator pages into an admin-only table that visitors can only insert into; log text fields only, never the photo, so uploaded photos still never leave the device.
