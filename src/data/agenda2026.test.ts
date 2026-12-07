@@ -213,3 +213,21 @@ test('Khalid Alsweilem joins Powering AI and appears in the confirmed roster wit
   assert.equal(session.time, '10:30–10:50 AM');
   assert.deepEqual(session.participants, ['Piotr D. Moncarz', 'Marta Gajowa', 'Khalid Alsweilem']);
 });
+
+for (const [workshop, trackTitle] of [
+  ['Parallel Workshops – 3A', 'Pitch Rehearsal: Refining Your Innovation Pitch'],
+  ['Parallel Workshops – 3B', 'Defending Your Pitch: Investor Q&A Practice'],
+]) {
+  test(`Paul Bryzek joins ${trackTitle} on Day 3`, () => {
+    const day = agendaDays.find(d => d.id === 'day-3');
+    assert.ok(day);
+    const session = day.sessions.find(s => s.title === workshop);
+    assert.ok(session);
+    const track = session.tracks?.find(t => t.title === trackTitle);
+    assert.ok(track);
+    assert.equal(track.details?.filter(name => name === 'Paul Bryzek').length, 1);
+    const paul = confirmedSpeakers().find(speaker => speaker.name === 'Paul Bryzek');
+    assert.ok(paul);
+    assert.ok(paul.sessions.some(s => s.dayId === 'day-3' && s.title === `${workshop} — ${trackTitle}`));
+  });
+}

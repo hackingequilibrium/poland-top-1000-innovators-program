@@ -608,7 +608,8 @@ export const agendaDays: AgendaDay[] = [
               "Patrick Consorti",
               "Gaia Montelatici",
               "Whitney Hischier",
-              "Matthew Rappaport"
+              "Matthew Rappaport",
+              "Paul Bryzek"
             ]
           }
         ]
@@ -632,7 +633,8 @@ export const agendaDays: AgendaDay[] = [
               "Patrick Consorti",
               "Gaia Montelatici",
               "Whitney Hischier",
-              "Matthew Rappaport"
+              "Matthew Rappaport",
+              "Paul Bryzek"
             ]
           }
         ]
