@@ -377,13 +377,6 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "10:50–11:10 AM",
-        "title": "Diplomacy in a World Without Borders",
-        "details": [
-          "Dariusz Rosati"
-        ]
-      },
-      {
-        "time": "11:10–11:30 AM",
         "title": "Powering AI: The Energy Question",
         "sessionType": "panel",
         "details": [
@@ -393,16 +386,23 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:30–11:50 AM",
+        "time": "11:10–11:30 AM",
         "title": "Coffee Break",
         "details": []
       },
       {
-        "time": "11:50–12:10 PM",
+        "time": "11:30–11:50 AM",
         "title": "Building a Silicon Valley Legend",
         "details": [
           "Piotr D. Moncarz",
           "Skip Ross"
+        ]
+      },
+      {
+        "time": "11:50–12:10 PM",
+        "title": "Diplomacy in a World Without Borders",
+        "details": [
+          "Dariusz Rosati"
         ]
       },
       {

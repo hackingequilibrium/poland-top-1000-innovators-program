@@ -33,3 +33,4 @@
 - [x] Add Paul Bryzek to both Day 3 pitch workshops and verify his portraits and confirmed-roster entries.
 - [x] Hide Defense-Tech Ecosystem and extend Semiconductors Sovereignty to 40 minutes.
 - [x] Move Semiconductors Sovereignty to after Designing Your Innovation Journey on Day 2.
+- [x] Move Diplomacy in a World Without Borders after Building a Silicon Valley Legend on Day 2.
