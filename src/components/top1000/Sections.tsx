@@ -1400,16 +1400,16 @@ const sponsorsAndPartners: Partner[] = [
     imgClass: "h-20 md:h-28 w-auto object-contain",
   },
   {
-    name: "SF Startup Labs",
-    href: "https://sfstartuplabs.com/",
-    img: sfStartupLabs,
-    imgClass: "h-14 md:h-20 w-auto object-contain",
-  },
-  {
     name: "Volkswagen",
     href: "https://www.vw.com/",
     img: volkswagenAsset.url,
     imgClass: "h-16 md:h-24 w-auto object-contain",
+  },
+  {
+    name: "SF Startup Labs",
+    href: "https://sfstartuplabs.com/",
+    img: sfStartupLabs,
+    imgClass: "h-14 md:h-20 w-auto object-contain",
   },
 ];
 
