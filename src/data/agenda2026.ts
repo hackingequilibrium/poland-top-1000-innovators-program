@@ -60,8 +60,10 @@ import photo54 from "@/assets/robert-grey.jpg.asset.json";
 import photo55 from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffPhoto from "@/assets/lamia-youseff.png.asset.json";
 import agataMroczkowskaPhoto from "@/assets/agata-mroczkowska-face.png.asset.json";
+import billBurnettPhoto from "@/assets/bill-burnett.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
+  "Bill Burnett": billBurnettPhoto.url,
   "Piotr D. Moncarz": photo0.url,
   "Wojciech Balczun": photo1.url,
   "Dianne Taube": photo2.url,
@@ -350,12 +352,10 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "9:50–10:10 AM",
-        "title": "Silicon Valley Perspectives",
+        "title": "Designing Your Innovation Journey",
         "sessionType": "panel",
-        "hideSpeakers": true,
-        "speakerPlaceholder": "Speaker to be announced",
         "details": [
-          "Łukasz Kaiser",
+          "Bill Burnett",
           "Agata Braja"
         ]
       },

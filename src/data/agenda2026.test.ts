@@ -90,16 +90,18 @@ test('Jerzy Orkiszewski is no longer in the Fireside: Drug Discovery in the Age 
   assert.ok(!jerzy.sessions.some(session => session.title === 'Fireside: Drug Discovery in the Age of AI'));
 });
 
-test('Silicon Valley Perspectives shows a to-be-announced line with its speakers hidden', () => {
+test('Day 2 9:50 slot is Designing Your Innovation Journey with Bill Burnett and Agata Braja', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
-  const session = day.sessions.find(s => s.time === '9:50–10:10 AM' && s.title === 'Silicon Valley Perspectives');
+  const session = day.sessions.find(s => s.time === '9:50–10:10 AM');
   assert.ok(session);
-  assert.equal(session.speakerPlaceholder, 'Speaker to be announced');
-  assert.equal(session.hideSpeakers, true);
-  const kaiser = confirmedSpeakers().find(speaker => speaker.name === 'Łukasz Kaiser');
-  assert.ok(kaiser);
-  assert.ok(kaiser.sessions.some(s => s.dayId === 'day-2' && s.title === 'Silicon Valley Perspectives'));
+  assert.equal(session.title, 'Designing Your Innovation Journey');
+  assert.deepEqual(session.details, ['Bill Burnett', 'Agata Braja']);
+  assert.equal(session.hideSpeakers, undefined);
+  assert.equal(session.speakerPlaceholder, undefined);
+  const bill = confirmedSpeakers().find(speaker => speaker.name === 'Bill Burnett');
+  assert.ok(bill);
+  assert.ok(bill.sessions.some(s => s.dayId === 'day-2' && s.title === 'Designing Your Innovation Journey'));
 });
 
 test('Paul Marca replaces Mark Chandler in the Day 1 Summit Opening', () => {
