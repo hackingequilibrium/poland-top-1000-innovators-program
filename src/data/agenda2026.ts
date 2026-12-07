@@ -66,7 +66,7 @@ import dioneRossiterPhoto from "@/assets/dione-rossiter.png.asset.json";
 import tomaszZawistowskiPhoto from "@/assets/tomasz-zawistowski.png.asset.json";
 import alexMocarskiPhoto from "@/assets/alex-mocarski.png.asset.json";
 import anikBosePhoto from "@/assets/anik-bose.png.asset.json";
-import cyrylKozaczewskiPhoto from "@/assets/cyryl-kozaczewski.png.asset.json";
+import cyrylKozaczewskiPhoto from "@/assets/cyryl-kozaczewski-agenda.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
   "Cyryl Kozaczewski": cyrylKozaczewskiPhoto.url,

@@ -90,7 +90,7 @@ import dioneRossiterAsset from "@/assets/dione-rossiter.png.asset.json";
 import alexMocarskiAsset from "@/assets/alex-mocarski.png.asset.json";
 import tomaszZawistowskiAsset from "@/assets/tomasz-zawistowski.png.asset.json";
 import anikBoseAsset from "@/assets/anik-bose.png.asset.json";
-import cyrylKozaczewskiAsset from "@/assets/cyryl-kozaczewski.png.asset.json";
+import cyrylKozaczewskiAsset from "@/assets/cyryl-kozaczewski-portrait.png.asset.json";
 
 
 
