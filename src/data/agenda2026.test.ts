@@ -3,6 +3,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { agendaDays, confirmedSpeakers, isHiddenSession } from './agenda2026';
 
+test('Agata Braja replaces Michał Wyrębkowski on the panel with Esther Wojcicki', () => {
+  const day = agendaDays.find(day => day.id === 'day-1');
+  assert.ok(day);
+  const session = day.sessions.find(session => session.title === 'Education for the Future');
+  assert.ok(session);
+  assert.equal(session.time, '3:45–4:10 PM');
+  assert.deepEqual(session.details, ['Esther Wojcicki', 'Waldemar Miksa', 'Agata Braja']);
+  const agata = confirmedSpeakers().find(speaker => speaker.name === 'Agata Braja');
+  assert.ok(agata);
+  assert.ok(agata.sessions.some(s => s.dayId === 'day-1' && s.title === session.title));
+});
+
 test('Piotr D. Moncarz replaces Maciej Kawecki in the fireside with Zuzanna', () => {
   const day = agendaDays.find(day => day.id === 'day-4');
   assert.ok(day);

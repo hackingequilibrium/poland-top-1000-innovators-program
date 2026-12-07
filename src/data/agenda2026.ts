@@ -294,7 +294,7 @@ export const agendaDays: AgendaDay[] = [
         "details": [
           "Esther Wojcicki",
           "Waldemar Miksa",
-          "Michał Wyrębkowski"
+          "Agata Braja"
         ]
       },
       {
