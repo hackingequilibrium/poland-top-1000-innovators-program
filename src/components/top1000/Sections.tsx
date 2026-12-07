@@ -962,11 +962,14 @@ const speakers = [
   {
     id: "matthew-rappaport",
     name: "Matthew Rappaport",
-    role: "Professional Faculty, Haas School of Business, UC Berkeley",
+    role: "General Partner, Berkeley Gateway Accelerator; Co-Founder and Director, UC Berkeley Deep Tech Innovation Lab",
     image: matthewRappaportAsset.url,
     imageClass: "object-center",
     bio: [
-      "Matthew Rappaport is a member of the Professional Faculty at UC Berkeley's Haas School of Business, with a focus on Entrepreneurship & Innovation and an affiliation with the Institute for Business Innovation.",
+      "Matt Rappaport is an investor, entrepreneur, and educator with over 20 years of experience in intellectual property strategy, innovation management, and deep-tech commercialization.",
+      "As General Partner at Berkeley Gateway Accelerator, he invests in early-stage companies developing breakthrough technologies, with a particular focus on climate technology, semiconductors, and healthcare innovation.",
+      "He is Co-Founder, Director, and faculty member of the UC Berkeley Deep Tech Innovation Lab, where he leads interdisciplinary research and education programs connecting academic research with commercial opportunities. He mentors hundreds of students annually through real-world technology commercialization projects and teaches at UC Berkeley's Fung Institute for Engineering Leadership.",
+      "Matt is also Co-Founder and President of IP Checkups, where he advises technology companies and investors on intellectual property strategy, patent analytics, and technology due diligence.",
     ],
   },
   {
