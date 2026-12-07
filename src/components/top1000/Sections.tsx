@@ -6,6 +6,7 @@ import sbsSolutionsLogo from "@/assets/sbs-solutions.png";
 import renaissanceDevelopmentsAsset from "@/assets/renaissance-developments.png.asset.json";
 import sfStartupLabsAsset from "@/assets/sf-startup-labs.png.asset.json";
 import bilingersAsset from "@/assets/bilingers.png.asset.json";
+import volkswagenAsset from "@/assets/volkswagen-logo-white.png.asset.json";
 import venueStanford from "@/assets/venue-stanford.jpg";
 import venueUcsf from "@/assets/venue-ucsf.jpg";
 import venueBerkeley from "@/assets/venue-berkeley.jpg";
@@ -1403,6 +1404,12 @@ const sponsorsAndPartners: Partner[] = [
     href: "https://sfstartuplabs.com/",
     img: sfStartupLabs,
     imgClass: "h-14 md:h-20 w-auto object-contain",
+  },
+  {
+    name: "Volkswagen",
+    href: "https://www.vw.com/",
+    img: volkswagenAsset.url,
+    imgClass: "h-16 md:h-24 w-auto object-contain",
   },
 ];
 
