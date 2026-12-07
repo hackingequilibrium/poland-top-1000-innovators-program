@@ -219,7 +219,7 @@ const Agenda = () => {
                       <p className="inline-flex rounded-full border border-summit-accent/30 bg-summit-accent/10 px-3 py-1 text-xs font-medium text-summit-accent">
                         Open to the community
                       </p>
-                      <p className="mt-4 text-sm font-light leading-relaxed text-summit-muted md:text-base">
+                      <p className="mt-4 text-xs font-light leading-relaxed text-summit-muted md:text-sm">
                         Registration required. Limited capacity. Subject to approval.
                       </p>
                       <Button asChild variant="summit" className="mt-5 w-full rounded-none sm:w-auto">
