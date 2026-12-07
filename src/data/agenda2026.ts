@@ -476,7 +476,7 @@ export const agendaDays: AgendaDay[] = [
         "details": [],
         "tracks": [
           {
-            "title": "Intellectual Property Working Session – Continued",
+            "title": "Intellectual Property: Applying IP Essentials to Your Invention",
             "details": [
               "Soody Tronson"
             ]

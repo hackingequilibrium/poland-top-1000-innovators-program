@@ -355,3 +355,10 @@ test('Day 2: a 10-minute transition separates workshops 2A and 2B', () => {
   assert.equal(day?.sessions.find(session => session.title === 'Parallel Workshops – 2A')?.time, '1:45–3:00 PM');
   assert.equal(day?.sessions.find(session => session.title === 'Parallel Workshops – 2B')?.time, '3:10–4:25 PM');
 });
+
+test('Day 2: both Intellectual Property workshops are titled Applying IP Essentials to Your Invention', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  const titles = (day?.sessions ?? []).flatMap(session => (session.tracks ?? []).map(track => track.title));
+  assert.equal(titles.filter(title => title === 'Intellectual Property: Applying IP Essentials to Your Invention').length, 2);
+  assert.ok(!titles.includes('Intellectual Property Working Session – Continued'));
+});
