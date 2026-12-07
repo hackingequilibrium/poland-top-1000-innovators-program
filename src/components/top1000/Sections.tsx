@@ -90,6 +90,7 @@ import dioneRossiterAsset from "@/assets/dione-rossiter.png.asset.json";
 import alexMocarskiAsset from "@/assets/alex-mocarski.png.asset.json";
 import tomaszZawistowskiAsset from "@/assets/tomasz-zawistowski.png.asset.json";
 import anikBoseAsset from "@/assets/anik-bose.png.asset.json";
+import cyrylKozaczewskiAsset from "@/assets/cyryl-kozaczewski.png.asset.json";
 
 
 
@@ -985,6 +986,19 @@ const speakers = [
       "Anik Bose is a Silicon Valley venture capitalist and enterprise AI transformation expert with over two decades of experience in technology investing and business transformation. As Managing Partner at Benhamou Global Ventures (BGV), he invests in enterprise technology companies and works closely with founders and boards on growth strategies, strategic partnerships, and exits.",
       "He is the founder of the Enterprise AI Governance Group (EAIGG), an initiative helping CEOs and boards translate AI strategy into practical implementation, with a focus on governance, organizational transformation, and measurable business value.",
       "Anik is also the co-author of the forthcoming book Enterprise 5.0: Turn Intelligence into Your Competitive Advantage (Wiley), which provides a practical framework for building AI-native enterprises, redesigning workflows, and turning artificial intelligence into sustainable competitive advantage.",
+    ],
+  },
+  {
+    id: "cyryl-kozaczewski",
+    name: "Cyryl Kozaczewski",
+    role: "Board Member, Hynfra Capital | Former Ambassador of Poland to Japan",
+    image: cyrylKozaczewskiAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "Ambassador Cyryl Kozaczewski is a Polish career diplomat with over 30 years of experience in international relations, economic diplomacy, and security policy. He currently serves as Board Advisor at Hynfra, Board Member of Hynfra Capital, and Honorary President of the Polish-Taiwanese Chamber of Commerce and Industry.",
+      "He served as Ambassador of the Republic of Poland to Japan (2012–2016) and Director of the Polish Office in Taipei (2021–2025). Throughout his diplomatic career, he held senior positions at the Polish Ministry of Foreign Affairs, including Political Director, Director of the EU Foreign and Security Policy Department, and Head of Strategic Projects. His international assignments also included the Polish Embassy in Seoul and Poland's Permanent Representation to NATO in Brussels.",
+      "His current activities focus on strengthening economic, industrial, and technological cooperation between Poland and the Indo-Pacific region.",
+      "He holds a master's degree in International Relations from the University of Warsaw and completed postgraduate studies at the Geneva Centre for Security Policy. He was awarded Poland's Silver Cross of Merit and Japan's Order of the Rising Sun, Gold and Silver Star.",
     ],
   },
 ];

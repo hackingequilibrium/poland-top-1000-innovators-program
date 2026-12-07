@@ -66,8 +66,10 @@ import dioneRossiterPhoto from "@/assets/dione-rossiter.png.asset.json";
 import tomaszZawistowskiPhoto from "@/assets/tomasz-zawistowski.png.asset.json";
 import alexMocarskiPhoto from "@/assets/alex-mocarski.png.asset.json";
 import anikBosePhoto from "@/assets/anik-bose.png.asset.json";
+import cyrylKozaczewskiPhoto from "@/assets/cyryl-kozaczewski.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
+  "Cyryl Kozaczewski": cyrylKozaczewskiPhoto.url,
   "Anik Bose": anikBosePhoto.url,
   "Alex Mocarski": alexMocarskiPhoto.url,
   "Tomasz Zawistowski": tomaszZawistowskiPhoto.url,
@@ -377,7 +379,8 @@ export const agendaDays: AgendaDay[] = [
         "sessionType": "panel",
         "details": [
           "Piotr D. Moncarz",
-          "Marta Gajowa"
+          "Marta Gajowa",
+          "Cyryl Kozaczewski"
         ]
       },
       {

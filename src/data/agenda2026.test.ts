@@ -84,6 +84,17 @@ test('Anik Bose joins the Day 4 VC funding panel and confirmed roster', () => {
   assert.ok(anik.sessions.some(session => session.dayId === 'day-4' && session.title === panel.title));
 });
 
+test('Cyryl Kozaczewski joins the Day 2 Powering AI panel and confirmed roster', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  assert.ok(day);
+  const panel = day.sessions.find(session => session.title === 'Powering AI: The Energy Question');
+  assert.ok(panel);
+  assert.ok(panel.details.includes('Cyryl Kozaczewski'));
+  const cyryl = confirmedSpeakers().find(speaker => speaker.name === 'Cyryl Kozaczewski');
+  assert.ok(cyryl);
+  assert.ok(cyryl.sessions.some(session => session.dayId === 'day-2' && session.title === panel.title));
+});
+
 test('Stefan Cichowski is not in the 2026 agenda', () => {
   for (const day of agendaDays) {
     for (const session of day.sessions) {
@@ -292,7 +303,7 @@ test('Khalid Alsweilem is off Powering AI and the confirmed roster', () => {
   const session = day?.sessions.find(s => s.title === 'Powering AI: The Energy Question');
   assert.ok(session);
   assert.equal(session.time, '10:05–10:25 AM');
-  assert.deepEqual(session.details, ['Piotr D. Moncarz', 'Marta Gajowa']);
+  assert.deepEqual(session.details, ['Piotr D. Moncarz', 'Marta Gajowa', 'Cyryl Kozaczewski']);
   assert.ok(!confirmedSpeakers().some(speaker => speaker.name === 'Khalid Alsweilem'));
 });
 
