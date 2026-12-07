@@ -427,7 +427,7 @@ export const agendaDays: AgendaDay[] = [
         "details": []
       },
       {
-        "time": "1:30–2:00 PM",
+        "time": "1:30–1:50 PM",
         "title": "Intellectual Property: From Disclosure to Protection",
         "subtitle": "Plenary session · All participants",
         "details": [

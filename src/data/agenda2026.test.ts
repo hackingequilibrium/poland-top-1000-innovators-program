@@ -206,6 +206,15 @@ test('Day 2: Building a Silicon Valley Legend takes the 11:30 slot and Hoover di
   assert.deepEqual(later.details, ['Joanna Jaworek-Korjakowska']);
 });
 
+test('Day 2: the Intellectual Property plenary runs 20 minutes', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  assert.ok(day);
+  const session = day.sessions.find(s => s.title === 'Intellectual Property: From Disclosure to Protection');
+  assert.ok(session);
+  assert.equal(session.time, '1:30–1:50 PM');
+  assert.deepEqual(session.details, ['Soody Tronson']);
+});
+
 test('Defense-Tech Ecosystem is hidden from the public agenda while its speakers stay in the data', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
