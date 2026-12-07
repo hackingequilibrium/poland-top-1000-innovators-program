@@ -182,3 +182,16 @@ test('Day 2: Powering AI takes the 10:30 slot and Defense-Tech takes the 11:50 s
   assert.equal(later.title, 'Defense-Tech Ecosystem');
   assert.deepEqual(later.details, ['Adam Januszko', 'Mike Lyons']);
 });
+
+test('Day 2: Building a Silicon Valley Legend takes the 11:10 slot and Hoover digitization takes the 12:10 slot', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  assert.ok(day);
+  const early = day.sessions.find(session => session.time === '11:10–11:30 AM');
+  assert.ok(early);
+  assert.equal(early.title, 'Building a Silicon Valley Legend');
+  assert.deepEqual(early.details, ['Piotr D. Moncarz', 'Skip Ross']);
+  const later = day.sessions.find(session => session.time === '12:10–12:25 PM');
+  assert.ok(later);
+  assert.equal(later.title, 'Bringing Polish History to Light – Digitization of the Hoover Institution Collections');
+  assert.deepEqual(later.details, ['Joanna Jaworek-Korjakowska']);
+});

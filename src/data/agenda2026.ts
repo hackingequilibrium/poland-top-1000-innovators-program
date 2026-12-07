@@ -382,9 +382,10 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "11:10–11:30 AM",
-        "title": "Bringing Polish History to Light – Digitization of the Hoover Institution Collections",
+        "title": "Building a Silicon Valley Legend",
         "details": [
-          "Joanna Jaworek-Korjakowska"
+          "Piotr D. Moncarz",
+          "Skip Ross"
         ]
       },
       {
@@ -408,10 +409,9 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "12:10–12:25 PM",
-        "title": "Building a Silicon Valley Legend",
+        "title": "Bringing Polish History to Light – Digitization of the Hoover Institution Collections",
         "details": [
-          "Piotr D. Moncarz",
-          "Skip Ross"
+          "Joanna Jaworek-Korjakowska"
         ]
       },
       {
