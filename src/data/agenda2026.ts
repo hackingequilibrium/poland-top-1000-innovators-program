@@ -63,8 +63,10 @@ import agataMroczkowskaPhoto from "@/assets/agata-mroczkowska-face.png.asset.jso
 import billBurnettPhoto from "@/assets/bill-burnett.png.asset.json";
 import khalidAlsweilemPhoto from "@/assets/khalid-alsweilem.png.asset.json";
 import dioneRossiterPhoto from "@/assets/dione-rossiter.png.asset.json";
+import tomaszZawistowskiPhoto from "@/assets/tomasz-zawistowski.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
+  "Tomasz Zawistowski": tomaszZawistowskiPhoto.url,
   "Dione Rossiter": dioneRossiterPhoto.url,
   "Khalid Alsweilem": khalidAlsweilemPhoto.url,
   "Bill Burnett": billBurnettPhoto.url,
@@ -434,7 +436,16 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "1:35–2:50 PM",
+        "time": "1:25–1:45 PM",
+        "title": "Satellites: Science, Technology, and Security",
+        "sessionType": "panel",
+        "details": [
+          "Tomasz Zawistowski",
+          "Nuri Capanoglu"
+        ]
+      },
+      {
+        "time": "1:45–3:00 PM",
         "title": "Parallel Workshops – 2A",
         "details": [],
         "tracks": [
@@ -460,7 +471,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "2:50–4:05 PM",
+        "time": "3:00–4:15 PM",
         "title": "Parallel Workshops – 2B",
         "details": [],
         "tracks": [
@@ -486,12 +497,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:05–4:20 PM",
+        "time": "4:15–4:30 PM",
         "title": "Coffee Break",
         "details": []
       },
       {
-        "time": "4:20–5:20 PM",
+        "time": "4:30–5:30 PM",
         "title": "Workshop: AI for Research Admin",
         "subtitle": "All participants · Parallel breakout groups",
         "details": [
@@ -503,7 +514,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "5:20–6:45 PM",
+        "time": "5:30–6:45 PM",
         "title": "Reception",
         "details": []
       },
