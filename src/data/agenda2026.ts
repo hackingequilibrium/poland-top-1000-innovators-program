@@ -693,7 +693,7 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "11:05 AM–12:05 PM",
-        "title": "Parallel: Technology Transfer Officers Meeting",
+        "title": "Parallel: From the TTO to the Partner’s Perspective: What Industry Values in University Innovation",
         "details": [
           "Soody Tronson",
           "Anna Timofiejczuk"
