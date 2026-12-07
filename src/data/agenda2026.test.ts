@@ -276,13 +276,13 @@ test('Ecosystem Exchange lists Dione Rossiter and Agata Braja immediately after 
   }
 });
 
-test('Khalid Alsweilem joins Powering AI and appears in the confirmed roster without Dr.', () => {
-  const khalid = confirmedSpeakers().find(speaker => speaker.name === 'Khalid Alsweilem');
-  assert.ok(khalid);
-  const session = khalid.sessions.find(s => s.dayId === 'day-2' && s.title === 'Powering AI: The Energy Question');
+test('Khalid Alsweilem is off Powering AI and the confirmed roster', () => {
+  const day = agendaDays.find(d => d.id === 'day-2');
+  const session = day?.sessions.find(s => s.title === 'Powering AI: The Energy Question');
   assert.ok(session);
   assert.equal(session.time, '10:05–10:25 AM');
-  assert.deepEqual(session.participants, ['Piotr D. Moncarz', 'Marta Gajowa', 'Khalid Alsweilem']);
+  assert.deepEqual(session.details, ['Piotr D. Moncarz', 'Marta Gajowa']);
+  assert.ok(!confirmedSpeakers().some(speaker => speaker.name === 'Khalid Alsweilem'));
 });
 
 for (const [workshop, trackTitle] of [
