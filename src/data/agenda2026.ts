@@ -471,7 +471,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "3:00–4:15 PM",
+        "time": "3:10–4:25 PM",
         "title": "Parallel Workshops – 2B",
         "details": [],
         "tracks": [
@@ -497,12 +497,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:15–4:30 PM",
+        "time": "4:25–4:40 PM",
         "title": "Coffee Break",
         "details": []
       },
       {
-        "time": "4:30–5:30 PM",
+        "time": "4:40–5:40 PM",
         "title": "Workshop: AI for Research Admin",
         "subtitle": "All participants · Parallel breakout groups",
         "details": [
@@ -514,7 +514,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "5:30–6:45 PM",
+        "time": "5:40–6:45 PM",
         "title": "Reception",
         "details": []
       },
