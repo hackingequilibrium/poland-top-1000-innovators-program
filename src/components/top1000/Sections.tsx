@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Dna, Leaf, Rocket, ShieldCheck, Cpu, FlaskConical, Network, Route, Handshake, X, ImagePlus } from "lucide-react";
+import { Dna, Leaf, Rocket, ShieldCheck, Cpu, FlaskConical, Network, Route, Handshake, X } from "lucide-react";
 import taubePhilanthropiesAsset from "@/assets/taube-philanthropies.png.asset.json";
 import sbsSolutionsLogo from "@/assets/sbs-solutions.png";
 import renaissanceDevelopmentsAsset from "@/assets/renaissance-developments.png.asset.json";
@@ -1119,14 +1119,6 @@ export const SpeakersSection = () => {
                   <path d="m12 5 7 7-7 7" />
                 </svg>
               </button>
-              <Link
-                to={`/speaker-card?speaker=${speaker.id}`}
-                aria-label={`Create a social image for ${speaker.name}`}
-                title="Create a social image"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-white/15 text-white/60 transition-colors hover:border-white/40 hover:text-white focus:outline-none focus:ring-2 focus:ring-[#8FC7F5]/50"
-              >
-                <ImagePlus className="h-4 w-4" strokeWidth={1.5} />
-              </Link>
             </div>
           </div>
         ))}
