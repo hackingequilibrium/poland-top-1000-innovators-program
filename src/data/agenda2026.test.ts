@@ -17,7 +17,8 @@ test('Day 1 closes the 11:20 gap, ends lunch at 1:00 PM and shifts every remaini
     '2:30–3:45 PM',
     '3:45–4:10 PM',
     '4:10–4:35 PM',
-    '4:35–4:45 PM',
+    '4:35–4:55 PM',
+    '4:55–5:05 PM',
   ]);
 });
 
@@ -152,4 +153,17 @@ test('Matthew Rappaport mentors both Day 3 parallel workshop groups', () => {
   assert.ok(matthew);
   assert.ok(matthew.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3A')));
   assert.ok(matthew.sessions.some(s => s.dayId === 'day-3' && s.title.startsWith('Parallel Workshops – 3B')));
+});
+
+test('Day 1 ends with the Understanding the AI Frontier fireside before Open Mic', () => {
+  const day = agendaDays.find(day => day.id === 'day-1');
+  assert.ok(day);
+  const index = day.sessions.findIndex(session => session.title === 'Understanding the AI Frontier');
+  assert.ok(index > 0);
+  const fireside = day.sessions[index];
+  assert.equal(fireside.time, '4:35–4:55 PM');
+  assert.equal(fireside.sessionType, 'fireside');
+  assert.deepEqual(fireside.details, ['Łukasz Kaiser', 'Agata Braja']);
+  assert.equal(day.sessions[index + 1].title, 'Open Mic');
+  assert.equal(day.sessions[index + 1].time, '4:55–5:05 PM');
 });

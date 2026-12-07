@@ -299,7 +299,16 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:35–4:45 PM",
+        "time": "4:35–4:55 PM",
+        "title": "Understanding the AI Frontier",
+        "sessionType": "fireside",
+        "details": [
+          "Łukasz Kaiser",
+          "Agata Braja"
+        ]
+      },
+      {
+        "time": "4:55–5:05 PM",
         "title": "Open Mic",
         "details": []
       }
