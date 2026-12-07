@@ -14,7 +14,7 @@ const SpeakerCard = ({ showSpeakerDropdown = true }: { showSpeakerDropdown?: boo
   const [accent, setAccent] = useState<AccentId>("red");
   const [speakerId, setSpeakerId] = useState("");
   const [person, setPerson] = useState<Person>({ name: "Your Name", org: "", image: "" });
-  const [headline, setHeadline] = useState(HEADLINES[0]);
+  const [headline, setHeadline] = useState("Meet me at");
   const [busy, setBusy] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
