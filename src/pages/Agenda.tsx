@@ -214,6 +214,21 @@ const Agenda = () => {
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-summit-accent">{day.day} · {location.event_date}</p>
                   <h2 className="mt-2 font-display text-2xl font-semibold md:text-3xl">{day.theme}</h2>
                   <LocationSummary location={location} />
+                  {day.id === "day-4" && (
+                    <div className="mt-6 max-w-2xl">
+                      <p className="inline-flex rounded-full border border-summit-accent/30 bg-summit-accent/10 px-3 py-1 text-xs font-medium text-summit-accent">
+                        Open to the community
+                      </p>
+                      <p className="mt-4 text-sm font-light leading-relaxed text-summit-muted md:text-base">
+                        Registration required. Limited capacity. Subject to approval.
+                      </p>
+                      <Button asChild variant="summit" className="mt-5 w-full rounded-none sm:w-auto">
+                        <a href="https://luma.com/vq70o4hc" target="_blank" rel="noopener noreferrer">
+                          Register on Luma <ExternalLink aria-hidden="true" />
+                        </a>
+                      </Button>
+                    </div>
+                  )}
                 </div>
                 <ol>{day.sessions.filter((session) => !isHiddenSession(day.id, session)).map((session) => <Session key={`${day.id}-${session.time}`} session={session} />)}</ol>
               </section>

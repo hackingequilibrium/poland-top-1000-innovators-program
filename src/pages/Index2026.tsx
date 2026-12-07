@@ -9,6 +9,7 @@ import {
   WhySection,
   VenuesSection,
   ProgramSection,
+  CommunityDaySection,
   PreviousSummitSection,
   TicketsSection,
   TravelSection,
@@ -161,6 +162,7 @@ const Index2026 = () => {
       <WhySection />
       <VenuesSection />
       <ProgramSection />
+      <CommunityDaySection />
       <PreviousSummitSection />
       <TicketsSection />
       {SHOW_TRAVEL_AND_STAY && <TravelSection />}

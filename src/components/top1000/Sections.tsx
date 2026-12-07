@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Dna, Leaf, Rocket, ShieldCheck, Cpu, FlaskConical, Network, Route, Handshake, X } from "lucide-react";
+import { Dna, Leaf, Rocket, ShieldCheck, Cpu, FlaskConical, Network, Route, Handshake, X, ArrowUpRight } from "lucide-react";
 import taubePhilanthropiesAsset from "@/assets/taube-philanthropies.png.asset.json";
 import sbsSolutionsLogo from "@/assets/sbs-solutions.png";
 import renaissanceDevelopmentsAsset from "@/assets/renaissance-developments.png.asset.json";
@@ -1290,6 +1290,34 @@ export const ProgramSection = () => (
   </Section>
 );
 
+
+export const CommunityDaySection = () => (
+  <Section id="community-day" eyebrow="December 17, 2026 · Computer History Museum" title="Community Day" className="navy-band">
+    <div className="max-w-3xl">
+      <div className="space-y-5 text-base font-extralight leading-relaxed text-summit-muted md:text-lg">
+        <p>
+          Join us for the final day of the TOP 1000 Innovators of Poland in Silicon Valley Summit,
+          open to the wider Silicon Valley community.
+        </p>
+        <p>
+          Connect with Polish researchers, entrepreneurs, investors, and technology leaders, and discover
+          emerging technologies and opportunities for collaboration.
+        </p>
+      </div>
+      <a
+        href="https://luma.com/vq70o4hc"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-8 inline-flex items-center gap-2 rounded-none border border-summit-foreground/25 bg-summit-foreground/10 px-7 py-3 text-sm font-semibold text-summit-foreground backdrop-blur-md transition-colors hover:bg-summit-foreground hover:text-summit-background"
+      >
+        Register on Luma <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+      </a>
+      <p className="mt-4 text-sm font-extralight leading-relaxed text-summit-muted">
+        Registration is required. Space is limited, and all registrations are subject to approval.
+      </p>
+    </div>
+  </Section>
+);
 
 /* 8. Previous Summit */
 export const PreviousSummitSection = () => (
