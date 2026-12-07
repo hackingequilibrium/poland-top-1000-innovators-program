@@ -388,7 +388,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:05–11:45 AM",
+        "time": "11:05–11:35 AM",
         "title": "Semiconductors Sovereignty",
         "sessionType": "panel",
         "details": [
@@ -398,7 +398,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:45 AM–12:00 PM",
+        "time": "11:35–11:50 AM",
         "title": "Bringing Polish History to Light – Digitization of the Hoover Institution Collections",
         "details": [
           "Joanna Jaworek-Korjakowska"
@@ -414,7 +414,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "12:00–12:20 PM",
+        "time": "11:50 AM–12:10 PM",
         "title": "Intellectual Property: From Disclosure to Protection",
         "subtitle": "Plenary session · All participants",
         "details": [
@@ -422,19 +422,19 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "12:20–1:15 PM",
+        "time": "12:10–1:05 PM",
         "title": "Networking Lunch",
         "details": []
       },
       {
-        "time": "1:15–1:35 PM",
+        "time": "1:05–1:25 PM",
         "title": "Diplomacy in a World Without Borders",
         "details": [
           "Dariusz Rosati"
         ]
       },
       {
-        "time": "1:45–3:00 PM",
+        "time": "1:35–2:50 PM",
         "title": "Parallel Workshops – 2A",
         "details": [],
         "tracks": [
@@ -460,7 +460,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "3:00–4:15 PM",
+        "time": "2:50–4:05 PM",
         "title": "Parallel Workshops – 2B",
         "details": [],
         "tracks": [
@@ -486,12 +486,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:15–4:30 PM",
+        "time": "4:05–4:20 PM",
         "title": "Coffee Break",
         "details": []
       },
       {
-        "time": "4:30–5:30 PM",
+        "time": "4:20–5:20 PM",
         "title": "Workshop: AI for Research Admin",
         "subtitle": "All participants · Parallel breakout groups",
         "details": [
@@ -503,7 +503,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "5:30–6:45 PM",
+        "time": "5:20–6:45 PM",
         "title": "Reception",
         "details": []
       },
