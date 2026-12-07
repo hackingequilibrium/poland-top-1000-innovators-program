@@ -224,12 +224,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:55 AM–12:55 PM",
+        "time": "11:55 AM–1:00 PM",
         "title": "Networking Lunch",
         "details": []
       },
       {
-        "time": "12:55–2:10 PM",
+        "time": "1:00–2:15 PM",
         "title": "Parallel Workshops – 1A",
         "details": [],
         "tracks": [
@@ -255,12 +255,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "2:10–2:25 PM",
+        "time": "2:15–2:30 PM",
         "title": "Coffee Break",
         "details": []
       },
       {
-        "time": "2:25–3:40 PM",
+        "time": "2:30–3:45 PM",
         "title": "Parallel Workshops – 1B",
         "details": [],
         "tracks": [
@@ -280,7 +280,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "3:40–4:05 PM",
+        "time": "3:45–4:10 PM",
         "title": "Education for the Future",
         "sessionType": "panel",
         "details": [
@@ -290,7 +290,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:05–4:30 PM",
+        "time": "4:10–4:35 PM",
         "title": "The University as a Testbed for Emerging Technologies",
         "details": [
           "Renate Fruchter",
@@ -299,7 +299,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:30–4:40 PM",
+        "time": "4:35–4:45 PM",
         "title": "Open Mic",
         "details": []
       }
