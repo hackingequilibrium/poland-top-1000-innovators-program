@@ -48,14 +48,14 @@ test('Day 1 closes the 11:20 gap, ends lunch at 1:00 PM and shifts every remaini
   ]);
 });
 
-test('Stanford reception starts at 5:45 PM immediately after the AI workshop', () => {
+test('Stanford reception starts at 5:50 PM immediately after the AI workshop', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
   const index = day.sessions.findIndex(session => session.title === 'Workshop: AI for Research Admin');
   assert.ok(index >= 0);
-  assert.equal(day.sessions[index].time, '4:40–5:40 PM');
+  assert.equal(day.sessions[index].time, '4:50–5:50 PM');
   assert.equal(day.sessions[index + 1].title, 'Reception');
-  assert.equal(day.sessions[index + 1].time, '5:40–6:45 PM');
+  assert.equal(day.sessions[index + 1].time, '5:50–6:45 PM');
 });
 
 test('Lamia Youseff joins the Day 4 VC funding panel', () => {
@@ -325,8 +325,8 @@ test('Day 2: no gap after the 9:25 signing, lunch runs 55 minutes and the Gala D
   assert.deepEqual(times, [
     '8:00–9:00 AM', '9:00–9:15 AM', '9:15–9:25 AM', '9:25–9:45 AM', '9:45–10:05 AM', '10:05–10:25 AM',
     '10:25–10:45 AM', '10:45–11:05 AM', '11:05–11:35 AM', '11:35–11:50 AM', '11:50 AM–12:10 PM',
-    '12:10–1:05 PM', '1:05–1:25 PM', '1:25–1:45 PM', '1:45–3:00 PM', '3:10–4:25 PM', '4:25–4:40 PM', '4:40–5:40 PM',
-    '5:40–6:45 PM', '6:45–8:45 PM',
+    '12:10–1:05 PM', '1:05–1:25 PM', '1:25–1:45 PM', '1:55–3:10 PM', '3:20–4:35 PM', '4:35–4:50 PM', '4:50–5:50 PM',
+    '5:50–6:45 PM', '6:45–8:45 PM',
   ]);
   assert.equal(day.sessions.find(session => session.title === 'Networking Lunch')?.time, '12:10–1:05 PM');
 });
@@ -352,8 +352,8 @@ test('Day 2: the Satellites panel follows Diplomacy with Tomasz Zawistowski and 
 
 test('Day 2: a 10-minute transition separates workshops 2A and 2B', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
-  assert.equal(day?.sessions.find(session => session.title === 'Parallel Workshops – 2A')?.time, '1:45–3:00 PM');
-  assert.equal(day?.sessions.find(session => session.title === 'Parallel Workshops – 2B')?.time, '3:10–4:25 PM');
+  assert.equal(day?.sessions.find(session => session.title === 'Parallel Workshops – 2A')?.time, '1:55–3:10 PM');
+  assert.equal(day?.sessions.find(session => session.title === 'Parallel Workshops – 2B')?.time, '3:20–4:35 PM');
 });
 
 test('Day 2: both Intellectual Property workshops are titled Applying IP Essentials to Your Invention', () => {
@@ -361,4 +361,16 @@ test('Day 2: both Intellectual Property workshops are titled Applying IP Essenti
   const titles = (day?.sessions ?? []).flatMap(session => (session.tracks ?? []).map(track => track.title));
   assert.equal(titles.filter(title => title === 'Intellectual Property: Applying IP Essentials to Your Invention').length, 2);
   assert.ok(!titles.includes('Intellectual Property Working Session – Continued'));
+});
+
+
+test('Day 2: workshops 2A start at 1:55 PM and subsequent sessions shift ten minutes except the Gala', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  assert.ok(day);
+  const index = day.sessions.findIndex(session => session.title === 'Parallel Workshops – 2A');
+  assert.ok(index >= 0);
+  assert.deepEqual(day.sessions.slice(index).map(session => session.time), [
+    '1:55–3:10 PM', '3:20–4:35 PM', '4:35–4:50 PM',
+    '4:50–5:50 PM', '5:50–6:45 PM', '6:45–8:45 PM',
+  ]);
 });
