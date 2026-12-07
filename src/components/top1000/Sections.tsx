@@ -59,7 +59,6 @@ import mariaKaszynskaAsset from "@/assets/maria-kaszynska.png.asset.json";
 import dariuszRosatiAsset from "@/assets/dariusz-rosati.png.asset.json";
 import tadeuszUhlAsset from "@/assets/tadeusz-uhl.png.asset.json";
 import pawelMorkiszAsset from "@/assets/pawel-morkisz.png.asset.json";
-import adamJanuszkoAsset from "@/assets/adam-januszko.png.asset.json";
 import shanaPennAsset from "@/assets/shana-penn.png.asset.json";
 import julieMaigretShapiroAsset from "@/assets/julie-maigret-shapiro.png.asset.json";
 import artChmielewskiAsset from "@/assets/art-chmielewski.png.asset.json";
@@ -651,17 +650,6 @@ const speakers = [
     bio: [
       "Prof. Dariusz Rosati is a Polish economist, academic, and former Minister of Foreign Affairs of Poland (1995–1997). He served two terms in the European Parliament (2004–2009 and 2014–2019) and was a member of the Polish Parliament.",
       "A professor of economics at SGH Warsaw School of Economics, he has held senior positions in international economic institutions, including advisory roles with the United Nations Economic Commission for Europe and the European Commission. He also served on the Monetary Policy Council of the National Bank of Poland. His expertise spans international economics, European integration, economic policy, and international relations.",
-    ],
-  },
-  {
-    id: "adam-januszko",
-    name: "Adam Januszko",
-    role: "Chairman of the Board | Dual-Use Technologies & Defense Innovation Expert",
-    image: adamJanuszkoAsset.url,
-    imageClass: "object-[47%_center]",
-    bio: [
-      "Dr. Adam Januszko holds a Ph.D. in Chemistry and is a retired Major of the Polish Army, with extensive experience in scientific research, dual-use technology development, and the management of research institutions and technology companies.",
-      "He has authored or co-authored more than 70 scientific publications and holds 23 patents. His expertise combines advanced scientific research, military experience, and technology management, with a focus on developing innovative solutions for civilian and defense applications.",
     ],
   },
   {
