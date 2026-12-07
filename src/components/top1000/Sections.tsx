@@ -88,6 +88,7 @@ import sinaFarzanehAsset from "@/assets/sina-farzaneh.png.asset.json";
 import gaiaMontelaticiAsset from "@/assets/gaia-montelatici.png.asset.json";
 import whitneyHischierAsset from "@/assets/whitney-hischier.png.asset.json";
 import matthewRappaportAsset from "@/assets/matthew-rappaport.png.asset.json";
+import billBurnettAsset from "@/assets/bill-burnett.png.asset.json";
 
 
 
@@ -989,6 +990,18 @@ const speakers = [
     imageClass: "object-center",
     bio: [
       "Matthew Rappaport is a member of the Professional Faculty at UC Berkeley's Haas School of Business, with a focus on Entrepreneurship & Innovation and an affiliation with the Institute for Business Innovation.",
+    ],
+  },
+  {
+    id: "bill-burnett",
+    name: "Bill Burnett",
+    role: "Executive Director of the Design Program at Stanford, Adjunct Professor, Mechanical Engineering, Stanford",
+    image: billBurnettAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "After years of drawing cars and airplanes under his Grandmother’s sewing machine, Bill Burnett went off to the University and discovered, much to his surprise, that there were people in the world who did this kind of thing everyday (without the sewing machine) and they were called designers. 45 years, five companies, and a couple of thousand students later Bill is still drawing and building things, teaching others how to do the same, and quietly enjoying the fact that no one has discovered that he is having too much fun.",
+      "Bill Burnett is an Adjunct Professor and the Executive Director of the Life Design Lab at Stanford. He received his Bachelors of Science and Masters of Science in Product Design at Stanford and has worked in start-ups and Fortune 100 companies, including seven years at Apple designing award-winning laptops and a number of years in the toy industry designing Star Wars action toys.",
+      "He holds a number of mechanical and design patents and design awards, and, in addition to his duties at Stanford, he advises several of his students’ startup companies.",
     ],
   },
 ];
