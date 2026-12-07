@@ -373,7 +373,7 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "11:10–11:30 AM",
-        "title": "Cybersecurity: Who is in Charge?",
+        "title": "Bringing Polish History to Light – Digitization of the Hoover Institution Collections",
         "details": [
           "Joanna Jaworek-Korjakowska"
         ]
