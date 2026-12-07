@@ -176,11 +176,11 @@ test('Day 2: Powering AI takes the 10:30 slot and Defense-Tech takes the 11:50 s
   const early = day.sessions.find(session => session.time === '10:30–10:50 AM');
   assert.ok(early);
   assert.equal(early.title, 'Powering AI: The Energy Question');
-  assert.deepEqual(early.details, ['Piotr D. Moncarz', 'Marta Gajowa']);
+  assert.deepEqual(early.details, ['Piotr D. Moncarz', 'Marta Gajowa', 'Khalid Alsweilem']);
   const later = day.sessions.find(session => session.time === '11:50–12:10 PM');
   assert.ok(later);
   assert.equal(later.title, 'Defense-Tech Ecosystem');
-  assert.deepEqual(later.details, ['Adam Januszko', 'Mike Lyons']);
+  assert.deepEqual(later.details, ['Adam Januszko', 'Mike Lyons', 'Nuri Capanoglu']);
 });
 
 test('Day 2: Building a Silicon Valley Legend takes the 11:10 slot and Hoover digitization takes the 12:10 slot', () => {
@@ -194,4 +194,22 @@ test('Day 2: Building a Silicon Valley Legend takes the 11:10 slot and Hoover di
   assert.ok(later);
   assert.equal(later.title, 'Bringing Polish History to Light – Digitization of the Hoover Institution Collections');
   assert.deepEqual(later.details, ['Joanna Jaworek-Korjakowska']);
+});
+
+test('Nuri Capanoglu joins Mike Lyons in Defense-Tech and appears in the confirmed roster', () => {
+  const nuri = confirmedSpeakers().find(speaker => speaker.name === 'Nuri Capanoglu');
+  assert.ok(nuri);
+  const session = nuri.sessions.find(s => s.dayId === 'day-2' && s.title === 'Defense-Tech Ecosystem');
+  assert.ok(session);
+  assert.equal(session.time, '11:50–12:10 PM');
+  assert.ok(session.participants.includes('Mike Lyons'));
+});
+
+test('Khalid Alsweilem joins Powering AI and appears in the confirmed roster without Dr.', () => {
+  const khalid = confirmedSpeakers().find(speaker => speaker.name === 'Khalid Alsweilem');
+  assert.ok(khalid);
+  const session = khalid.sessions.find(s => s.dayId === 'day-2' && s.title === 'Powering AI: The Energy Question');
+  assert.ok(session);
+  assert.equal(session.time, '10:30–10:50 AM');
+  assert.deepEqual(session.participants, ['Piotr D. Moncarz', 'Marta Gajowa', 'Khalid Alsweilem']);
 });

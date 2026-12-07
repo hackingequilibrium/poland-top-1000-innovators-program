@@ -61,8 +61,10 @@ import photo55 from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffPhoto from "@/assets/lamia-youseff.png.asset.json";
 import agataMroczkowskaPhoto from "@/assets/agata-mroczkowska-face.png.asset.json";
 import billBurnettPhoto from "@/assets/bill-burnett.png.asset.json";
+import khalidAlsweilemPhoto from "@/assets/khalid-alsweilem.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
+  "Khalid Alsweilem": khalidAlsweilemPhoto.url,
   "Bill Burnett": billBurnettPhoto.url,
   "Piotr D. Moncarz": photo0.url,
   "Wojciech Balczun": photo1.url,
@@ -372,7 +374,8 @@ export const agendaDays: AgendaDay[] = [
         "sessionType": "panel",
         "details": [
           "Piotr D. Moncarz",
-          "Marta Gajowa"
+          "Marta Gajowa",
+          "Khalid Alsweilem"
         ]
       },
       {
@@ -404,7 +407,8 @@ export const agendaDays: AgendaDay[] = [
         "sessionType": "panel",
         "details": [
           "Adam Januszko",
-          "Mike Lyons"
+          "Mike Lyons",
+          "Nuri Capanoglu"
         ]
       },
       {

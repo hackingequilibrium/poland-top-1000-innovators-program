@@ -29,3 +29,4 @@
 - [x] Collect attendance and optional dietary requirements; verify responses read back in admin.
 - [x] Add Lamia Youseff to the Day 4 VC panel and verify her confirmed-speaker entry in admin.
 - [x] Extend the hotel room block to December 10-20, 2026 and move the booking deadline to December 4, 2026 (final extension).
+- [x] Add Nuri Capanoglu to Defense-Tech alongside Mike Lyons and Khalid Alsweilem to Powering AI, with portraits and confirmed-roster checks.
