@@ -180,7 +180,7 @@ test('Day 2: Powering AI takes the 10:30 slot and Defense-Tech takes the 11:50 s
   const later = day.sessions.find(session => session.time === '11:50–12:10 PM');
   assert.ok(later);
   assert.equal(later.title, 'Defense-Tech Ecosystem');
-  assert.deepEqual(later.details, ['Adam Januszko', 'Mike Lyons', 'Nuri Capanoglu']);
+  assert.deepEqual(later.details, ['Mike Lyons', 'Nuri Capanoglu']);
 });
 
 test('Day 2: Building a Silicon Valley Legend takes the 11:10 slot and Hoover digitization takes the 12:10 slot', () => {
@@ -203,6 +203,16 @@ test('Nuri Capanoglu joins Mike Lyons in Defense-Tech and appears in the confirm
   assert.ok(session);
   assert.equal(session.time, '11:50–12:10 PM');
   assert.ok(session.participants.includes('Mike Lyons'));
+});
+
+test('Adam Januszko is removed from Defense-Tech Ecosystem and its confirmed-speaker assignment', () => {
+  const day = agendaDays.find(d => d.id === 'day-2');
+  assert.ok(day);
+  const session = day.sessions.find(s => s.title === 'Defense-Tech Ecosystem');
+  assert.ok(session);
+  assert.ok(!session.details.includes('Adam Januszko'));
+  const adam = confirmedSpeakers().find(speaker => speaker.name === 'Adam Januszko');
+  assert.ok(!adam?.sessions.some(s => s.dayId === 'day-2' && s.title === 'Defense-Tech Ecosystem'));
 });
 
 test('Khalid Alsweilem joins Powering AI and appears in the confirmed roster without Dr.', () => {

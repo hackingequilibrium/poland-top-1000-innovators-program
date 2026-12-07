@@ -406,7 +406,6 @@ export const agendaDays: AgendaDay[] = [
         "title": "Defense-Tech Ecosystem",
         "sessionType": "panel",
         "details": [
-          "Adam Januszko",
           "Mike Lyons",
           "Nuri Capanoglu"
         ]
