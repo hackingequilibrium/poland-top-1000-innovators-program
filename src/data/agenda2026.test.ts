@@ -53,9 +53,9 @@ test('Stanford reception starts at 5:45 PM immediately after the AI workshop', (
   assert.ok(day);
   const index = day.sessions.findIndex(session => session.title === 'Workshop: AI for Research Admin');
   assert.ok(index >= 0);
-  assert.equal(day.sessions[index].time, '4:45–5:45 PM');
+  assert.equal(day.sessions[index].time, '4:30–5:30 PM');
   assert.equal(day.sessions[index + 1].title, 'Reception');
-  assert.equal(day.sessions[index + 1].time, '5:45–6:45 PM');
+  assert.equal(day.sessions[index + 1].time, '5:30–6:45 PM');
 });
 
 test('Lamia Youseff joins the Day 4 VC funding panel', () => {
@@ -116,10 +116,10 @@ test('Jerzy Orkiszewski is no longer in the Fireside: Drug Discovery in the Age 
   assert.ok(!jerzy.sessions.some(session => session.title === 'Fireside: Drug Discovery in the Age of AI'));
 });
 
-test('Day 2 9:50 slot is Designing Your Innovation Journey with Bill Burnett and Agata Braja', () => {
+test('Day 2 9:45 slot is Designing Your Innovation Journey with Bill Burnett and Agata Braja', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
-  const session = day.sessions.find(s => s.time === '9:50–10:10 AM');
+  const session = day.sessions.find(s => s.time === '9:45–10:05 AM');
   assert.ok(session);
   assert.equal(session.title, 'Designing Your Innovation Journey');
   assert.deepEqual(session.details, ['Bill Burnett', 'Agata Braja']);
@@ -205,28 +205,28 @@ test('Day 2: the morning order after Designing Your Innovation Journey', () => {
   const start = visible.findIndex(entry => entry.includes('Designing Your Innovation Journey'));
   assert.ok(start >= 0);
   assert.deepEqual(visible.slice(start, start + 8), [
-    '9:50–10:10 AM | Designing Your Innovation Journey',
-    '10:10–10:30 AM | Powering AI: The Energy Question',
-    '10:30–10:50 AM | Coffee Break',
-    '10:50–11:10 AM | Building a Silicon Valley Legend',
-    '11:10–11:50 AM | Semiconductors Sovereignty',
-    '11:50–12:05 PM | Bringing Polish History to Light – Digitization of the Hoover Institution Collections',
-    '12:05–12:25 PM | Intellectual Property: From Disclosure to Protection',
-    '12:25–1:30 PM | Networking Lunch',
+    '9:45–10:05 AM | Designing Your Innovation Journey',
+    '10:05–10:25 AM | Powering AI: The Energy Question',
+    '10:25–10:45 AM | Coffee Break',
+    '10:45–11:05 AM | Building a Silicon Valley Legend',
+    '11:05–11:45 AM | Semiconductors Sovereignty',
+    '11:45 AM–12:00 PM | Bringing Polish History to Light – Digitization of the Hoover Institution Collections',
+    '12:00–12:20 PM | Intellectual Property: From Disclosure to Protection',
+    '12:20–1:15 PM | Networking Lunch',
   ]);
   const semi = day.sessions.find(session => session.title === 'Semiconductors Sovereignty');
   assert.ok(semi);
   assert.deepEqual(semi.details, ['Dominik J. Schmidt', 'Michał Jaros', 'Jerzy Orkiszewski']);
 });
 
-test('Day 2: Building a Silicon Valley Legend takes the 10:50 slot and Hoover digitization takes the 11:50 slot', () => {
+test('Day 2: Building a Silicon Valley Legend takes the 10:45 slot and Hoover digitization takes the 11:45 slot', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
-  const early = day.sessions.find(session => session.time === '10:50–11:10 AM');
+  const early = day.sessions.find(session => session.time === '10:45–11:05 AM');
   assert.ok(early);
   assert.equal(early.title, 'Building a Silicon Valley Legend');
   assert.deepEqual(early.details, ['Piotr D. Moncarz', 'Skip Ross']);
-  const later = day.sessions.find(session => session.time === '11:50–12:05 PM');
+  const later = day.sessions.find(session => session.time === '11:45 AM–12:00 PM');
   assert.ok(later);
   assert.equal(later.title, 'Bringing Polish History to Light – Digitization of the Hoover Institution Collections');
   assert.deepEqual(later.details, ['Joanna Jaworek-Korjakowska']);
@@ -237,7 +237,7 @@ test('Day 2: the Intellectual Property plenary runs 20 minutes', () => {
   assert.ok(day);
   const session = day.sessions.find(s => s.title === 'Intellectual Property: From Disclosure to Protection');
   assert.ok(session);
-  assert.equal(session.time, '12:05–12:25 PM');
+  assert.equal(session.time, '12:00–12:20 PM');
   assert.deepEqual(session.details, ['Soody Tronson']);
 });
 
@@ -281,7 +281,7 @@ test('Khalid Alsweilem joins Powering AI and appears in the confirmed roster wit
   assert.ok(khalid);
   const session = khalid.sessions.find(s => s.dayId === 'day-2' && s.title === 'Powering AI: The Energy Question');
   assert.ok(session);
-  assert.equal(session.time, '10:10–10:30 AM');
+  assert.equal(session.time, '10:05–10:25 AM');
   assert.deepEqual(session.participants, ['Piotr D. Moncarz', 'Marta Gajowa', 'Khalid Alsweilem']);
 });
 
@@ -316,4 +316,17 @@ test('Nico Fara is on every Commercialization: From Technology to Market Opportu
     }
   }
   assert.equal(matches.length, 4);
+});
+
+test('Day 2: no gap after the 9:25 signing, lunch runs 55 minutes and the Gala Dinner stays at 6:45 PM', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  assert.ok(day);
+  const times = day.sessions.filter(session => !isHiddenSession('day-2', session)).map(session => session.time);
+  assert.deepEqual(times, [
+    '8:00–9:00 AM', '9:00–9:15 AM', '9:15–9:25 AM', '9:25–9:45 AM', '9:45–10:05 AM', '10:05–10:25 AM',
+    '10:25–10:45 AM', '10:45–11:05 AM', '11:05–11:45 AM', '11:45 AM–12:00 PM', '12:00–12:20 PM',
+    '12:20–1:15 PM', '1:15–1:35 PM', '1:45–3:00 PM', '3:00–4:15 PM', '4:15–4:30 PM', '4:30–5:30 PM',
+    '5:30–6:45 PM', '6:45–8:45 PM',
+  ]);
+  assert.equal(day.sessions.find(session => session.title === 'Networking Lunch')?.time, '12:20–1:15 PM');
 });

@@ -350,14 +350,14 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "9:30–9:50 AM",
+        "time": "9:25–9:45 AM",
         "title": "Poland as a Rising Hub for Science and Higher Education",
         "details": [
           "Marcin Kulasek"
         ]
       },
       {
-        "time": "9:50–10:10 AM",
+        "time": "9:45–10:05 AM",
         "title": "Designing Your Innovation Journey",
         "sessionType": "panel",
         "details": [
@@ -366,7 +366,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "10:10–10:30 AM",
+        "time": "10:05–10:25 AM",
         "title": "Powering AI: The Energy Question",
         "sessionType": "panel",
         "details": [
@@ -376,12 +376,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "10:30–10:50 AM",
+        "time": "10:25–10:45 AM",
         "title": "Coffee Break",
         "details": []
       },
       {
-        "time": "10:50–11:10 AM",
+        "time": "10:45–11:05 AM",
         "title": "Building a Silicon Valley Legend",
         "details": [
           "Piotr D. Moncarz",
@@ -389,7 +389,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:10–11:50 AM",
+        "time": "11:05–11:45 AM",
         "title": "Semiconductors Sovereignty",
         "sessionType": "panel",
         "details": [
@@ -399,7 +399,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:50–12:05 PM",
+        "time": "11:45 AM–12:00 PM",
         "title": "Bringing Polish History to Light – Digitization of the Hoover Institution Collections",
         "details": [
           "Joanna Jaworek-Korjakowska"
@@ -415,7 +415,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "12:05–12:25 PM",
+        "time": "12:00–12:20 PM",
         "title": "Intellectual Property: From Disclosure to Protection",
         "subtitle": "Plenary session · All participants",
         "details": [
@@ -423,19 +423,19 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "12:25–1:30 PM",
+        "time": "12:20–1:15 PM",
         "title": "Networking Lunch",
         "details": []
       },
       {
-        "time": "1:30–1:50 PM",
+        "time": "1:15–1:35 PM",
         "title": "Diplomacy in a World Without Borders",
         "details": [
           "Dariusz Rosati"
         ]
       },
       {
-        "time": "2:00–3:15 PM",
+        "time": "1:45–3:00 PM",
         "title": "Parallel Workshops – 2A",
         "details": [],
         "tracks": [
@@ -461,7 +461,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "3:15–4:30 PM",
+        "time": "3:00–4:15 PM",
         "title": "Parallel Workshops – 2B",
         "details": [],
         "tracks": [
@@ -487,12 +487,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:30–4:45 PM",
+        "time": "4:15–4:30 PM",
         "title": "Coffee Break",
         "details": []
       },
       {
-        "time": "4:45–5:45 PM",
+        "time": "4:30–5:30 PM",
         "title": "Workshop: AI for Research Admin",
         "subtitle": "All participants · Parallel breakout groups",
         "details": [
@@ -504,7 +504,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "5:45–6:45 PM",
+        "time": "5:30–6:45 PM",
         "title": "Reception",
         "details": []
       },
