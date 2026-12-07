@@ -416,9 +416,10 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "12:05–12:25 PM",
-        "title": "Diplomacy in a World Without Borders",
+        "title": "Intellectual Property: From Disclosure to Protection",
+        "subtitle": "Plenary session · All participants",
         "details": [
-          "Dariusz Rosati"
+          "Soody Tronson"
         ]
       },
       {
@@ -428,10 +429,9 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "1:30–1:50 PM",
-        "title": "Intellectual Property: From Disclosure to Protection",
-        "subtitle": "Plenary session · All participants",
+        "title": "Diplomacy in a World Without Borders",
         "details": [
-          "Soody Tronson"
+          "Dariusz Rosati"
         ]
       },
       {

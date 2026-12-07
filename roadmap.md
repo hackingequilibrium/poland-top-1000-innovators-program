@@ -40,3 +40,4 @@
 - [x] Move the Day 2 coffee break to before Semiconductors Sovereignty (10:30-10:50 AM).
 - [x] Swap Building a Silicon Valley Legend and Semiconductors Sovereignty on Day 2, keeping the 40 minutes with Semiconductors.
 - [x] Swap the Hoover digitization talk and Diplomacy in a World Without Borders on Day 2, keeping each session's own length.
+- [x] Swap Diplomacy in a World Without Borders and the Intellectual Property plenary on Day 2.
