@@ -39,3 +39,4 @@
 - [x] Shorten the Day 2 Intellectual Property plenary to 20 minutes (1:30-1:50 PM), keeping the gap before the workshops.
 - [x] Move the Day 2 coffee break to before Semiconductors Sovereignty (10:30-10:50 AM).
 - [x] Swap Building a Silicon Valley Legend and Semiconductors Sovereignty on Day 2, keeping the 40 minutes with Semiconductors.
+- [x] Swap the Hoover digitization talk and Diplomacy in a World Without Borders on Day 2, keeping each session's own length.

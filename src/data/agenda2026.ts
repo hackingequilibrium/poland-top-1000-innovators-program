@@ -399,10 +399,10 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:50–12:10 PM",
-        "title": "Diplomacy in a World Without Borders",
+        "time": "11:50–12:05 PM",
+        "title": "Bringing Polish History to Light – Digitization of the Hoover Institution Collections",
         "details": [
-          "Dariusz Rosati"
+          "Joanna Jaworek-Korjakowska"
         ]
       },
       {
@@ -415,10 +415,10 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "12:10–12:25 PM",
-        "title": "Bringing Polish History to Light – Digitization of the Hoover Institution Collections",
+        "time": "12:05–12:25 PM",
+        "title": "Diplomacy in a World Without Borders",
         "details": [
-          "Joanna Jaworek-Korjakowska"
+          "Dariusz Rosati"
         ]
       },
       {
