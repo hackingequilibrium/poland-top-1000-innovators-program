@@ -3,6 +3,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { agendaDays, confirmedSpeakers } from './agenda2026';
 
+test('Day 1 closes the 11:20 gap and shifts every remaining slot 20 minutes earlier', () => {
+  const day = agendaDays.find(day => day.id === 'day-1');
+  assert.ok(day);
+  const index = day.sessions.findIndex(session => session.title === 'PolSV: Mission, Funding Model and the 2027 Quarterly Program');
+  assert.ok(index > 0);
+  assert.equal(day.sessions[index - 1].time, '10:55–11:20 AM');
+  assert.deepEqual(day.sessions.slice(index).map(session => session.time), [
+    '11:20–11:55 AM',
+    '11:55 AM–12:55 PM',
+    '12:55–2:10 PM',
+    '2:10–2:25 PM',
+    '2:25–3:40 PM',
+    '3:40–4:05 PM',
+    '4:05–4:30 PM',
+    '4:30–4:40 PM',
+  ]);
+});
+
 test('Stanford reception starts at 5:45 PM immediately after the AI workshop', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);

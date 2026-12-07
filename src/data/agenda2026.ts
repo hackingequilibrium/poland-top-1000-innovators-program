@@ -215,7 +215,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "11:40 AM–12:15 PM",
+        "time": "11:20–11:55 AM",
         "title": "PolSV: Mission, Funding Model and the 2027 Quarterly Program",
         "details": [
           "Piotr D. Moncarz",
@@ -224,12 +224,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "12:15–1:15 PM",
+        "time": "11:55 AM–12:55 PM",
         "title": "Networking Lunch",
         "details": []
       },
       {
-        "time": "1:15–2:30 PM",
+        "time": "12:55–2:10 PM",
         "title": "Parallel Workshops – 1A",
         "details": [],
         "tracks": [
@@ -255,12 +255,12 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "2:30–2:45 PM",
+        "time": "2:10–2:25 PM",
         "title": "Coffee Break",
         "details": []
       },
       {
-        "time": "2:45–4:00 PM",
+        "time": "2:25–3:40 PM",
         "title": "Parallel Workshops – 1B",
         "details": [],
         "tracks": [
@@ -280,7 +280,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:00–4:25 PM",
+        "time": "3:40–4:05 PM",
         "title": "Education for the Future",
         "sessionType": "panel",
         "details": [
@@ -290,7 +290,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:25–4:50 PM",
+        "time": "4:05–4:30 PM",
         "title": "The University as a Testbed for Emerging Technologies",
         "details": [
           "Renate Fruchter",
@@ -299,7 +299,7 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "4:50–5:00 PM",
+        "time": "4:30–4:40 PM",
         "title": "Open Mic",
         "details": []
       }
