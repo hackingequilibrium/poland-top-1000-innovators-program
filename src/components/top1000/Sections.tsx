@@ -78,6 +78,7 @@ import lukasiewiczAsset from "@/assets/lukasiewicz-logo-white.png.asset.json";
 import ministerForeignAsset from "@/assets/minister-foreign-affairs-white.png.asset.json";
 import ministerDigitalAsset from "@/assets/minister-digital-affairs.png.asset.json";
 import honoraryConsulateAsset from "@/assets/honorary-consulate-poland-san-francisco.png.asset.json";
+import gumAsset from "@/assets/gum-logo-white.png.asset.json";
 import robertGreyAsset from "@/assets/robert-grey.jpg.asset.json";
 import michalAdamkiewiczAsset from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffAsset from "@/assets/lamia-youseff.png.asset.json";
@@ -1347,6 +1348,7 @@ const lukasiewicz = lukasiewiczAsset.url;
 const ministerForeign = ministerForeignAsset.url;
 const ministerDigital = ministerDigitalAsset.url;
 const honoraryConsulate = honoraryConsulateAsset.url;
+const gum = gumAsset.url;
 
 type Partner = {
   name: string;
@@ -1462,6 +1464,12 @@ const honoraryPatronage: Partner[] = [
     name: "Honorary Consulate of the Republic of Poland in San Francisco",
     href: "https://sanfrancisco.consulate.gov.pl/",
     img: honoraryConsulate,
+    imgClass: "h-16 md:h-24 w-auto object-contain",
+  },
+  {
+    name: "President of the Central Office of Measures (GUM)",
+    href: "https://www.gum.gov.pl/en/",
+    img: gum,
     imgClass: "h-16 md:h-24 w-auto object-contain",
   },
 ];
