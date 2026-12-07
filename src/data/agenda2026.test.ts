@@ -215,6 +215,20 @@ test('Adam Januszko is removed from Defense-Tech Ecosystem and its confirmed-spe
   assert.ok(!adam?.sessions.some(s => s.dayId === 'day-2' && s.title === 'Defense-Tech Ecosystem'));
 });
 
+test('Ecosystem Exchange lists Dione Rossiter and Agata Braja immediately after Julie Shapiro', () => {
+  const day = agendaDays.find(d => d.id === 'day-3');
+  assert.ok(day);
+  const session = day.sessions.find(s => s.title === 'Ecosystem Exchange');
+  assert.ok(session);
+  assert.equal(session.time, '9:00–9:20 AM');
+  assert.deepEqual(session.details, ['Piotr D. Moncarz', 'Shana Penn', 'Julie Maigret Shapiro', 'Dione Rossiter', 'Agata Braja']);
+  for (const name of ['Dione Rossiter', 'Agata Braja']) {
+    const speaker = confirmedSpeakers().find(s => s.name === name);
+    assert.ok(speaker);
+    assert.ok(speaker.sessions.some(s => s.dayId === 'day-3' && s.title === 'Ecosystem Exchange'));
+  }
+});
+
 test('Khalid Alsweilem joins Powering AI and appears in the confirmed roster without Dr.', () => {
   const khalid = confirmedSpeakers().find(speaker => speaker.name === 'Khalid Alsweilem');
   assert.ok(khalid);
