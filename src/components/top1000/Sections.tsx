@@ -89,6 +89,7 @@ import matthewRappaportAsset from "@/assets/matthew-rappaport.png.asset.json";
 import billBurnettAsset from "@/assets/bill-burnett.png.asset.json";
 import dioneRossiterAsset from "@/assets/dione-rossiter.png.asset.json";
 import alexMocarskiAsset from "@/assets/alex-mocarski.png.asset.json";
+import tomaszZawistowskiAsset from "@/assets/tomasz-zawistowski.png.asset.json";
 
 
 
@@ -971,6 +972,18 @@ const speakers = [
       "Alex Mocarski is a Polish-American technology professional with experience in artificial intelligence, data science, and people analytics. At Intel, he develops AI-driven and analytical tools to address business challenges and support talent strategy.",
       "Raised in a bilingual Polish-American household, Alex has maintained strong ties to the Polish community, previously leading the Cornell Society of Polish Students and volunteering at a Polish language school in Bridgeport.",
       "As a member of the Poland in Silicon Valley Center team, Alex combines his technical expertise and bicultural background to support Polish researchers, entrepreneurs, and innovators in navigating the Silicon Valley ecosystem. His interests include applied AI, talent development, mentorship, and building lasting connections between Poland and the United States.",
+    ],
+  },
+  {
+    id: "tomasz-zawistowski",
+    name: "Tomasz Zawistowski",
+    role: "Deputy Director for Technology Development, Space Research Centre, Polish Academy of Sciences",
+    image: tomaszZawistowskiAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "Dr. Tomasz Zawistowski is a space technology expert and mechanical engineer serving as Deputy Director for Technology Development at the Space Research Centre of the Polish Academy of Sciences (CBK PAN).",
+      "His professional experience encompasses satellite technology, space instrumentation, and the development of engineering solutions for scientific space missions. He has contributed to several national and international space projects, including the BRITE-PL satellite constellation (Heweliusz), EagleEye, Hypersat, the CaSSIS imaging system for the ExoMars mission, and the HYDRA instrument.",
+      "He holds an MSc in Mechanical Engineering from Gdańsk University of Technology and a PhD in Mechanics from the Polish Academy of Sciences.",
     ],
   },
 ];
