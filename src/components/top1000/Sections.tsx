@@ -79,6 +79,7 @@ import ministerForeignAsset from "@/assets/minister-foreign-affairs-white.png.as
 import ministerDigitalAsset from "@/assets/minister-digital-affairs.png.asset.json";
 import honoraryConsulateAsset from "@/assets/honorary-consulate-poland-san-francisco.png.asset.json";
 import gumAsset from "@/assets/gum-logo-white.png.asset.json";
+import ministryEnergyAsset from "@/assets/ministry-energy-white.png.asset.json";
 import robertGreyAsset from "@/assets/robert-grey.jpg.asset.json";
 import michalAdamkiewiczAsset from "@/assets/michal-adamkiewicz.png.asset.json";
 import lamiaYouseffAsset from "@/assets/lamia-youseff.png.asset.json";
@@ -1349,6 +1350,7 @@ const ministerForeign = ministerForeignAsset.url;
 const ministerDigital = ministerDigitalAsset.url;
 const honoraryConsulate = honoraryConsulateAsset.url;
 const gum = gumAsset.url;
+const ministryEnergy = ministryEnergyAsset.url;
 
 type Partner = {
   name: string;
@@ -1405,6 +1407,12 @@ const honoraryPatronage: Partner[] = [
     href: "https://www.gov.pl/web/development-technology/",
     img: ministry,
     imgClass: "h-9 md:h-14 w-auto object-contain",
+  },
+  {
+    name: "Ministry of Energy, Republic of Poland",
+    href: "https://www.gov.pl/web/energia",
+    img: ministryEnergy,
+    imgClass: "h-14 md:h-20 w-auto object-contain",
   },
   {
     name: "Minister of Science and Higher Education, Republic of Poland",
