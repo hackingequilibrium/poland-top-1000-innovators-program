@@ -15,7 +15,6 @@ import summitStageAsset from "@/assets/summit-2025-stage.jpg.asset.json";
 import summitPanelAsset from "@/assets/summit-2025-panel.jpg.asset.json";
 import summitCertificatesAsset from "@/assets/summit-2025-certificates.png.asset.json";
 import summitOpenAiAsset from "@/assets/summit-2025-openai-interview.jpg.asset.json";
-import aggieKrajewskaAsset from "@/assets/aggie-krajewska.jpg.asset.json";
 import lukaszKaiserAsset from "@/assets/lukasz-kaiser.jpg.asset.json";
 import maciejKaweckiAsset from "@/assets/maciej-kawecki.jpg.asset.json";
 import michaelLepechAsset from "@/assets/michael-lepech.jpg.asset.json";
@@ -29,7 +28,6 @@ import michalMajerczakAsset from "@/assets/michal-majerczak.png.asset.json";
 import mikeLyonsAsset from "@/assets/mike-lyons.png.asset.json";
 import nicoFaraAsset from "@/assets/nico-fara-v2.png.asset.json";
 import sunilMaulikAsset from "@/assets/sunil-maulik.png.asset.json";
-import stefanCichowskiAsset from "@/assets/stefan-cichowski.png.asset.json";
 import martaGajowaAsset from "@/assets/marta-gajowa.png.asset.json";
 import jacekChmielewskiAsset from "@/assets/jacek-chmielewski.png.asset.json";
 import waldemarMiksaAsset from "@/assets/waldemar-miksa.png.asset.json";
@@ -102,7 +100,6 @@ const summitStage = summitStageAsset.url;
 const summitPanel = summitPanelAsset.url;
 const summitCertificates = summitCertificatesAsset.url;
 const summitOpenAi = summitOpenAiAsset.url;
-const aggieKrajewska = aggieKrajewskaAsset.url;
 const lukaszKaiser = lukaszKaiserAsset.url;
 const maciejKawecki = maciejKaweckiAsset.url;
 const michaelLepech = michaelLepechAsset.url;
@@ -133,7 +130,6 @@ const michalMajerczak = michalMajerczakAsset.url;
 const mikeLyons = mikeLyonsAsset.url;
 const nicoFara = nicoFaraAsset.url;
 const sunilMaulik = sunilMaulikAsset.url;
-const stefanCichowski = stefanCichowskiAsset.url;
 const martaGajowa = martaGajowaAsset.url;
 const jacekChmielewski = jacekChmielewskiAsset.url;
 const waldemarMiksa = waldemarMiksaAsset.url;
@@ -391,17 +387,6 @@ const speakers = [
     bio: [
       "Michael Lepech is the C. L. Peck, Class of 1906 Professor of Civil and Environmental Engineering at Stanford University and a Senior Fellow at the Stanford Woods Institute for the Environment. His research focuses on sustainable infrastructure, smart cities, advanced materials, and digital technologies for designing more resilient and environmentally sustainable built environments.",
       "Beyond his research, Michael works extensively at the intersection of engineering, entrepreneurship, and technology commercialization. He serves as Acting Director of the Stanford Technology Ventures Program and leads several Stanford initiatives focused on sustainable development, project leadership, entrepreneurship, product management, and bringing emerging technologies from ideas to market.",
-    ],
-  },
-  {
-    id: "aggie-krajewska",
-    name: "Aggie Krajewska",
-    role: "Founder & CEO, SF Startup Labs | Ex-Google",
-    image: aggieKrajewska,
-    imageClass: "object-top",
-    bio: [
-      "Aggie Krajewska is a startup ecosystem leader and founder with 10+ years of experience helping entrepreneurs scale into Silicon Valley. Through roles at Google for Startups, Toronto Business Development Centre, and as CEO of ReaktorX, she has supported more than 300 founders across Europe and North America with market positioning, customer acquisition, fundraising, and access to the Bay Area ecosystem.",
-      "Today, as Founder and CEO of SF Startup Labs, Aggie works with founders, VCs, accelerators, and ecosystem partners to help international startups build real momentum in Silicon Valley. She is also a founder herself: her startup, DeepSky, reached the Y Combinator finals, selected from a pool of 19,000 companies.",
     ],
   },
   {
@@ -841,17 +826,6 @@ const speakers = [
     bio: [
       "Sunil Maulik is a technology executive and startup advisor with more than 30 years of experience in Silicon Valley. As CEO of PathoVis.ai, he leads a company focused on broadening access to digital pathology. He advises founders across AI, digital health, biotechnology, and semiconductors, helping them evaluate market opportunities, build product roadmaps, and develop go-to-market strategies.",
       "Sunil has mentored more than 500 startups through programs including the NIH and U.S. Department of Energy Small Business Innovation Research programs, Stanford SPARK, FundRx, and Larta Institute. His own startup experience spans five companies, two of which went public and two of which were acquired.",
-    ],
-  },
-  {
-    id: "stefan-cichowski",
-    name: "Stefan Cichowski",
-    role: "Founder & CEO, MOON Energies Inc. | Urban Renewable Energy",
-    image: stefanCichowski,
-    imageClass: "object-center",
-    bio: [
-      "Stefan Cichowski is the founder and CEO of MOON Energies Inc., where he leads the development of renewable energy technologies for urban environments. A Boston University astrophysics graduate based in Boston, he brings experience in ocean current research with the Polish Academy of Sciences and Woods Hole Oceanographic Institution, as well as applied work in hydrogen technology with ASE Technology Group.",
-      "Stefan also founded the My Space Love Story Foundation, through which he has organized international science conferences and built partnerships among researchers, astronauts, and industry leaders. His work spans scientific research, clean energy development, and international collaboration.",
     ],
   },
   {
