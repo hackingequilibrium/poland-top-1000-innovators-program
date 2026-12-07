@@ -90,6 +90,7 @@ import whitneyHischierAsset from "@/assets/whitney-hischier.png.asset.json";
 import matthewRappaportAsset from "@/assets/matthew-rappaport.png.asset.json";
 import billBurnettAsset from "@/assets/bill-burnett.png.asset.json";
 import khalidAlsweilemAsset from "@/assets/khalid-alsweilem.png.asset.json";
+import dioneRossiterAsset from "@/assets/dione-rossiter.png.asset.json";
 
 
 
@@ -994,6 +995,19 @@ const speakers = [
       "Khalid Alsweilem is an expert on sovereign wealth funds and their connection to the real economy. He is one of the longest-serving and most successful sovereign fund practitioners, having previously served as Chief Counsellor and Director General of Investment at SAMA, the Central Bank of Saudi Arabia, where he held senior positions since 1991.",
       "He has been re-appointed as a Visiting Scholar at the Stanford Center of Sustainable Development and Global Competitiveness and at the Stanford Long-Term Investing Initiative. He is also a former fellow expert at Harvard Kennedy School, where he was the lead author on major sovereign funds research and publications. He is an engineer and holds a PhD in Economics and a Post-Doctoral Fellowship at Harvard University Economics Department.",
       "Alsweilem is an advisor and a board member in a number of institutions and companies including being the Chief Global Sovereign Funds Advisor at Ninety One Asset Management and Chairman of their Saudi entity, Ninety One Capital Saudi Arabia.",
+    ],
+  },
+  {
+    id: "dione-rossiter",
+    name: "Dione Rossiter",
+    role: "Executive Director, Science at Cal, UC Berkeley",
+    image: dioneRossiterAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "Dr. Dione (Dee) Rossiter is a science communication, engagement, and outreach specialist with extensive experience developing initiatives that connect scientific research with broader audiences across academia, government, nonprofits, and industry.",
+      "As Executive Director of Science at Cal at UC Berkeley, she leads efforts to strengthen public engagement with science and make scientific research more accessible.",
+      "Previously, she served as Scientific Programs & Outreach Manager at the Carnegie Institution for Science and Director of the Mass Media Fellowship at the American Association for the Advancement of Science (AAAS), where she facilitated opportunities for scientists to communicate their research through national media outlets.",
+      "Dee holds a bachelor's degree from UC Berkeley and a Ph.D. from UC Santa Cruz, both in Earth and Planetary Sciences.",
     ],
   },
 ];
