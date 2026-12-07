@@ -10,7 +10,7 @@ import { toast } from "sonner";
 
 const HEADLINES = ["I'm speaking at", "Meet me at", "Official speaker", "Organizer", "Volunteer"];
 
-const SpeakerCard = () => {
+const SpeakerCard = ({ showSpeakerDropdown = true }: { showSpeakerDropdown?: boolean }) => {
   const [accent, setAccent] = useState<AccentId>("red");
   const [speakerId, setSpeakerId] = useState("");
   const [person, setPerson] = useState<Person>({ name: "Your Name", org: "", image: "" });
@@ -105,13 +105,13 @@ const SpeakerCard = () => {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[380px_1fr]">
           <div className="space-y-7">
-            <div>
+            {showSpeakerDropdown && <div>
               <Label htmlFor="sp" className="text-summit-muted">Speaker</Label>
               <select id="sp" value={speakerId} onChange={(e) => pickSpeaker(e.target.value)} className={`mt-2 h-10 w-full rounded-md border px-3 text-sm ${field}`}>
                 <option value="">Choose your name…</option>
                 {speakerCards.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
-            </div>
+            </div>}
             <div className="space-y-3">
               <div><Label htmlFor="nm" className="text-summit-muted">Name</Label><Input id="nm" className={`mt-1 ${field}`} value={person.name} onChange={(e) => setPerson({ ...person, name: e.target.value })} /></div>
               <div><Label htmlFor="og" className="text-summit-muted">Organization</Label><Input id="og" className={`mt-1 ${field}`} value={person.org} onChange={(e) => setPerson({ ...person, org: e.target.value })} /></div>
