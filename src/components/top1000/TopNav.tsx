@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { SHOW_TRAVEL_AND_STAY } from "@/lib/featureFlags";
 
 const linkClass =
-  "font-inter font-light text-xs md:text-sm text-white/70 hover:text-white transition-colors whitespace-nowrap";
+  "font-inter font-light text-sm md:text-base text-white/70 hover:text-white transition-colors whitespace-nowrap";
 
 const TopNav = () => {
   const { pathname } = useLocation();
@@ -19,7 +19,7 @@ const TopNav = () => {
   return (
     <nav className="fixed inset-x-0 top-0 z-40 flex justify-end px-4 md:px-10 pt-3 md:pt-5 pointer-events-none">
       <div
-        className={`pointer-events-auto flex items-center gap-x-4 md:gap-x-7 rounded-full border px-4 py-1.5 md:px-6 md:py-2 transition-all duration-300 ${
+        className={`pointer-events-auto flex items-center gap-x-5 md:gap-x-8 rounded-full border px-5 py-2 md:px-7 md:py-2.5 transition-all duration-300 ${
           scrolled
             ? "border-white/20 bg-[#0B1A3F]/70 backdrop-blur-xl"
             : "border-white/10 bg-transparent"
