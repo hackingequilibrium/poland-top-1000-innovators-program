@@ -1308,7 +1308,7 @@ export const CommunityDaySection = () => (
         href="https://luma.com/vq70o4hc"
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-8 inline-flex items-center gap-2 rounded-none border border-summit-foreground/25 bg-summit-foreground/10 px-7 py-3 text-sm font-semibold text-summit-foreground backdrop-blur-md transition-colors hover:bg-summit-foreground hover:text-summit-background"
+        className="mt-8 inline-flex items-center gap-2 rounded-none border border-summit-foreground/25 bg-summit-foreground/10 px-7 py-3 text-sm font-semibold text-summit-foreground backdrop-blur-md transition-colors hover:bg-summit-foreground hover:text-summit"
       >
         Register on Luma <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
       </a>
