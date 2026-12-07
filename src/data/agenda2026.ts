@@ -366,23 +366,23 @@ export const agendaDays: AgendaDay[] = [
         ]
       },
       {
-        "time": "10:10–10:50 AM",
-        "title": "Semiconductors Sovereignty",
-        "sessionType": "panel",
-        "details": [
-          "Dominik J. Schmidt",
-          "Michał Jaros",
-          "Jerzy Orkiszewski"
-        ]
-      },
-      {
-        "time": "10:50–11:10 AM",
+        "time": "10:10–10:30 AM",
         "title": "Powering AI: The Energy Question",
         "sessionType": "panel",
         "details": [
           "Piotr D. Moncarz",
           "Marta Gajowa",
           "Khalid Alsweilem"
+        ]
+      },
+      {
+        "time": "10:30–11:10 AM",
+        "title": "Semiconductors Sovereignty",
+        "sessionType": "panel",
+        "details": [
+          "Dominik J. Schmidt",
+          "Michał Jaros",
+          "Jerzy Orkiszewski"
         ]
       },
       {

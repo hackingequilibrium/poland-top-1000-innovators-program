@@ -170,7 +170,7 @@ test('Day 1 ends with the Understanding the AI Frontier fireside before Open Mic
   assert.equal(day.sessions[index + 1].time, '4:55–5:05 PM');
 });
 
-test('Day 2: Semiconductors Sovereignty follows Designing Your Innovation Journey, shifting the rest down', () => {
+test('Day 2: the morning order after Designing Your Innovation Journey', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
   const visible = day.sessions
@@ -180,8 +180,8 @@ test('Day 2: Semiconductors Sovereignty follows Designing Your Innovation Journe
   assert.ok(start >= 0);
   assert.deepEqual(visible.slice(start, start + 8), [
     '9:50–10:10 AM | Designing Your Innovation Journey',
-    '10:10–10:50 AM | Semiconductors Sovereignty',
-    '10:50–11:10 AM | Powering AI: The Energy Question',
+    '10:10–10:30 AM | Powering AI: The Energy Question',
+    '10:30–11:10 AM | Semiconductors Sovereignty',
     '11:10–11:30 AM | Coffee Break',
     '11:30–11:50 AM | Building a Silicon Valley Legend',
     '11:50–12:10 PM | Diplomacy in a World Without Borders',
@@ -246,7 +246,7 @@ test('Khalid Alsweilem joins Powering AI and appears in the confirmed roster wit
   assert.ok(khalid);
   const session = khalid.sessions.find(s => s.dayId === 'day-2' && s.title === 'Powering AI: The Energy Question');
   assert.ok(session);
-  assert.equal(session.time, '10:50–11:10 AM');
+  assert.equal(session.time, '10:10–10:30 AM');
   assert.deepEqual(session.participants, ['Piotr D. Moncarz', 'Marta Gajowa', 'Khalid Alsweilem']);
 });
 

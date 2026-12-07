@@ -34,3 +34,4 @@
 - [x] Hide Defense-Tech Ecosystem and extend Semiconductors Sovereignty to 40 minutes.
 - [x] Move Semiconductors Sovereignty to after Designing Your Innovation Journey on Day 2.
 - [x] Move Diplomacy in a World Without Borders after Building a Silicon Valley Legend on Day 2.
+- [x] Move Powering AI: The Energy Question before Semiconductors Sovereignty on Day 2.
