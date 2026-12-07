@@ -91,6 +91,7 @@ import matthewRappaportAsset from "@/assets/matthew-rappaport.png.asset.json";
 import billBurnettAsset from "@/assets/bill-burnett.png.asset.json";
 import khalidAlsweilemAsset from "@/assets/khalid-alsweilem.png.asset.json";
 import dioneRossiterAsset from "@/assets/dione-rossiter.png.asset.json";
+import alexMocarskiAsset from "@/assets/alex-mocarski.png.asset.json";
 
 
 
@@ -1008,6 +1009,18 @@ const speakers = [
       "As Executive Director of Science at Cal at UC Berkeley, she leads efforts to strengthen public engagement with science and make scientific research more accessible.",
       "Previously, she served as Scientific Programs & Outreach Manager at the Carnegie Institution for Science and Director of the Mass Media Fellowship at the American Association for the Advancement of Science (AAAS), where she facilitated opportunities for scientists to communicate their research through national media outlets.",
       "Dee holds a bachelor's degree from UC Berkeley and a Ph.D. from UC Santa Cruz, both in Earth and Planetary Sciences.",
+    ],
+  },
+  {
+    id: "alex-mocarski",
+    name: "Alex Mocarski",
+    role: "AI and People Analytics, Intel",
+    image: alexMocarskiAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "Alex Mocarski is a Polish-American technology professional with experience in artificial intelligence, data science, and people analytics. At Intel, he develops AI-driven and analytical tools to address business challenges and support talent strategy.",
+      "Raised in a bilingual Polish-American household, Alex has maintained strong ties to the Polish community, previously leading the Cornell Society of Polish Students and volunteering at a Polish language school in Bridgeport.",
+      "As a member of the Poland in Silicon Valley Center team, Alex combines his technical expertise and bicultural background to support Polish researchers, entrepreneurs, and innovators in navigating the Silicon Valley ecosystem. His interests include applied AI, talent development, mentorship, and building lasting connections between Poland and the United States.",
     ],
   },
 ];
