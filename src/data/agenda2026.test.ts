@@ -169,3 +169,16 @@ test('Day 1 ends with the Understanding the AI Frontier fireside before Open Mic
   assert.equal(day.sessions[index + 1].title, 'Open Mic');
   assert.equal(day.sessions[index + 1].time, '4:55–5:05 PM');
 });
+
+test('Day 2: Powering AI takes the 10:30 slot and Defense-Tech takes the 11:50 slot', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  assert.ok(day);
+  const early = day.sessions.find(session => session.time === '10:30–10:50 AM');
+  assert.ok(early);
+  assert.equal(early.title, 'Powering AI: The Energy Question');
+  assert.deepEqual(early.details, ['Piotr D. Moncarz', 'Marta Gajowa']);
+  const later = day.sessions.find(session => session.time === '11:50–12:10 PM');
+  assert.ok(later);
+  assert.equal(later.title, 'Defense-Tech Ecosystem');
+  assert.deepEqual(later.details, ['Adam Januszko', 'Mike Lyons']);
+});

@@ -368,11 +368,11 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "10:30–10:50 AM",
-        "title": "Defense-Tech Ecosystem",
+        "title": "Powering AI: The Energy Question",
         "sessionType": "panel",
         "details": [
-          "Adam Januszko",
-          "Mike Lyons"
+          "Piotr D. Moncarz",
+          "Marta Gajowa"
         ]
       },
       {
@@ -399,11 +399,11 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "11:50–12:10 PM",
-        "title": "Powering AI: The Energy Question",
+        "title": "Defense-Tech Ecosystem",
         "sessionType": "panel",
         "details": [
-          "Piotr D. Moncarz",
-          "Marta Gajowa"
+          "Adam Januszko",
+          "Mike Lyons"
         ]
       },
       {
