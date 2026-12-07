@@ -3,6 +3,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { agendaDays, confirmedSpeakers, isHiddenSession } from './agenda2026';
 
+test('Piotr D. Moncarz replaces Maciej Kawecki in the fireside with Zuzanna', () => {
+  const day = agendaDays.find(day => day.id === 'day-4');
+  assert.ok(day);
+  const session = day.sessions.find(session => session.title === 'Fireside: Crossing the AI Frontier');
+  assert.ok(session);
+  assert.equal(session.time, '9:20–9:45 AM');
+  assert.deepEqual(session.details, ['Zuzanna Stamirowska', 'Piotr D. Moncarz']);
+  const piotr = confirmedSpeakers().find(speaker => speaker.name === 'Piotr D. Moncarz');
+  assert.ok(piotr);
+  assert.ok(piotr.sessions.some(s => s.dayId === 'day-4' && s.title === session.title));
+  const maciej = confirmedSpeakers().find(speaker => speaker.name === 'Maciej Kawecki');
+  assert.ok(!maciej?.sessions.some(s => s.dayId === 'day-4' && s.title === session.title));
+});
+
 test('Day 1 closes the 11:20 gap, ends lunch at 1:00 PM and shifts every remaining slot', () => {
   const day = agendaDays.find(day => day.id === 'day-1');
   assert.ok(day);

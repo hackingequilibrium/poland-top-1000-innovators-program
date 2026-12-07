@@ -680,7 +680,7 @@ export const agendaDays: AgendaDay[] = [
         "title": "Fireside: Crossing the AI Frontier",
         "details": [
           "Zuzanna Stamirowska",
-          "Maciej Kawecki"
+          "Piotr D. Moncarz"
         ]
       },
       {
