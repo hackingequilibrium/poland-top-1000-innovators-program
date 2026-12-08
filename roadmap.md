@@ -46,3 +46,4 @@
 - [x] Add Hub Home, full/personal agenda, searchable visible directory, targeted updates and editable profiles.
 - [x] Add admin participant CSV import, speaker import, invitations, workshop groups/assignments and announcements.
 - [x] Test privacy, access-day and assignment rules; verify the signed-in Hub flow on mobile and desktop.
+- [x] Redesign Hub sign-in, "Check your inbox" and add "Request to join" with admin approve/decline.

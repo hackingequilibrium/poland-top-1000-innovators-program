@@ -582,6 +582,67 @@ export type Database = {
           },
         ]
       }
+      hub_join_requests: {
+        Row: {
+          created_at: string
+          email: string
+          event_id: string
+          full_name: string
+          id: string
+          membership_id: string | null
+          organization_title: string
+          participation: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          event_id: string
+          full_name: string
+          id?: string
+          membership_id?: string | null
+          organization_title?: string
+          participation: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          event_id?: string
+          full_name?: string
+          id?: string
+          membership_id?: string | null
+          organization_title?: string
+          participation?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_join_requests_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_join_requests_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "hub_memberships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hub_memberships: {
         Row: {
           access_days: number[]
@@ -1368,6 +1429,10 @@ export type Database = {
         Args: { p_event_slug?: string }
         Returns: string
       }
+      hub_approve_join_request: {
+        Args: { p_request_id: string }
+        Returns: string
+      }
       hub_assign_participant: {
         Args: {
           p_block_id: string
@@ -1399,6 +1464,10 @@ export type Database = {
       hub_current_person_id: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      hub_decline_join_request: {
+        Args: { p_request_id: string }
+        Returns: undefined
       }
       hub_directory: {
         Args: {
@@ -1437,6 +1506,16 @@ export type Database = {
       }
       hub_remove_assignment: {
         Args: { p_assignment_id: string }
+        Returns: undefined
+      }
+      hub_submit_join_request: {
+        Args: {
+          p_email: string
+          p_event_slug: string
+          p_full_name: string
+          p_organization_title: string
+          p_participation: string
+        }
         Returns: undefined
       }
       hub_update_my_profile: {

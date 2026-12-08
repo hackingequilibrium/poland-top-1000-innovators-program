@@ -17,6 +17,7 @@ import { template as ticketRegistrationAdmin } from './ticket-registration-admin
 import { template as ipWorkshopSignupAdmin } from './ip-workshop-signup-admin.tsx'
 import { template as consentSubmissionAdmin } from './consent-submission-admin.tsx'
 import { template as hubInvitation } from './hub-invitation.tsx'
+import { template as hubRequestDeclined } from './hub-request-declined.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'speaker-suggestion-admin': speakerSuggestionAdmin,
@@ -27,4 +28,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'ip-workshop-signup-admin': ipWorkshopSignupAdmin,
   'consent-submission-admin': consentSubmissionAdmin,
   'hub-invitation': hubInvitation,
+  'hub-request-declined': hubRequestDeclined,
 }

@@ -113,6 +113,13 @@
       "when": 1796696851224,
       "tag": "0015_notify_hub_assignment_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796697888024,
+      "tag": "0016_add_hub_join_requests",
+      "breakpoints": true
     }
   ]
 }

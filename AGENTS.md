@@ -10,3 +10,6 @@
 - Keep /speaker-card-2 as the same generator with its speaker dropdown hidden through a prop, so editing and PNG export stay consistent between versions.
 - Speaker image downloads are logged from both generator pages into an admin-only table that visitors can only insert into; log text fields only, never the photo, so uploaded photos still never leave the device.
 - The TOP 1000 Hub at /hub uses event-scoped hub_* tables and security-definer RPCs for activation, profile/consent changes and directory reads; reuse agendaDays and locations2026 rather than duplicating the public program, and keep admin management inside the existing admin area.
+
+- Hub "Request to join" lives in the admin-only `hub_join_requests` table (one row per event and lowercased email); visitors submit only through `hub_submit_join_request`, and admins approve or decline through RPCs, so the public form can neither read the participant list nor flood it from one address.
+- Hub sign-in, inbox and request screens take the support email, link lifetime, review time and participation options from `src/lib/hubAccess.ts`, so that wording changes in one place.

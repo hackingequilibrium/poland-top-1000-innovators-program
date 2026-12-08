@@ -17,7 +17,7 @@ const Email = ({ firstName = '', actionLink = '', customMessage = '' }: Props) =
         <Text style={p}>You’re invited to the private Summit Hub for <strong>14–17 December 2026</strong>. Find your personal agenda, workshop assignments, participant directory and organizer updates in one place.</Text>
         {customMessage ? <Section style={card}><Text style={message}>{customMessage}</Text></Section> : null}
         <Section style={buttonRow}><Button href={actionLink} style={button}>Open your secure invitation</Button></Section>
-        <Text style={small}>This single-use link expires for your security. After activating your Hub, you can return at any time using your approved email address.</Text>
+        <Text style={small}>This single-use link expires for your security. If it has stopped working, enter your email at top1000.polsv.org/hub for a fresh one.</Text>
         <Text style={small}>Your directory profile stays hidden unless you choose to make it visible. Email and phone sharing are separate, optional choices.</Text>
         <Hr style={hr} />
         <Text style={small}>If you weren’t expecting this invitation, contact <Link href="mailto:info@polsv.org" style={link}>info@polsv.org</Link>.</Text>
