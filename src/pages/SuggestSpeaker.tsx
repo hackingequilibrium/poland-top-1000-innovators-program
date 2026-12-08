@@ -161,7 +161,7 @@ const SuggestSpeaker = () => {
   };
 
   const inputClasses =
-    "input-autofill-dark h-12 rounded-none border-white/20 bg-white/5 text-white placeholder:text-white/40 focus-visible:ring-0 focus-visible:border-[#8FC7F5]";
+    "input-autofill-dark h-12 rounded-none border-white/20 bg-white/5 text-white placeholder:text-white/40 focus-visible:ring-0 focus-visible:border-summit-accent";
 
   return (
     <div className="min-h-screen flex flex-col bg-[#002266] text-white font-sans">
@@ -194,7 +194,7 @@ const SuggestSpeaker = () => {
           <p className="text-center font-inter font-light text-sm md:text-base text-white/80 mb-2 leading-snug">
             who should speak at Summit II? Tell us about them.
           </p>
-          <p className="text-center font-inter font-light text-sm text-[#8FC7F5] mb-10">
+          <p className="text-center font-inter font-light text-sm text-summit-accent mb-10">
             It's perfectly okay to nominate yourself.
           </p>
 
@@ -209,7 +209,7 @@ const SuggestSpeaker = () => {
               </p>
               <Link
                 to="/"
-                className="mt-8 inline-flex items-center gap-2 font-inter font-medium text-sm text-[#8FC7F5] hover:text-white transition-colors"
+                className="mt-8 inline-flex items-center gap-2 font-inter font-medium text-sm text-summit-accent hover:text-white transition-colors"
               >
                 <span className="transition-transform hover:-translate-x-1">←</span>
                 Back to main site
@@ -222,7 +222,7 @@ const SuggestSpeaker = () => {
                 className="space-y-6 border border-white/15 bg-white/[0.04] p-6 md:p-10 rounded-none"
               >
                 <div className="space-y-1">
-                  <p className="font-inter font-semibold text-sm uppercase tracking-widest text-[#8FC7F5]">
+                  <p className="font-inter font-semibold text-sm uppercase tracking-widest text-summit-accent">
                     About the speaker
                   </p>
                 </div>
@@ -345,7 +345,7 @@ const SuggestSpeaker = () => {
                       </FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                          <SelectTrigger className="input-autofill-dark h-12 rounded-none border-white/20 bg-white/5 text-white focus:ring-0 focus:border-[#8FC7F5]">
+                          <SelectTrigger className="input-autofill-dark h-12 rounded-none border-white/20 bg-white/5 text-white focus:ring-0 focus:border-summit-accent">
                             <SelectValue placeholder="Select a focus area" />
                           </SelectTrigger>
                         </FormControl>
@@ -377,7 +377,7 @@ const SuggestSpeaker = () => {
                       <FormControl>
                         <Textarea
                           {...field}
-                          className="input-autofill-dark rounded-none border-white/20 bg-white/5 text-white placeholder:text-white/40 focus-visible:ring-0 focus-visible:border-[#8FC7F5] min-h-[120px]"
+                          className="input-autofill-dark rounded-none border-white/20 bg-white/5 text-white placeholder:text-white/40 focus-visible:ring-0 focus-visible:border-summit-accent min-h-[120px]"
                           placeholder="Briefly describe their expertise and why they'd be a great fit for Summit II."
                         />
                       </FormControl>
@@ -387,7 +387,7 @@ const SuggestSpeaker = () => {
                 />
 
                 <div className="pt-2 space-y-6">
-                  <p className="font-inter font-semibold text-sm uppercase tracking-widest text-[#8FC7F5]">
+                  <p className="font-inter font-semibold text-sm uppercase tracking-widest text-summit-accent">
                     About you
                   </p>
 

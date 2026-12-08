@@ -283,7 +283,7 @@ export const FocusAreasSection = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       {focusAreas.map((f) => (
         <Card key={f.title} className="rounded-none transition-colors hover:bg-white/[0.07]">
-          <f.icon className="h-9 w-9 md:h-10 md:w-10 text-[#8FC7F5]" strokeWidth={1.25} />
+          <f.icon className="h-9 w-9 md:h-10 md:w-10 text-summit-accent" strokeWidth={1.25} />
           <h3 className="font-display text-xl md:text-2xl font-semibold text-white mt-5">{f.title}</h3>
           <p className="text-white/70 text-base md:text-lg font-extralight leading-relaxed mt-3">{f.body}</p>
         </Card>
@@ -291,7 +291,7 @@ export const FocusAreasSection = () => (
     </div>
     <Card className="mt-6 border-[#C70828]/40 bg-[#C70828]/10">
       <div className="flex flex-col md:flex-row md:items-center gap-3">
-        <Cpu className="h-9 w-9 md:h-10 md:w-10 text-[#8FC7F5] shrink-0" strokeWidth={1.25} />
+        <Cpu className="h-9 w-9 md:h-10 md:w-10 text-summit-accent shrink-0" strokeWidth={1.25} />
         <h3 className="font-display text-xl md:text-2xl font-semibold text-white mt-0 md:mt-0">AI Across Every Sector</h3>
       </div>
       <p className="text-white/70 text-base md:text-lg font-extralight leading-relaxed mt-3">
@@ -1074,7 +1074,7 @@ export const SpeakersSection = () => {
             <button
               type="button"
               onClick={() => setActiveId(speaker.id)}
-              className="flex flex-1 flex-col text-left focus:outline-none focus:ring-2 focus:ring-[#8FC7F5]/50"
+              className="flex flex-1 flex-col text-left focus:outline-none focus:ring-2 focus:ring-summit-accent/50"
             >
               <div className="aspect-[10/13] w-full overflow-hidden shrink-0">
                 <img
@@ -1089,7 +1089,7 @@ export const SpeakersSection = () => {
                   <br />
                   {speaker.name.split(" ").slice(-1)}
                 </h3>
-                <p className="text-[#8FC7F5] text-xs md:text-sm font-light mt-1 leading-snug">
+                <p className="text-summit-accent text-xs md:text-sm font-light mt-1 leading-snug">
                   {speaker.role}
                 </p>
               </div>
@@ -1098,7 +1098,7 @@ export const SpeakersSection = () => {
               <button
                 type="button"
                 onClick={() => setActiveId(speaker.id)}
-                className="inline-flex items-center gap-2 whitespace-nowrap text-white/70 text-xs md:text-sm font-light hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-[#8FC7F5]/50"
+                className="inline-flex items-center gap-2 whitespace-nowrap text-white/70 text-xs md:text-sm font-light hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-summit-accent/50"
               >
                 Read bio
                 <svg
@@ -1159,7 +1159,7 @@ export const SpeakersSection = () => {
                 <h3 className="font-display text-2xl md:text-3xl font-semibold text-white">
                   {activeSpeaker.name}
                 </h3>
-                <p className="text-[#8FC7F5] text-sm font-light mt-1">
+                <p className="text-summit-accent text-sm font-light mt-1">
                   {activeSpeaker.role}
                 </p>
                 <div className="mt-5 space-y-4 text-white/80 text-base font-extralight leading-relaxed">
@@ -1205,7 +1205,7 @@ export const WhySection = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       {whyItems.map((w) => (
         <Card key={w.title} className="rounded-none transition-colors hover:bg-white/[0.07]">
-          <w.icon className="h-9 w-9 md:h-10 md:w-10 text-[#8FC7F5]" strokeWidth={1.25} />
+          <w.icon className="h-9 w-9 md:h-10 md:w-10 text-summit-accent" strokeWidth={1.25} />
           <h3 className="font-display text-xl md:text-2xl font-semibold text-white mt-5">{w.title}</h3>
           <p className="text-white/70 text-base md:text-lg font-extralight leading-relaxed mt-3">{w.body}</p>
         </Card>
@@ -1291,7 +1291,7 @@ export const ProgramSection = () => (
       {days.map((d) => (
         <Card key={d.day}>
           <div className="flex items-baseline gap-3">
-            <span className="font-display text-sm font-semibold text-[#8FC7F5] uppercase tracking-widest">
+            <span className="font-display text-sm font-semibold text-summit-accent uppercase tracking-widest">
               {d.day}
             </span>
             <span className="text-white/40 text-sm md:text-base font-light">· {d.date} · {d.venue}</span>
@@ -1300,7 +1300,7 @@ export const ProgramSection = () => (
           <ul className="mt-4 space-y-2">
             {d.items.map((i) => (
               <li key={i} className="text-white/70 text-sm md:text-base font-extralight pl-4 -indent-4 leading-relaxed">
-                <span className="text-[#8FC7F5] mr-2">•</span>
+                <span className="text-summit-accent mr-2">•</span>
                 {i}
               </li>
             ))}
@@ -1649,7 +1649,7 @@ export const TicketsSection = () => (
           </div>
           <p
             className={`text-xs uppercase tracking-[0.2em] font-light mt-2 ${
-              t.featured ? "text-[#8FC7F5]" : "text-white/40"
+              t.featured ? "text-summit-accent" : "text-white/40"
             }`}
           >
             {t.note}

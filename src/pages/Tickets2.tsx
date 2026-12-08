@@ -54,7 +54,7 @@ const schema = z.object({
 });
 
 const inputCls =
-  "input-autofill-dark bg-white/5 border-white/20 text-white placeholder:text-white/40 rounded-none focus-visible:ring-[#8FC7F5]";
+  "input-autofill-dark bg-white/5 border-white/20 text-white placeholder:text-white/40 rounded-none focus-visible:ring-summit-accent";
 const labelCls = "block font-inter text-sm text-white/80 mb-1.5";
 
 const Field = ({
@@ -224,7 +224,7 @@ const Tickets2 = () => {
               </p>
               <Link
                 to="/"
-                className="mt-8 inline-flex items-center gap-2 font-inter font-medium text-sm text-[#8FC7F5] hover:text-white transition-colors"
+                className="mt-8 inline-flex items-center gap-2 font-inter font-medium text-sm text-summit-accent hover:text-white transition-colors"
               >
                 ← Back to main site
               </Link>
@@ -246,7 +246,7 @@ const Tickets2 = () => {
                           : "border-white/20 bg-white/[0.03] hover:border-white/50"
                       }`}
                     >
-                      <div className="font-inter text-sm uppercase tracking-wider text-[#8FC7F5]">
+                      <div className="font-inter text-sm uppercase tracking-wider text-summit-accent">
                         {TICKET_LABELS[t.type]}
                       </div>
                       <div className="font-inter font-semibold text-3xl mt-2">
@@ -336,8 +336,8 @@ const Tickets2 = () => {
                     Ticket holder{quantity > 1 ? "s" : ""}
                   </h3>
                   {holders.map((h, i) => (
-                    <div key={i} className="border-l-2 border-[#8FC7F5]/60 pl-4 space-y-4">
-                      <div className="font-inter text-sm text-[#8FC7F5]">Ticket {i + 1}</div>
+                    <div key={i} className="border-l-2 border-summit-accent/60 pl-4 space-y-4">
+                      <div className="font-inter text-sm text-summit-accent">Ticket {i + 1}</div>
                       <div className="grid sm:grid-cols-2 gap-4">
                         {(
                           [
@@ -423,7 +423,7 @@ const Tickets2 = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full h-14 bg-white text-[#002266] font-inter font-semibold text-base transition-colors hover:bg-[#8FC7F5] disabled:opacity-60"
+                  className="w-full h-14 bg-white text-[#002266] font-inter font-semibold text-base transition-colors hover:bg-summit-accent disabled:opacity-60"
                 >
                   {submitting ? "Submitting…" : "Submit registration"}
                 </button>

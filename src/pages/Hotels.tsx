@@ -37,7 +37,7 @@ const hotelOption = (o: {
     </span>
     <h2 className="mt-3 font-inter font-bold text-lg md:text-xl tracking-tight">{o.name}</h2>
     <p className="mt-2 flex items-start gap-2 font-inter font-extralight text-sm text-white/60">
-      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9DB8FF]" />
+      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-summit-accent" />
       <span>{o.place}</span>
     </p>
     <p className="mt-3 font-inter font-extralight text-sm md:text-base leading-relaxed text-white/70">
@@ -114,7 +114,7 @@ const Hotels = () => {
 
               {hotelOption({
                 badge: "Recommended alternative",
-                badgeClass: "border-[#3661F6]/40 bg-[#3661F6]/15 text-[#9DB8FF]",
+                badgeClass: "border-[#3661F6]/40 bg-[#3661F6]/15 text-summit-accent",
                 name: "The Westin San Francisco Airport",
                 place: "Millbrae, California · A short walk from the Marriott Waterfront",
                 text: "Please check availability and rates directly with the hotel. Summit transportation departs from the Marriott Waterfront, a short walk from the Westin.",
@@ -148,7 +148,7 @@ const Hotels = () => {
             </h2>
 
             <div className="mt-6 flex items-start gap-4">
-              <Plane className="mt-1 h-5 w-5 shrink-0 text-[#9DB8FF]" />
+              <Plane className="mt-1 h-5 w-5 shrink-0 text-summit-accent" />
               <div>
                 <h3 className="font-inter font-semibold text-sm md:text-base uppercase tracking-tight">
                   Airport → Hotel
@@ -165,7 +165,7 @@ const Hotels = () => {
             <hr className="my-6 border-white/10" />
 
             <div className="flex items-start gap-4">
-              <Bus className="mt-1 h-5 w-5 shrink-0 text-[#9DB8FF]" />
+              <Bus className="mt-1 h-5 w-5 shrink-0 text-summit-accent" />
               <div>
                 <h3 className="font-inter font-semibold text-sm md:text-base uppercase tracking-tight">
                   Hotel → Summit Venues
@@ -220,7 +220,7 @@ const Hotels = () => {
                   key={text}
                   className="flex items-start gap-3 font-inter font-extralight text-sm md:text-base text-white/80"
                 >
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#9DB8FF]" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-summit-accent" />
                   <span>{text}</span>
                 </li>
               ))}

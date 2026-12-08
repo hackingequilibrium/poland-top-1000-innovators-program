@@ -46,7 +46,7 @@ All colors MUST be HSL.
     --summit-surface: 223 70% 15%;
     --summit-foreground: 0 0% 100%;
     --summit-muted: 220 18% 74%;
-    --summit-accent: 208 84% 76%;
+    --summit-accent: 224 85% 80%;
     --website-nav-surface: 228 48% 13%;
     --website-nav-border: 230 38% 21%;
     --website-nav-muted: 226 24% 83%;
@@ -55,7 +55,7 @@ All colors MUST be HSL.
     --agenda-bottom: 234 38% 6%;
     --agenda-surface: 231 27% 15%;
     --agenda-border: 230 35% 23%;
-    --agenda-accent: 224 85% 80%;
+    --agenda-accent: var(--summit-accent);
     --agenda-red: 359 64% 53%;
     --gradient-agenda: linear-gradient(to bottom, hsl(var(--agenda-top)), hsl(var(--agenda-bottom)) 560px);
     --speaker-card-background: 245 62% 9%;
@@ -299,7 +299,6 @@ All colors MUST be HSL.
   --summit-surface: var(--agenda-surface);
   --summit-foreground: 0 0% 96%;
   --summit-muted: 226 20% 70%;
-  --summit-accent: var(--agenda-accent);
   background-color: hsl(var(--agenda-bottom));
   background-image: var(--gradient-agenda);
   background-repeat: no-repeat;

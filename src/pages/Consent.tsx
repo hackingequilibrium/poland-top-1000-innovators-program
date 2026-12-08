@@ -68,7 +68,7 @@ const RadioOption = ({
       value={value}
       checked={checked}
       onChange={() => onChange(value)}
-      className="h-4 w-4 shrink-0 accent-[#8FC7F5]"
+      className="h-4 w-4 shrink-0 accent-summit-accent"
     />
     {label}
   </label>
@@ -140,10 +140,10 @@ const Consent = () => {
   };
 
   const inputClasses =
-    "input-autofill-dark h-12 rounded-none border-white/20 bg-white/5 text-white placeholder:text-white/40 focus-visible:ring-0 focus-visible:border-[#8FC7F5]";
+    "input-autofill-dark h-12 rounded-none border-white/20 bg-white/5 text-white placeholder:text-white/40 focus-visible:ring-0 focus-visible:border-summit-accent";
 
   const sectionTitle =
-    "font-inter font-semibold text-sm uppercase tracking-widest text-[#8FC7F5]";
+    "font-inter font-semibold text-sm uppercase tracking-widest text-summit-accent";
   const bodyText = "font-inter font-light text-sm text-white/80 leading-relaxed";
 
   return (
@@ -171,7 +171,7 @@ const Consent = () => {
           <h1 className="text-center font-inter font-extrabold text-3xl md:text-4xl uppercase tracking-tight mb-3">
             Media and Poster Publication Consent Form
           </h1>
-          <p className="text-center font-inter font-light text-sm text-[#8FC7F5] mb-10">
+          <p className="text-center font-inter font-light text-sm text-summit-accent mb-10">
             December 14–17, 2026 | San Francisco Bay Area, California
           </p>
 
@@ -186,7 +186,7 @@ const Consent = () => {
               </p>
               <Link
                 to="/"
-                className="mt-8 inline-flex items-center gap-2 font-inter font-medium text-sm text-[#8FC7F5] hover:text-white transition-colors"
+                className="mt-8 inline-flex items-center gap-2 font-inter font-medium text-sm text-summit-accent hover:text-white transition-colors"
               >
                 <span className="transition-transform hover:-translate-x-1">←</span>
                 Back to main site
@@ -438,7 +438,7 @@ const Consent = () => {
                               type="checkbox"
                               checked={field.value}
                               onChange={(e) => field.onChange(e.target.checked)}
-                              className="mt-0.5 h-4 w-4 shrink-0 accent-[#8FC7F5]"
+                              className="mt-0.5 h-4 w-4 shrink-0 accent-summit-accent"
                             />
                             I have read and understood the information above and have indicated my
                             consent preferences. *

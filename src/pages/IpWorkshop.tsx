@@ -110,7 +110,7 @@ const IpWorkshop = () => {
   };
 
   const inputClasses =
-    "input-autofill-dark h-12 rounded-none border-white/20 bg-white/5 text-white placeholder:text-white/40 focus-visible:ring-0 focus-visible:border-[#8FC7F5]";
+    "input-autofill-dark h-12 rounded-none border-white/20 bg-white/5 text-white placeholder:text-white/40 focus-visible:ring-0 focus-visible:border-summit-accent";
 
   return (
     <div className="min-h-screen flex flex-col bg-[#002266] text-white font-sans">
@@ -140,7 +140,7 @@ const IpWorkshop = () => {
           <p className="text-center font-inter font-light text-sm md:text-base text-white/80 mb-0.5 leading-snug">
             Intellectual Property: From Disclosure to Protection — with Soody Tronson
           </p>
-          <p className="text-center font-inter font-light text-sm text-[#8FC7F5] mb-10">
+          <p className="text-center font-inter font-light text-sm text-summit-accent mb-10">
             Tuesday, December 15, 2026 · Stanford University
           </p>
 
@@ -155,7 +155,7 @@ const IpWorkshop = () => {
               </p>
               <Link
                 to="/agenda"
-                className="mt-8 inline-flex items-center gap-2 font-inter font-medium text-sm text-[#8FC7F5] hover:text-white transition-colors"
+                className="mt-8 inline-flex items-center gap-2 font-inter font-medium text-sm text-summit-accent hover:text-white transition-colors"
               >
                 View the full agenda
               </Link>
