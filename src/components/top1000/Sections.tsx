@@ -774,8 +774,7 @@ const speakers = [
     image: nicoFara,
     imageClass: "object-top",
     bio: [
-      "Nico Fara is a go-to-market executive and entrepreneur who helps founders of AI and technical B2B companies launch products, enter the U.S. market, and grow beyond founder-led sales. Through Product Market Pro, she helps teams decide which customers to pursue first, how to package and price their products, and how to communicate the value of complex technology to buyers.",
-      "Based in San Francisco, Nico brings a background in electrical engineering and firsthand experience building companies. She mentors founders through Start2 Group and has worked with the Canadian Technology Accelerator’s Agentic & Enterprise AI cohort on adapting their go-to-market strategies for U.S. buyers. She also leads hands-on working sessions for founders and hosts Why Growth Stops, a series in which investors and operators discuss what stalls startup growth and how founders can respond.",
+      "Nico Fara is a go-to-market executive and entrepreneur based in San Francisco. Through Product Market Pro, she helps companies bring a new product, service or market to customers: deciding which customers to pursue first, how to package and price an offer, and how to explain its value to the people who buy it. An electrical engineer by training, she worked at Power Integrations and Legrand North America and has co-founded companies of her own. She leads Go-to-Market Working Sessions for accelerators, chambers and government-funded programs, for founders and executives from early commercialization to established companies entering new markets, in sectors from healthcare to manufacturing and software. She also hosts Why Growth Stops, a series in which investors and operators discuss what stalls growth and how founders can respond.",
     ],
   },
   {
