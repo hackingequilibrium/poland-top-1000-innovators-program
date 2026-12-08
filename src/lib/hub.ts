@@ -14,6 +14,10 @@ export type HubAnnouncement = Database["public"]["Tables"]["hub_announcements"][
 export type HubProfile = { person: HubPerson; membership: HubMembership };
 export type HubDirectoryPerson = Database["public"]["Functions"]["hub_directory"]["Returns"][number];
 
+export function onboardingPrivacy(membership: Pick<HubMembership, "directory_opt_out">) {
+  return { directory: !membership.directory_opt_out, shareEmail: false, sharePhone: false };
+}
+
 export const HUB_ROLES = ["attendee", "speaker", "organizer", "investor", "mentor", "community guest", "partner"] as const;
 export const HUB_VERTICALS = ["Biomed & Life Sciences", "Energy & Sustainability", "Space & Aviation", "Dual-Use Technologies"] as const;
 export const HUB_OBJECTIVES = [

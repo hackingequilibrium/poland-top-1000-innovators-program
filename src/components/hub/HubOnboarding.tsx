@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { HUB_EVENT_SLUG, type HubProfile } from "@/lib/hub";
+import { HUB_EVENT_SLUG, onboardingPrivacy, type HubProfile } from "@/lib/hub";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -13,9 +13,10 @@ export function HubOnboarding({ profile, onComplete }: { profile: HubProfile; on
   const [firstName, setFirstName] = useState(profile.person.first_name);
   const [lastName, setLastName] = useState(profile.person.last_name);
   const [acknowledged, setAcknowledged] = useState(false);
-  const [directory, setDirectory] = useState(false);
-  const [shareEmail, setShareEmail] = useState(false);
-  const [sharePhone, setSharePhone] = useState(false);
+  const [defaults] = useState(() => onboardingPrivacy(profile.membership));
+  const [directory, setDirectory] = useState(defaults.directory);
+  const [shareEmail, setShareEmail] = useState(defaults.shareEmail);
+  const [sharePhone, setSharePhone] = useState(defaults.sharePhone);
   const [saving, setSaving] = useState(false);
 
   const submit = async (event: React.FormEvent) => {
@@ -51,7 +52,7 @@ export function HubOnboarding({ profile, onComplete }: { profile: HubProfile; on
           <div><Label>Verified sign-in email</Label><p className="mt-2 text-sm text-hub-muted">{profile.person.email}</p></div>
           <section className="space-y-4 rounded-2xl border border-hub-border bg-hub-raised p-5" aria-labelledby="privacy-title">
             <div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-hub-success" /><h2 id="privacy-title" className="font-display text-lg font-semibold">Your privacy choices</h2></div>
-            <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed"><Checkbox checked={directory} onCheckedChange={(checked) => setDirectory(checked === true)} className="mt-0.5 border-hub-border data-[state=checked]:bg-hub-accent data-[state=checked]:text-hub-foreground" /><span><strong>Appear in the participant directory.</strong><span className="mt-1 block text-hub-muted">Other approved participants can find your professional profile, expertise and public sessions. Hidden by default.</span></span></label>
+            <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed"><Checkbox checked={directory} onCheckedChange={(checked) => setDirectory(checked === true)} className="mt-0.5 border-hub-border data-[state=checked]:bg-hub-accent data-[state=checked]:text-hub-foreground" /><span><strong>Appear in the participant directory.</strong><span className="mt-1 block text-hub-muted">Other approved participants can find your professional profile, expertise and public sessions. Uncheck to stay hidden, or change this later in Profile.</span></span></label>
             <label className="flex cursor-pointer items-start gap-3 text-sm"><Checkbox checked={shareEmail} onCheckedChange={(checked) => setShareEmail(checked === true)} className="mt-0.5 border-hub-border data-[state=checked]:bg-hub-accent data-[state=checked]:text-hub-foreground" /><span>Share my email with visible participants</span></label>
             <label className="flex cursor-pointer items-start gap-3 text-sm"><Checkbox checked={sharePhone} onCheckedChange={(checked) => setSharePhone(checked === true)} className="mt-0.5 border-hub-border data-[state=checked]:bg-hub-accent data-[state=checked]:text-hub-foreground" /><span>Share my phone number with visible participants</span></label>
           </section>

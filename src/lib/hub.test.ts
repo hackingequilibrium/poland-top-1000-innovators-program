@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, profileCompleteness, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
+import { buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
 import { assignmentCsvRows, participantCsvRows } from "./hubCsv";
 import { HUB_REVIEW_TIME } from "./hubAccess";
 
@@ -86,4 +86,18 @@ test("Restricted session rule never blocks ordinary plenaries for community gues
 
 test("Join requests promise an email decision within 24 hours", () => {
   assert.equal(HUB_REVIEW_TIME, "24 hours");
+});
+
+test("New participant onboarding pre-checks directory visibility", () => {
+  assert.equal(onboardingPrivacy({ directory_opt_out: false }).directory, true);
+});
+
+test("Onboarding keeps email and phone sharing off by default", () => {
+  const defaults = onboardingPrivacy({ directory_opt_out: false });
+  assert.equal(defaults.shareEmail, false);
+  assert.equal(defaults.sharePhone, false);
+});
+
+test("Onboarding preserves an explicit directory opt-out", () => {
+  assert.equal(onboardingPrivacy({ directory_opt_out: true }).directory, false);
 });
