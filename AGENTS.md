@@ -14,7 +14,7 @@
 - Hub "Request to join" lives in the admin-only `hub_join_requests` table (one row per event and lowercased email); visitors submit only through `hub_submit_join_request`, and admins approve or decline through RPCs, so the public form can neither read the participant list nor flood it from one address.
 - Hub sign-in, inbox and request screens take the support email, link lifetime, review time and participation options from `src/lib/hubAccess.ts`, so that wording changes in one place.
 - Initialize onboarding privacy through `onboardingPrivacy` in the Hub logic module, without changing stored memberships or Profile initialization, so defaults are testable and existing choices remain intact.
-- Store Hub profile uploads in private `hub-photos` under the authenticated user's UUID; persist stable authenticated object URLs and render short-lived signed URLs through HubPhoto, so directory privacy is enforced and saved references never expire.
+- Keep Hub uploads private in `hub-photos` under user UUIDs; store stable object URLs and render one-hour signed links via HubPhoto's session cache, cleared on sign-out, so reloads reuse photos without public storage.
 
 - Scope the light participant workspace theme to `.hub-light` in HubShell and its dialogs; public access screens retain their separate theme so workspace changes do not alter sign-in.
 

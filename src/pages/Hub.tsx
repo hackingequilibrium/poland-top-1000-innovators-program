@@ -16,6 +16,7 @@ import { HubProfile } from "@/components/hub/HubProfile";
 import { Button } from "@/components/ui/button";
 import polsvLogo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
 import { useHubUnsavedChanges } from "@/hooks/useHubUnsavedChanges";
+import { hubPhotoCache } from "@/lib/hubPhotoCache";
 
 export default function Hub() {
   const [status, setStatus] = useState<"loading" | "login" | "ready" | "error">("loading");
@@ -94,7 +95,7 @@ export default function Hub() {
   useEffect(() => {
     void load();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") { setProfile(null); setStatus("login"); }
+      if (event === "SIGNED_OUT") { hubPhotoCache.clear(); setProfile(null); setStatus("login"); }
       if (event === "SIGNED_IN") window.setTimeout(() => void load(), 0);
     });
     return () => subscription.unsubscribe();

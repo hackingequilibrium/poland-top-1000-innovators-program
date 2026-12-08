@@ -71,3 +71,5 @@
 
 - [x] Unify public website and speaker generator light-blue accents with the Agenda reference.
 - [x] Verify consistent colors across public pages and both generator previews and PNG exports.
+- [x] Reuse private Hub photo links for one hour across reloads, deduplicate signing requests and clear cached links on sign-out.
+- [x] Verify photo reloads in the signed-in Hub and run photo-cache regression tests.
