@@ -53,7 +53,7 @@ export function profileCompleteness(person: Pick<HubPerson, "title" | "affiliati
 }
 
 export const dayNumber = (dayId: string) => Number(dayId.replace("day-", ""));
-export const DAY_DATES: Record<number, string> = { 1: "2026-12-14", 2: "2026-12-15", 3: "2026-12-16", 4: "2026-12-17" };
+export const DAY_DATES: Record<number, string> = { 0: "2026-12-13", 1: "2026-12-14", 2: "2026-12-15", 3: "2026-12-16", 4: "2026-12-17" };
 
 export const WORKSHOP_BLOCKS_BY_SESSION: Record<string, string> = {
   "1|Parallel Workshops – 1A": "D1-WORKSHOP-1A",
@@ -101,6 +101,29 @@ export function sessionEndTimestamp(day: number, time: string) {
   return new Date(`${DAY_DATES[day]}T${hours}:${mins}:00-08:00`).getTime();
 }
 
+/** The evening before the summit: Hub-only, so it stays out of the public program and needs no pass day of its own. */
+export const PRE_SUMMIT_DAY_NUMBER = 0;
+export const PRE_SUMMIT_DAY: AgendaDay = {
+  id: "day-0",
+  day: "Pre-Summit",
+  date: "Sunday, December 13",
+  venue: "Marriott Hotel, San Ramon Conference Room, second floor",
+  theme: "Pre-Summit Welcome Reception",
+  sessions: [{
+    time: "5:30–7:00 PM",
+    title: "Badge Pickup & Welcome Reception",
+    subtitle: "Join us for a drink, collect your Summit badge and conference materials, and connect with fellow participants before the Summit begins.",
+    details: [],
+  }],
+};
+
+/** Everyone with a pass for a main summit day (Mon–Wed) is welcome; Community Day-only guests are not shown it. */
+export const seesPreSummitDay = (accessDays: number[]) => accessDays.some((day) => day >= 1 && day <= 3);
+
+/** The days a participant can open in their agenda, in order, including the pre-summit evening when it applies. */
+export const agendaDayNumbers = (accessDays: number[]) =>
+  [...(seesPreSummitDay(accessDays) ? [PRE_SUMMIT_DAY_NUMBER] : []), ...[...accessDays].sort((a, b) => a - b)];
+
 export function isRestrictedForCommunityGuest(session: AgendaSession) {
   return session.title.includes("TTO") || session.title === "Investor Meeting Requests & Closing Remarks";
 }
@@ -135,6 +158,11 @@ export function buildMyAgenda(
 ): HubAgendaItem[] {
   const name = fullName(profile.person);
   const items: HubAgendaItem[] = [];
+  if (seesPreSummitDay(profile.membership.access_days)) {
+    for (const session of PRE_SUMMIT_DAY.sessions) {
+      items.push({ key: `${PRE_SUMMIT_DAY.id}-${session.time}-${session.title}`, day: PRE_SUMMIT_DAY, dayNumber: PRE_SUMMIT_DAY_NUMBER, session, blockKey: null, role: null });
+    }
+  }
   for (const day of agendaDays) {
     const number = dayNumber(day.id);
     if (!profile.membership.access_days.includes(number)) continue;

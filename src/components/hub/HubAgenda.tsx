@@ -1,22 +1,22 @@
 import { useState } from "react";
 import { CalendarCheck } from "lucide-react";
 import { agendaDays, agendaPhotos } from "@/data/agenda2026";
-import { currentOrNextDay, type HubAgendaItem, type HubProfile } from "@/lib/hub";
+import { agendaDayNumbers, currentOrNextDay, DAY_DATES, PRE_SUMMIT_DAY, type HubAgendaItem, type HubProfile } from "@/lib/hub";
 import { Button } from "@/components/ui/button";
 
 const startLabel = (time: string) => time.split("–")[0].replace(/\s*(AM|PM)$/, "");
 
 export function HubAgenda({ profile, myItems }: { profile: HubProfile; myItems: HubAgendaItem[] }) {
-  const [selectedDay, setSelectedDay] = useState(currentOrNextDay(profile.membership.access_days));
-  const day = agendaDays.find((candidate) => candidate.id === `day-${selectedDay}`);
+  const days = agendaDayNumbers(profile.membership.access_days);
+  const [selectedDay, setSelectedDay] = useState(currentOrNextDay(days));
+  const day = [PRE_SUMMIT_DAY, ...agendaDays].find((candidate) => candidate.id === `day-${selectedDay}`);
   const items = myItems.filter((item) => item.dayNumber === selectedDay);
-  const days = [...profile.membership.access_days].sort();
 
   return (
     <div>
       <h1 className="font-display text-3xl font-extrabold sm:text-4xl">My agenda</h1>
       {days.length > 1 && <div className="mt-5 grid gap-2" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }} role="group" aria-label="Select summit day">
-        {days.map((number) => <Button key={number} variant="ghost" onClick={() => setSelectedDay(number)} aria-pressed={selectedDay === number} className={`h-20 flex-col gap-1 rounded-xl border font-medium ${selectedDay === number ? "border-hub-foreground bg-hub-foreground text-primary-foreground hover:bg-hub-foreground hover:text-primary-foreground" : "border-hub-border bg-hub-surface text-hub-muted hover:bg-hub-raised hover:text-hub-foreground"}`}><span className="text-xs">{["Mon", "Tue", "Wed", "Thu"][number - 1]}</span><span className="text-xl font-extrabold">{13 + number}</span></Button>)}
+        {days.map((number) => <Button key={number} variant="ghost" onClick={() => setSelectedDay(number)} aria-pressed={selectedDay === number} className={`h-20 flex-col gap-1 rounded-xl border font-medium ${selectedDay === number ? "border-hub-foreground bg-hub-foreground text-primary-foreground hover:bg-hub-foreground hover:text-primary-foreground" : "border-hub-border bg-hub-surface text-hub-muted hover:bg-hub-raised hover:text-hub-foreground"}`}><span className="text-xs">{new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(Date.parse(`${DAY_DATES[number]}T00:00:00Z`))}</span><span className="text-xl font-extrabold">{Number(DAY_DATES[number].slice(8))}</span></Button>)}
       </div>}
       {day && <section className="mt-6 border-t border-hub-border pt-5"><p className="text-sm font-bold text-hub-accent">{days.length === 1 ? `${day.date} · ` : ""}{day.theme}</p><p className="mt-1 text-sm leading-relaxed text-hub-muted">{day.venue}</p></section>}
 

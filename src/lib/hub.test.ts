@@ -154,3 +154,12 @@ test("a person added by hand needs a name, a new valid email, a type and a day",
   assert.equal(newParticipantProblem({ ...ok, roles: [] }, []), "Choose at least one type.");
   assert.equal(newParticipantProblem({ ...ok, days: [] }, []), "Choose at least one access day.");
 });
+
+test("The Sunday welcome reception opens the agenda of main-day participants, not of Community Day-only guests", () => {
+  const items = buildMyAgenda(profile(["attendee"], [1, 2]), [], [], []);
+  assert.equal(items[0].dayNumber, 0);
+  assert.equal(items[0].session.time, "5:30–7:00 PM");
+  assert.equal(items[0].day.date, "Sunday, December 13");
+  assert.equal(sessionStartTimestamp(0, items[0].session.time), Date.parse("2026-12-13T17:30:00-08:00"));
+  assert.ok(buildMyAgenda(profile(["community guest"], [4]), [], [], []).every((item) => item.dayNumber === 4));
+});
