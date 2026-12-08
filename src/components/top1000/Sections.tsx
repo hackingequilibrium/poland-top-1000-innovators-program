@@ -601,6 +601,7 @@ const speakers = [
     ],
   },
   {
+    id: "dominik-j-schmidt",
     name: "Dominik J. Schmidt",
     role: "CEO, Translarity | Former CTO, Intel Foundry | Semiconductor Entrepreneur",
     image: dominikSchmidt,
