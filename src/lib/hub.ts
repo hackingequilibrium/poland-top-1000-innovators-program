@@ -1,5 +1,5 @@
 import type { Database } from "@/integrations/supabase/types";
-import { agendaDays, isHiddenSession, type AgendaDay, type AgendaSession } from "@/data/agenda2026";
+import { agendaDays, isHiddenSession, type AgendaDay, type AgendaSession, type AgendaTrack } from "@/data/agenda2026";
 
 export const HUB_EVENT_SLUG = "summit-ii-2026";
 export const HUB_EVENT_ID = "10000000-0000-4000-8000-000000002026";
@@ -102,6 +102,8 @@ export function canAccessSession(session: AgendaSession, roles: string[]) {
   return !(roles.includes("community guest") && !roles.some((role) => ["organizer", "partner"].includes(role)) && isRestrictedForCommunityGuest(session));
 }
 
+export type HubAgendaRole = "speaking" | "facilitating";
+
 export type HubAgendaItem = {
   key: string;
   day: AgendaDay;
@@ -110,11 +112,14 @@ export type HubAgendaItem = {
   blockKey: string | null;
   assignment?: HubAssignment;
   group?: HubWorkshopGroup;
+  // The workshop this person leads in a workshop block.
+  track?: AgendaTrack;
   assignmentPending?: boolean;
-  speaking: boolean;
-  overlap: boolean;
+  role: HubAgendaRole | null;
 };
 
+// One agenda per person: every plenary on their days, and in each workshop block only
+// the workshop they lead, their assigned group, or a "Group pending" slot. Never other groups.
 export function buildMyAgenda(
   profile: HubProfile,
   assignments: HubAssignment[],
@@ -129,43 +134,30 @@ export function buildMyAgenda(
     for (const session of day.sessions) {
       if (isHiddenSession(day.id, session) || !canAccessSession(session, profile.membership.roles)) continue;
       const blockKey = sessionBlockKey(number, session);
-      const speaking = session.details.includes(name) || Boolean(session.tracks?.some((track) => track.details?.includes(name)));
-      if (blockKey) {
-        const block = blocks.find((candidate) => candidate.block_key === blockKey);
-        const assigned = block ? assignments.filter((assignment) => assignment.block_id === block.id) : [];
-        if (assigned.length === 0) {
-          items.push({ key: `${day.id}-${session.time}-${session.title}`, day, dayNumber: number, session, blockKey, assignmentPending: true, speaking, overlap: false });
-        } else {
-          for (const assignment of assigned) {
-            items.push({
-              key: assignment.id,
-              day,
-              dayNumber: number,
-              session,
-              blockKey,
-              assignment,
-              group: groups.find((group) => group.id === assignment.group_id),
-              speaking,
-              overlap: false,
-            });
-          }
-        }
-      } else {
-        items.push({ key: `${day.id}-${session.time}-${session.title}`, day, dayNumber: number, session, blockKey, speaking, overlap: false });
+      const base = { day, dayNumber: number, session, blockKey };
+      const key = `${day.id}-${session.time}-${session.title}`;
+      const ledTracks = (session.tracks ?? []).filter((track) => track.details?.includes(name));
+      if (!blockKey && !session.tracks?.length) {
+        items.push({ ...base, key, role: session.details.includes(name) ? "speaking" : null });
+        continue;
+      }
+      if (ledTracks.length > 0 || session.details.includes(name)) {
+        if (ledTracks.length === 0) items.push({ ...base, key, role: "facilitating" });
+        for (const track of ledTracks) items.push({ ...base, key: `${key}-${track.title}`, track, role: "facilitating" });
+        continue;
+      }
+      const block = blocks.find((candidate) => candidate.block_key === blockKey);
+      const assigned = block ? assignments.filter((assignment) => assignment.block_id === block.id) : [];
+      if (assigned.length === 0) {
+        items.push({ ...base, key, assignmentPending: true, role: null });
+        continue;
+      }
+      for (const assignment of assigned) {
+        items.push({ ...base, key: assignment.id, assignment, group: groups.find((group) => group.id === assignment.group_id), role: null });
       }
     }
   }
-  return items.map((item, index) => ({
-    ...item,
-    overlap: items.some((other, otherIndex) => {
-      if (otherIndex === index || other.dayNumber !== item.dayNumber) return false;
-      const start = sessionStartTimestamp(item.dayNumber, item.session.time);
-      const end = sessionEndTimestamp(item.dayNumber, item.session.time);
-      const otherStart = sessionStartTimestamp(other.dayNumber, other.session.time);
-      const otherEnd = sessionEndTimestamp(other.dayNumber, other.session.time);
-      return start !== null && end !== null && otherStart !== null && otherEnd !== null && start < otherEnd && otherStart < end;
-    }),
-  }));
+  return items;
 }
 
 export function nextAgendaItem(items: HubAgendaItem[], now = Date.now()) {

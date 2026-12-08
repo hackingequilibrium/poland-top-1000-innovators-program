@@ -17,3 +17,5 @@
 - Store Hub profile uploads in private `hub-photos` under the authenticated user's UUID; persist stable authenticated object URLs and render short-lived signed URLs through HubPhoto, so directory privacy is enforced and saved references never expire.
 
 - Scope the light participant workspace theme to `.hub-light` in HubShell and its dialogs; public access screens retain their separate theme so workspace changes do not alter sign-in.
+
+- The Hub agenda is one personal list built by `buildMyAgenda`; workshop group rows are readable only by their assignees (RLS) plus admins, so other groups' details never reach a participant's device.

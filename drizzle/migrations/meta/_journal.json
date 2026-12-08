@@ -127,6 +127,13 @@
       "when": 1796701105343,
       "tag": "0017_hub_private_profile_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796703314820,
+      "tag": "0018_hub_groups_own_only",
+      "breakpoints": true
     }
   ]
 }

@@ -50,3 +50,4 @@
 - [x] Add and verify Hub profile photo upload, replacement and removal with private storage.
 
 - [x] Match Hub Home, Agenda and People to the supplied light desktop/mobile designs and verify signed-in navigation.
+- [x] Replace the Hub Mine/Full agenda with one personal agenda; restrict workshop group details to assignees.

@@ -101,3 +101,38 @@ test("Onboarding keeps email and phone sharing off by default", () => {
 test("Onboarding preserves an explicit directory opt-out", () => {
   assert.equal(onboardingPrivacy({ directory_opt_out: true }).directory, false);
 });
+
+test("A workshop block never exposes other groups: unassigned people get one pending slot", () => {
+  const items = buildMyAgenda(profile(["attendee"], [1, 2, 3]), [], [], []);
+  const workshops = items.filter((item) => item.blockKey);
+  assert.equal(workshops.length, 7);
+  assert.ok(workshops.every((item) => item.assignmentPending && !item.group && !item.track));
+});
+
+test("An assigned participant sees only their own group in that block", () => {
+  const blocks = [{ id: "block-2a", block_key: "D2-WORKSHOP-2A" }] as HubWorkshopBlock[];
+  const groups = [{ id: "group-b", block_id: "block-2a", title: "Group B" }] as HubWorkshopGroup[];
+  const assignments = [{ id: "assignment-1", block_id: "block-2a", group_id: "group-b" }] as HubAssignment[];
+  const inBlock = buildMyAgenda(profile(["attendee"], [2]), assignments, groups, blocks).filter((item) => item.blockKey === "D2-WORKSHOP-2A");
+  assert.equal(inBlock.length, 1);
+  assert.equal(inBlock[0].group?.title, "Group B");
+});
+
+test("A Community Day guest sees only 17 December", () => {
+  const items = buildMyAgenda(profile(["community guest"], [4]), [], [], []);
+  assert.ok(items.length > 0);
+  assert.ok(items.every((item) => item.day.date.includes("December 17")));
+});
+
+test("Speakers and workshop leaders get their role marked on their own sessions", () => {
+  const nico = profile(["speaker"], [1]);
+  nico.person.first_name = "Nico"; nico.person.last_name = "Fara";
+  const led = buildMyAgenda(nico, [], [], []).filter((item) => item.blockKey === "D1-WORKSHOP-1A");
+  assert.equal(led.length, 1);
+  assert.equal(led[0].role, "facilitating");
+  assert.equal(led[0].track?.title, "Commercialization: From Technology to Market Opportunity");
+  const piotr = profile(["speaker"], [1]);
+  piotr.person.first_name = "Piotr D."; piotr.person.last_name = "Moncarz";
+  assert.equal(buildMyAgenda(piotr, [], [], []).find((item) => item.session.title === "Summit Opening")?.role, "speaking");
+  assert.ok(buildMyAgenda(profile(["attendee"], [1]), [], [], []).every((item) => item.role === null));
+});
