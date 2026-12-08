@@ -57,4 +57,4 @@ const labelStyle = { color: '#55575d' }
 const valueStyle = { color: '#0F1435', fontWeight: 600 }
 const button = { backgroundColor: '#0F1435', color: '#ffffff', fontSize: '15px', fontWeight: 600, padding: '12px 22px', borderRadius: '10px', textDecoration: 'none' }
 const hr = { borderColor: '#E3E8F0', margin: '24px 0' }
-const footer = { color: '#8a8d94', fontSize: '12px' }
+const footer = { color: '#55575d', fontSize: '12px' }

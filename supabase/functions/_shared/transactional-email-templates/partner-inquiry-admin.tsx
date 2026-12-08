@@ -128,4 +128,4 @@ const row = { fontSize: '14px', lineHeight: '20px', margin: '0 0 6px' }
 const labelStyle = { color: '#55575d' }
 const valueStyle = { color: '#0A1A3F', fontWeight: 500 }
 const hr = { borderColor: '#E3E8F0', margin: '24px 0' }
-const footer = { color: '#8a8d94', fontSize: '12px' }
+const footer = { color: '#55575d', fontSize: '12px' }

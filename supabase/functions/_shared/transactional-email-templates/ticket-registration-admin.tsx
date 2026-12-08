@@ -88,4 +88,4 @@ const p = { color: '#55575d', fontSize: '15px', lineHeight: '22px' }
 const card = { backgroundColor: '#F4F7FC', borderLeft: '3px solid #8FC7F5', padding: '14px 18px', margin: '14px 0' }
 const title = { color: '#002266', fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' as const, margin: '0 0 8px' }
 const row = { color: '#0A1A3F', fontSize: '14px', lineHeight: '20px', margin: '0 0 4px' }
-const footer = { color: '#8a8d94', fontSize: '12px' }
+const footer = { color: '#55575d', fontSize: '12px' }
