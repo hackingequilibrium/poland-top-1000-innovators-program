@@ -138,6 +138,20 @@ export const seesPreSummitDay = (accessDays: number[]) => accessDays.some((day) 
 export const agendaDayNumbers = (accessDays: number[]) =>
   [...(seesPreSummitDay(accessDays) ? [PRE_SUMMIT_DAY_NUMBER] : []), ...[...accessDays].sort((a, b) => a - b)];
 
+export type HubLogisticsRow = { kind: "bus" | "break" | "lunch"; title: string; detail: string };
+
+/** Buses, breaks and lunch are logistics, shown in the Hub agenda as slim rows instead of session cards; null for everything else. */
+export function logisticsRow(session: AgendaSession): HubLogisticsRow | null {
+  if (session.transport) {
+    const parts = session.title.match(/^(Return bus|Bus) departs (.+) for (.+)$/);
+    return parts ? { kind: "bus", title: `${parts[1]} to ${parts[3]}`, detail: `from ${parts[2]}` } : { kind: "bus", title: session.title, detail: "" };
+  }
+  const kind = /\blunch\b/i.test(session.title) ? "lunch" : /\bbreak\b/i.test(session.title) ? "break" : null;
+  if (!kind) return null;
+  const end = session.time.split("–")[1]?.trim();
+  return { kind, title: session.title, detail: end ? `until ${end}` : "" };
+}
+
 export function isRestrictedForCommunityGuest(session: AgendaSession) {
   return session.title.includes("TTO") || session.title === "Investor Meeting Requests & Closing Remarks";
 }

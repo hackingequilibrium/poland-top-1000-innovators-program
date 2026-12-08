@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newParticipantProblem, nextRoles, buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionEndTimestamp, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
+import { newParticipantProblem, nextRoles, buildMyAgenda, canAccessSession, logisticsRow, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionEndTimestamp, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
 import { assignmentCsvRows, participantCsvRows } from "./hubCsv";
 import { HUB_REVIEW_TIME } from "./hubAccess";
 
@@ -172,4 +172,13 @@ test("Each summit day starts and ends with its bus departure", () => {
   assert.deepEqual(times(4), ["7:30 AM", "6:00 PM"]);
   assert.equal(sessionStartTimestamp(3, "7:15 AM"), Date.parse("2026-12-16T07:15:00-08:00"));
   assert.equal(sessionEndTimestamp(2, "8:30 PM"), Date.parse("2026-12-15T20:30:00-08:00"));
+});
+
+test("Buses, breaks and lunch are logistics rows; sessions are not", () => {
+  assert.deepEqual(logisticsRow({ time: "7:30 AM", title: "Bus departs San Francisco Airport Marriott Waterfront for UCSF", details: [], transport: true }), { kind: "bus", title: "Bus to UCSF", detail: "from San Francisco Airport Marriott Waterfront" });
+  assert.deepEqual(logisticsRow({ time: "10:10–10:30 AM", title: "Coffee Break", details: [] }), { kind: "break", title: "Coffee Break", detail: "until 10:30 AM" });
+  assert.equal(logisticsRow({ time: "11:55 AM–1:00 PM", title: "Networking Lunch", details: [] })?.kind, "lunch");
+  assert.equal(logisticsRow({ time: "2:25–2:40 PM", title: "Break at the Poster Boards", details: [] })?.kind, "break");
+  assert.equal(logisticsRow({ time: "8:00–9:00 AM", title: "Registration and Networking", details: [] }), null);
+  assert.equal(logisticsRow({ time: "2:45–4:00 PM", title: "Breakout: PolSV Session with the Polish TTOs", details: [] }), null);
 });

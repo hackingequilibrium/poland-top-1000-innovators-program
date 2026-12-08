@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { CalendarCheck } from "lucide-react";
+import { Bus, CalendarCheck, Coffee, Utensils } from "lucide-react";
 import { agendaDays, agendaPhotos } from "@/data/agenda2026";
-import { agendaDayNumbers, currentOrNextDay, DAY_DATES, PRE_SUMMIT_DAY, type HubAgendaItem, type HubProfile } from "@/lib/hub";
+import { agendaDayNumbers, currentOrNextDay, DAY_DATES, logisticsRow, PRE_SUMMIT_DAY, type HubAgendaItem, type HubProfile } from "@/lib/hub";
 import { Button } from "@/components/ui/button";
 
+const LOGISTICS_ICONS = { bus: Bus, break: Coffee, lunch: Utensils };
 const startLabel = (time: string) => time.split("–")[0].replace(/\s*(AM|PM)$/, "");
 
 export function HubAgenda({ profile, myItems }: { profile: HubProfile; myItems: HubAgendaItem[] }) {
@@ -23,6 +24,19 @@ export function HubAgenda({ profile, myItems }: { profile: HubProfile; myItems: 
       <div className="mt-6 space-y-4">
         {items.map((item) => {
           const names = item.track?.details ?? (item.group ? [] : item.session.hideSpeakers ? [] : item.session.details);
+          const logistics = logisticsRow(item.session);
+          if (logistics) {
+            const Icon = LOGISTICS_ICONS[logistics.kind];
+            return (
+              <article key={item.key} className="grid grid-cols-[50px_1fr] items-center gap-3 sm:grid-cols-[80px_1fr]">
+                <div className="text-sm font-semibold text-hub-muted">{startLabel(item.session.time)}</div>
+                <div className="flex min-w-0 items-start gap-3 rounded-xl bg-hub-raised px-4 py-3 sm:px-5">
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--hub-action))]" aria-hidden="true" />
+                  <h2 className="min-w-0 text-sm leading-snug"><span className="font-bold">{logistics.title}</span>{logistics.detail && <span className="text-hub-muted"> · {logistics.detail}</span>}</h2>
+                </div>
+              </article>
+            );
+          }
           return (
             <article key={item.key} className="grid grid-cols-[50px_1fr] gap-3 sm:grid-cols-[80px_1fr]">
               <div className="pt-5 text-sm font-extrabold">{startLabel(item.session.time)}</div>

@@ -38,3 +38,4 @@
 - The pre-summit evening is a Hub-only day 0 (`PRE_SUMMIT_DAY` in `src/lib/hub.ts`) added by `buildMyAgenda` and `agendaDayNumbers`, not an access day or a public agenda day, so passes, the public program and Home's "Your first day" stay unchanged.
 - A Hub update is pinned on Home through `hub_announcements.pinned_until`; `pinnedUpdates` in `src/lib/hubUpdates.ts` decides what is still pinned, and Home excludes pinned ones from the "new update" banner so nothing shows twice.
 - Bus departures are single-time rows flagged `transport` in `agendaDays`, shared by the public agenda and the Hub; `sessionStartTimestamp`/`sessionEndTimestamp` accept a single time, and Home's "Your first day" skips transport rows, so shuttle times never replace the opening session.
+- Which Hub agenda rows are logistics (buses, breaks, lunch) and their short wording come from `logisticsRow` in `src/lib/hub.ts`; HubAgenda renders those as slim rows, and the public agenda is unaffected.
