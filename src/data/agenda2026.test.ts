@@ -73,15 +73,10 @@ test('Confirmed speakers includes Lamia Youseff with her Day 4 panel', () => {
   assert.ok(lamia.sessions.some(session => session.dayId === 'day-4' && session.title === 'Panel: Demystifying Angel and VC Funding'));
 });
 
-test('Anik Bose joins the Day 4 VC funding panel and confirmed roster', () => {
-  const day = agendaDays.find(day => day.id === 'day-4');
-  assert.ok(day);
-  const panel = day.sessions.find(session => session.title === 'Panel: Demystifying Angel and VC Funding');
-  assert.ok(panel);
-  assert.ok(panel.details.includes('Anik Bose'));
-  const anik = confirmedSpeakers().find(speaker => speaker.name === 'Anik Bose');
-  assert.ok(anik);
-  assert.ok(anik.sessions.some(session => session.dayId === 'day-4' && session.title === panel.title));
+test('Anik Bose is no longer on the Day 4 VC funding panel or the confirmed roster', () => {
+  const panel = agendaDays.find(day => day.id === 'day-4')!.sessions.find(session => session.title === 'Panel: Demystifying Angel and VC Funding')!;
+  assert.deepEqual(panel.details, ['Hamid Farzaneh', 'Lamia Youseff', 'Agata Mroczkowska', 'John Ricci']);
+  assert.equal(confirmedSpeakers().some(speaker => speaker.name === 'Anik Bose'), false);
 });
 
 test('John Ricci joins the Day 4 Demystifying Angel and VC Funding panel and confirmed roster', () => {

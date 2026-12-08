@@ -193,3 +193,14 @@ export function safeHubUrl(value: string) {
     return null;
   }
 }
+
+/** Why a person typed in by an organizer cannot be added yet, or null when they can. */
+export function newParticipantProblem(input: { firstName: string; lastName: string; email: string; roles: string[]; days: number[] }, existingEmails: string[]) {
+  const email = input.email.trim().toLowerCase();
+  if (!input.firstName.trim() || !input.lastName.trim()) return "First and last name are required.";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return "Enter a valid email address.";
+  if (existingEmails.some((existing) => existing.trim().toLowerCase() === email)) return "Someone with this email is already in the Hub.";
+  if (!input.roles.length) return "Choose at least one type.";
+  if (!input.days.length) return "Choose at least one access day.";
+  return null;
+}

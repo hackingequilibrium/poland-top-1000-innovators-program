@@ -31,3 +31,4 @@
 - `/hub/agenda|updates|profile` are entry links Hub.tsx turns into views, so updates and emails can link to a Hub screen.
 - Hub update types (labels, descriptions, default priority, "General is never important") are defined once in `HUB_UPDATE_CATEGORIES` in `src/lib/hubUpdates.ts`, with icons in `src/components/hub/updateIcons.ts`, so the Hub list and the admin form cannot drift; the database check constraint lists the same ids.
 - Speaker emails for a Hub schedule change go through the admin-only `hub-schedule-change-email` function, which claims `speakers_emailed_at` before sending so retries never email twice; who is a session's speaker is decided by `speakerEmailRecipients` in `src/lib/hubUpdates.ts`.
+- Manually added Hub participants are validated by `newParticipantProblem` in `src/lib/hub.ts` (name, new valid email, at least one type and day) and created uninvited, so adding by hand never sends email and the rules stay testable.

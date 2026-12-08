@@ -89,7 +89,6 @@ import billBurnettAsset from "@/assets/bill-burnett.png.asset.json";
 import dioneRossiterAsset from "@/assets/dione-rossiter.png.asset.json";
 import alexMocarskiAsset from "@/assets/alex-mocarski.png.asset.json";
 import tomaszZawistowskiAsset from "@/assets/tomasz-zawistowski.png.asset.json";
-import anikBoseAsset from "@/assets/anik-bose.png.asset.json";
 import johnRicciAsset from "@/assets/john-ricci.png.asset.json";
 import cyrylKozaczewskiAsset from "@/assets/cyryl-kozaczewski-portrait.png.asset.json";
 
@@ -975,18 +974,6 @@ const speakers = [
       "Dr. Tomasz Zawistowski is a space technology expert and mechanical engineer serving as Deputy Director for Technology Development at the Space Research Centre of the Polish Academy of Sciences (CBK PAN).",
       "His professional experience encompasses satellite technology, space instrumentation, and the development of engineering solutions for scientific space missions. He has contributed to several national and international space projects, including the BRITE-PL satellite constellation (Heweliusz), EagleEye, Hypersat, the CaSSIS imaging system for the ExoMars mission, and the HYDRA instrument.",
       "He holds an MSc in Mechanical Engineering from Gdańsk University of Technology and a PhD in Mechanics from the Polish Academy of Sciences.",
-    ],
-  },
-  {
-    id: "anik-bose",
-    name: "Anik Bose",
-    role: "Managing Partner, Benhamou Global Ventures (BGV) | Founder, Enterprise AI Governance Group (EAIGG)",
-    image: anikBoseAsset.url,
-    imageClass: "object-center",
-    bio: [
-      "Anik Bose is a Silicon Valley venture capitalist and enterprise AI transformation expert with over two decades of experience in technology investing and business transformation. As Managing Partner at Benhamou Global Ventures (BGV), he invests in enterprise technology companies and works closely with founders and boards on growth strategies, strategic partnerships, and exits.",
-      "He is the founder of the Enterprise AI Governance Group (EAIGG), an initiative helping CEOs and boards translate AI strategy into practical implementation, with a focus on governance, organizational transformation, and measurable business value.",
-      "Anik is also the co-author of the forthcoming book Enterprise 5.0: Turn Intelligence into Your Competitive Advantage (Wiley), which provides a practical framework for building AI-native enterprises, redesigning workflows, and turning artificial intelligence into sustainable competitive advantage.",
     ],
   },
   {

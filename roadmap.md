@@ -61,3 +61,5 @@
 - [x] Hub Home (before the summit) and Updates redesign: countdown line, one-line update banner, Get ready progress, people cards, first-day card, grouped Updates with type icons and count badge.
 - [x] Six Hub announcement types with their own icons and a separate Important switch (Hub list and admin form).
 - [x] Email the speakers of a session when a Schedule change about that session is published (everyone else sees it in the Hub only).
+
+

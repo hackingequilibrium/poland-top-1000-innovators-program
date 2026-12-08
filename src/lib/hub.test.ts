@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nextRoles, buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
+import { newParticipantProblem, nextRoles, buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
 import { assignmentCsvRows, participantCsvRows } from "./hubCsv";
 import { HUB_REVIEW_TIME } from "./hubAccess";
 
@@ -143,4 +143,14 @@ test("participant types can be combined, and nobody is left without one", () => 
   assert.deepEqual(nextRoles(["attendee", "speaker"], "attendee", false), ["speaker"]);
   assert.equal(nextRoles(["organizer"], "organizer", false), null);
   assert.equal(nextRoles(["organizer"], "mentor", false), null);
+});
+
+test("a person added by hand needs a name, a new valid email, a type and a day", () => {
+  const ok = { firstName: "Anna", lastName: "Nowak", email: "Anna@Example.com", roles: ["attendee"], days: [1] };
+  assert.equal(newParticipantProblem(ok, ["other@example.com"]), null);
+  assert.equal(newParticipantProblem(ok, ["anna@example.com "]), "Someone with this email is already in the Hub.");
+  assert.equal(newParticipantProblem({ ...ok, lastName: " " }, []), "First and last name are required.");
+  assert.equal(newParticipantProblem({ ...ok, email: "anna" }, []), "Enter a valid email address.");
+  assert.equal(newParticipantProblem({ ...ok, roles: [] }, []), "Choose at least one type.");
+  assert.equal(newParticipantProblem({ ...ok, days: [] }, []), "Choose at least one access day.");
 });
