@@ -378,8 +378,8 @@ All colors MUST be HSL.
 /* Hub People list: padding lives on the rows so the hover reaches the card edges. */
 .hub-people-list { padding: 0; overflow: hidden; border-radius: 20px; }
 .hub-person-row { display: flex; gap: 16px; align-items: center; padding: 16px 24px; position: relative; cursor: pointer; }
-.hub-person-row + .hub-person-row::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px; background: #EEF0F5; }
-.hub-person-row:hover { background: #F6F7FB; }
+.hub-person-row + .hub-person-row::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px; background: hsl(var(--hub-border)); }
+.hub-person-row:hover { background: hsl(var(--hub-background)); }
 .hub-person-row:hover::before, .hub-person-row:hover + .hub-person-row::before { opacity: 0; }
 .hub-person-link { outline: none; }
 .hub-person-link::after { content: ""; position: absolute; inset: 0; }
@@ -388,8 +388,32 @@ All colors MUST be HSL.
 .hub-person-row:last-child .hub-person-link:focus-visible::after { border-radius: 0 0 20px 20px; }
 .hub-person-row:only-child .hub-person-link:focus-visible::after { border-radius: 20px; }
 .hub-focus:focus-visible { outline: 2px solid #1E2B6E; outline-offset: 2px; box-shadow: none; }
+.hub-people-group, .hub-people-group-rows { display: contents; }
+.hub-people-letter { display: none; }
+@media (min-width: 1024px) {
+  .hub-people-group + .hub-people-group .hub-person-row:first-child::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px; background: hsl(var(--hub-border)); }
+}
+@media (max-width: 1023px) {
+  .hub-people-main { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); padding-top: calc(1.5rem + env(safe-area-inset-top)); }
+  .hub-people-page { --people-sticky-height: calc(56px + env(safe-area-inset-top)); }
+  .hub-people-compact { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; height: var(--people-sticky-height); padding: env(safe-area-inset-top) 20px 0; border-bottom: 1px solid hsl(var(--hub-border)); background: hsl(var(--hub-surface)); }
+  .hub-people-list { overflow: visible; border: 0; border-radius: 0; margin: 8px -20px 0; }
+  .hub-people-count { border-top: 1px solid hsl(var(--hub-border)); margin-left: -20px; margin-right: -20px; padding: 12px 20px 0; }
+  .hub-people-group, .hub-people-group-rows { display: block; margin: 0; padding: 0; }
+  .hub-people-letter { display: block; position: sticky; top: var(--people-sticky-height); z-index: 30; height: 28px; padding: 4px 20px; background: hsl(var(--hub-background)); color: hsl(var(--hub-muted)); font-size: 13px; font-weight: 700; line-height: 20px; }
+  .hub-person-row { min-height: 80px; padding: 12px 8px 12px 20px; gap: 12px; }
+  .hub-person-row > div:first-child { height: 48px; width: 48px; font-size: 16px; }
+  .hub-person-row + .hub-person-row::before { left: 80px; right: 0; }
+  .hub-person-link { overflow-wrap: anywhere; }
+  .hub-person-row .hub-person-link:focus-visible::after { border-radius: 0; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hub-people-list, .hub-people-count { margin-left: -32px; margin-right: -32px; }
+  .hub-people-compact { padding-left: 32px; padding-right: 32px; }
+  .hub-people-count, .hub-people-letter { padding-left: 32px; }
+  .hub-person-row { padding-left: 32px; padding-right: 20px; }
+  .hub-person-row + .hub-person-row::before { left: 92px; }
+}
 @media (max-width: 639px) {
-  .hub-person-row { padding: 14px 16px; gap: 12px; }
-  .hub-person-row + .hub-person-row::before { left: 16px; right: 16px; }
   .hub-profile-sheet { inset: 0 !important; transform: none !important; animation: none !important; width: 100% !important; max-width: none !important; height: 100dvh; max-height: none !important; border-radius: 0 !important; border: 0 !important; }
 }

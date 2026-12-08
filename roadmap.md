@@ -73,3 +73,6 @@
 - [x] Verify consistent colors across public pages and both generator previews and PNG exports.
 - [x] Reuse private Hub photo links for one hour across reloads, deduplicate signing requests and clear cached links on sign-out.
 - [x] Verify photo reloads in the signed-in Hub and run photo-cache regression tests.
+
+- [x] Match mobile People top/scrolled states, compact rows and sticky alphabet headings.
+- [x] Verify mobile controls, safe-area styling and unchanged desktop People layout.
