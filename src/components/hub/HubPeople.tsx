@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, ChevronLeft, Globe, Linkedin, Mail, Phone, Search, Share, SlidersHorizontal, UserRound, X } from "lucide-react";
+import { Bookmark, Check, ChevronLeft, Eye, Globe, Linkedin, Mail, Phone, Plus, QrCode, Search, Share, SlidersHorizontal, UserRound, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { HUB_EVENT_ID, HUB_EVENT_SLUG, HUB_OBJECTIVES, HUB_ROLES, HUB_VERTICALS, profileCompleteness, safeHubUrl, type HubDirectoryPerson, type HubProfile } from "@/lib/hub";
-import { buildVCard, findPersonBySlug, personSlug, roleLabel, titleLine } from "@/lib/hubContacts";
+import { buildVCard, findPersonBySlug, personSlug, roleLabel, sharedGoalsLine, titleLine } from "@/lib/hubContacts";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,10 @@ function Avatar({ person, size = "row", own = false }: { person: HubDirectoryPer
 function RoleChips({ roles }: { roles: string[] }) {
   if (roles.length === 0) return null;
   return <>{roles.map((role) => <span key={role} className="rounded-md bg-hub-raised px-2 py-0.5 text-xs font-semibold text-[#1E2B6E]">{roleLabel(role)}</span>)}</>;
+}
+
+function AddPrompt({ onClick, className = "", children }: { onClick: () => void; className?: string; children: React.ReactNode }) {
+  return <button type="button" onClick={onClick} className={`hub-focus inline-flex items-center gap-1.5 border border-dashed border-[#C5CAD9] text-sm text-hub-muted hover:border-[#1E2B6E] hover:text-[#1E2B6E] ${className}`}><Plus className="h-3.5 w-3.5 shrink-0" />{children}</button>;
 }
 
 function downloadVCard(person: HubDirectoryPerson, slug: string) {
@@ -126,9 +131,20 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
   const hasFilters = Boolean(search || location || contactsOnly || role !== "all" || day !== "all" || vertical !== "all" || objective !== "all" || expertise !== "all");
   const clear = () => { setSearch(""); setLocation(""); setContactsOnly(false); setRole("all"); setDay("all"); setVertical("all"); setObjective("all"); setExpertise("all"); setVisibleCount(48); };
 
-  const everyone = [...known.current.values()];
+  const [ownMode, setOwnMode] = useState<"mine" | "preview" | "qr">("mine");
+  useEffect(() => { setOwnMode("mine"); }, [slug]);
+  const listed = me.membership.directory_visible && !me.membership.directory_opt_out;
+  const mine: HubDirectoryPerson = {
+    id: me.person.id, first_name: me.person.first_name, last_name: me.person.last_name, title: me.person.title, affiliation: me.person.affiliation,
+    photo_url: me.person.photo_url, bio: me.person.bio, linkedin_url: me.person.linkedin_url, website: me.person.website, city_country: me.person.city_country,
+    expertise_tags: me.person.expertise_tags, verticals: me.person.verticals, objectives: me.person.objectives, roles: me.membership.roles, access_days: me.membership.access_days,
+    email: me.membership.share_email ? me.person.email : null, phone: me.membership.share_phone && me.person.phone ? me.person.phone : null, public_speaker: me.person.public_speaker,
+  };
+  const everyone = [...[...known.current.values()].filter((person) => person.id !== myId), mine];
   const slugOf = (person: HubDirectoryPerson) => personSlug(person, everyone);
   const selected = slug ? findPersonBySlug(everyone, slug) : null;
+  const ownView = selected?.id === myId && ownMode !== "preview";
+  const matchLine = selected && selected.id !== myId ? sharedGoalsLine(me.person.objectives, selected.objectives) : null;
   const missing = Boolean(slug) && !selected && !loading;
   useEffect(() => { if (missing) { toast.error("That profile isn’t available."); onClose(); } }, [missing]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -217,7 +233,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
       {visibleCount < filtered.length && <div className="mt-7 text-center"><Button variant="outline" onClick={() => setVisibleCount((count) => count + 48)} className="border-hub-border bg-transparent text-hub-foreground hover:bg-hub-surface hover:text-hub-foreground">Show more people</Button></div>}
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) onClose(); }}>
-        <DialogContent aria-describedby={undefined} className="hub-light hub-profile-sheet flex max-h-[90vh] flex-col gap-0 overflow-y-auto border-hub-border bg-hub-surface p-0 text-hub-foreground sm:max-w-2xl sm:rounded-3xl [&>button]:hidden">
+        <DialogContent aria-describedby={undefined} onOpenAutoFocus={(event) => { event.preventDefault(); (event.currentTarget as HTMLElement).focus(); }} className="hub-light hub-profile-sheet flex focus:outline-none max-h-[90vh] flex-col gap-0 overflow-y-auto border-hub-border bg-hub-surface p-0 text-hub-foreground sm:max-w-2xl sm:rounded-3xl [&>button]:hidden">
           {selected && <>
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-hub-border px-2 sm:hidden">
               <DialogClose aria-label="Back to people" className="hub-focus flex h-11 w-11 items-center justify-center rounded-full text-hub-foreground"><ChevronLeft className="h-6 w-6" /></DialogClose>
@@ -226,33 +242,66 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
             </div>
             <DialogClose aria-label="Close" className="hub-focus absolute right-5 top-5 hidden h-9 w-9 items-center justify-center rounded-full text-hub-muted hover:bg-hub-raised hover:text-hub-foreground sm:flex"><X className="h-5 w-5" /></DialogClose>
 
+            {selectedIsMe && ownMode === "qr" ? (
+              <div className="flex flex-1 flex-col items-center gap-5 px-5 pb-8 pt-8 text-center sm:p-10">
+                <DialogTitle className="font-display text-2xl font-extrabold leading-tight">My QR card</DialogTitle>
+                <div className="rounded-2xl border border-hub-border bg-white p-4"><QRCodeSVG value={`${window.location.origin}/hub/people/${slugOf(selected)}`} size={208} fgColor="#1E2B6E" level="M" title={`QR code for ${selected.first_name} ${selected.last_name}’s Hub profile`} /></div>
+                <div>
+                  <p className="font-display text-lg font-bold">{selected.first_name} {selected.last_name}</p>
+                  {titleLine(selected) && <p className="mt-1 text-sm text-hub-muted">{titleLine(selected)}</p>}
+                </div>
+                <p className="max-w-sm text-sm leading-relaxed text-hub-muted">{listed ? "Other Hub participants can scan this to open your profile and save you as a contact." : "You’re hidden from the directory, so this code won’t open your profile for others yet. Change that in your privacy choices."}</p>
+                <button type="button" onClick={() => setOwnMode("mine")} className="hub-focus mt-auto rounded-md px-2 py-2 text-sm font-bold text-[#1E2B6E] hover:underline">Back to my profile</button>
+              </div>
+            ) : (
             <div className="flex flex-1 flex-col gap-6 px-5 pb-8 pt-7 sm:p-10">
+              {selectedIsMe && ownMode === "preview" && <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-hub px-4 py-3 text-sm sm:mr-10" role="status">
+                <span className="text-hub-muted">{listed ? "This is how other participants see you." : "You’re hidden from the directory, so others can’t open this yet."}</span>
+                <button type="button" onClick={() => setOwnMode("mine")} className="hub-focus rounded-md font-bold text-[#1E2B6E] hover:underline">Back to my view</button>
+              </div>}
               <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-6 sm:pr-10 sm:text-left">
                 <Avatar person={selected} size="large" own={selectedIsMe} />
                 <div className="min-w-0">
-                  <DialogTitle className="font-display text-2xl font-extrabold leading-tight sm:text-[1.75rem]">{selected.first_name} {selected.last_name}</DialogTitle>
-                  {titleLine(selected) && <p className="mt-2 text-base leading-snug text-hub-muted">
+                  <DialogTitle className="font-display text-2xl font-extrabold leading-tight sm:text-[1.75rem]">{selected.first_name} {selected.last_name}{ownView && <span className="ml-2 text-base font-medium text-hub-muted">(you)</span>}</DialogTitle>
+                  {titleLine(selected) ? <p className="mt-2 text-base leading-snug text-hub-muted">
                     {selected.title.trim()}{selected.title.trim() && selected.affiliation.trim() && <span className="max-sm:hidden">, </span>}<span className="max-sm:block">{selected.affiliation.trim()}</span>
-                  </p>}
-                  <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 sm:justify-start">
+                  </p> : ownView && <AddPrompt onClick={onCompleteProfile} className="mt-2 rounded-xl px-3.5 py-1.5">Add your title and organization</AddPrompt>}
+                  <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 sm:justify-start">
                     <RoleChips roles={selected.roles} />
                     {selected.city_country && <span className="text-sm text-hub-muted">{selected.city_country}</span>}
                   </div>
                 </div>
               </div>
 
-              {selected.bio && <p className="whitespace-pre-line text-base leading-7 text-hub-foreground/85 max-sm:order-2">{selected.bio}</p>}
+              {selected.bio
+                ? <p className="whitespace-pre-line text-base leading-7 text-hub-foreground/85 max-sm:order-2">{selected.bio}</p>
+                : ownView && <AddPrompt onClick={onCompleteProfile} className="w-full justify-start rounded-2xl px-5 py-4 text-left max-sm:order-2">Add a short bio: what you work on and who you’d like to meet</AddPrompt>}
 
-              {(selected.expertise_tags.length > 0 || selected.objectives.length > 0) && <div className="grid gap-6 max-sm:order-3 sm:grid-cols-2">
-                {selected.expertise_tags.length > 0 && <div><h3 className="text-sm font-semibold text-hub-muted">Expertise</h3><div className="mt-2.5 flex flex-wrap gap-2">{selected.expertise_tags.map((item) => <span key={item} className="rounded-full bg-hub px-3.5 py-1.5 text-sm">{item}</span>)}</div></div>}
-                {selected.objectives.length > 0 && <div><h3 className="text-sm font-semibold text-hub-muted">Looking for</h3><div className="mt-2.5 flex flex-wrap gap-2">{selected.objectives.map((item) => <span key={item} className="rounded-full bg-[hsl(var(--hub-soft-red))] px-3.5 py-1.5 text-sm text-hub-accent-deep">{item}</span>)}</div></div>}
+              {matchLine && <p className="flex items-center gap-3 rounded-2xl bg-[#E8F4EC] px-5 py-3 text-sm font-semibold text-[#1F6B3A] max-sm:order-2"><Check className="h-4 w-4 shrink-0" />{matchLine}</p>}
+
+              {(selected.expertise_tags.length > 0 || selected.objectives.length > 0 || ownView) && <div className="grid gap-6 max-sm:order-3 sm:grid-cols-2">
+                {(selected.expertise_tags.length > 0 || ownView) && <div><h3 className="text-sm font-semibold text-hub-muted">Expertise</h3><div className="mt-2.5 flex flex-wrap gap-2">{selected.expertise_tags.length > 0 ? selected.expertise_tags.map((item) => <span key={item} className="rounded-full bg-hub px-3.5 py-1.5 text-sm">{item}</span>) : <AddPrompt onClick={onCompleteProfile} className="rounded-full px-3.5 py-1.5">Add expertise</AddPrompt>}</div></div>}
+                {(selected.objectives.length > 0 || ownView) && <div><h3 className="text-sm font-semibold text-hub-muted">Looking for</h3><div className="mt-2.5 flex flex-wrap gap-2">{selected.objectives.length > 0 ? selected.objectives.map((item) => <span key={item} className="rounded-full bg-hub-raised px-3.5 py-1.5 text-sm text-[#1E2B6E]">{item}</span>) : <AddPrompt onClick={onCompleteProfile} className="rounded-full px-3.5 py-1.5">Add what you’re looking for</AddPrompt>}</div></div>}
+              </div>}
+
+              {ownView && <div className="rounded-2xl bg-hub px-5 py-4 max-sm:order-3">
+                <h3 className="text-sm font-semibold text-hub-muted">What others can see</h3>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+                  <span className={listed ? "" : "text-hub-muted"}>{listed ? "Listed in the directory" : "Hidden from the directory"}</span>
+                  <span className={me.membership.share_email ? "" : "text-hub-muted"}>{me.membership.share_email ? "Email shared" : "Email hidden"}</span>
+                  <span className={me.membership.share_phone ? "" : "text-hub-muted"}>{me.membership.share_phone ? "Phone shared" : "Phone hidden"}</span>
+                  <button type="button" onClick={onCompleteProfile} className="hub-focus ml-auto rounded-md font-bold text-[#1E2B6E] hover:underline">Change</button>
+                </div>
               </div>}
 
               <div className="max-sm:order-1 sm:border-t sm:border-hub-border sm:pt-6">
+                {ownView ? <div className="flex flex-wrap items-center gap-2.5">
+                  <Button onClick={onCompleteProfile} className="hub-primary hub-focus h-12 rounded-xl px-5 text-sm font-bold max-sm:flex-1">Edit my profile</Button>
+                  <Button variant="outline" onClick={() => setOwnMode("qr")} className="hub-focus h-12 gap-2 rounded-xl border-hub-border bg-hub-surface px-4 text-sm font-bold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><QrCode className="h-4 w-4" />My QR card</Button>
+                  <button type="button" onClick={() => setOwnMode("preview")} className="hub-focus rounded-md px-1 py-2 text-sm font-bold text-[#1E2B6E] hover:underline max-sm:w-full sm:ml-auto"><Eye className="mr-1.5 inline h-4 w-4 sm:hidden" />Preview as others see me</button>
+                </div> : <>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  {selectedIsMe
-                    ? <Button onClick={onCompleteProfile} className="hub-primary hub-focus h-12 rounded-xl px-5 text-sm font-bold max-sm:flex-1">Edit my profile</Button>
-                    : <Button onClick={() => void toggleSaved(selected)} aria-pressed={saved.has(selected.id)} className="hub-primary hub-focus h-12 gap-2 rounded-xl px-5 text-sm font-bold max-sm:flex-1"><Bookmark className="h-4 w-4" fill={saved.has(selected.id) ? "currentColor" : "none"} />{saved.has(selected.id) ? "Saved to contacts" : "Save contact"}</Button>}
+                  <Button onClick={() => void toggleSaved(selected)} disabled={selectedIsMe} aria-pressed={saved.has(selected.id)} className="hub-primary hub-focus h-12 gap-2 rounded-xl px-5 text-sm font-bold max-sm:flex-1"><Bookmark className="h-4 w-4" fill={saved.has(selected.id) ? "currentColor" : "none"} />{saved.has(selected.id) ? "Saved to contacts" : "Save contact"}</Button>
                   {selected.email && <Button asChild variant="outline" className={secondary}><a href={`mailto:${selected.email}`} aria-label="Email"><Mail className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">Email</span></a></Button>}
                   {selected.phone && <Button asChild variant="outline" className={secondary}><a href={`tel:${selected.phone}`} aria-label="Call"><Phone className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">Call</span></a></Button>}
                   {selectedLinkedin && <Button asChild variant="outline" className={secondary}><a href={selectedLinkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">LinkedIn</span></a></Button>}
@@ -260,10 +309,12 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
                   <button type="button" onClick={() => downloadVCard(selected, slugOf(selected))} className="hub-focus ml-auto hidden rounded-md px-1 py-2 text-sm font-bold text-[#1E2B6E] hover:underline sm:block">Download vCard</button>
                 </div>
                 {selected.email && <p className="mt-3 text-xs text-hub-muted">Email is shown because {selected.first_name} chose to share it.</p>}
+                </>}
               </div>
 
-              <button type="button" onClick={() => downloadVCard(selected, slugOf(selected))} className="hub-focus order-4 mx-auto mt-auto rounded-md px-2 py-2 text-sm font-bold text-[#1E2B6E] sm:hidden">Download vCard</button>
+              {!ownView && <button type="button" onClick={() => downloadVCard(selected, slugOf(selected))} className="hub-focus order-4 mx-auto mt-auto rounded-md px-2 py-2 text-sm font-bold text-[#1E2B6E] sm:hidden">Download vCard</button>}
             </div>
+            )}
           </>}
         </DialogContent>
       </Dialog>

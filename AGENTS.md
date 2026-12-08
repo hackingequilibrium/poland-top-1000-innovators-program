@@ -22,3 +22,5 @@
 
 - Hub profiles are addressed at `/hub/people/:slug` (Hub is mounted at `/hub/*` and derives the People view from the path); slugs, title lines and vCards come from `src/lib/hubContacts.ts`, so links, QR cards and exports stay consistent.
 - Saved contacts live in `hub_saved_contacts`, readable and writable only by the saving participant (RLS on `hub_current_person_id()`), so nobody can see who saved them.
+- The profile match line comes from `sharedGoalsLine` in `src/lib/hubContacts.ts` (goals both people selected); keep matching rules there so they stay testable and the line disappears when nothing matches.
+- A participant's own profile view is built from their loaded `me` record, not the directory response, so it works even when they are hidden from the directory.

@@ -50,3 +50,18 @@ export function buildVCard(person: Pick<HubDirectoryPerson, "first_name" | "last
   lines.push("NOTE:Met at TOP 1000 Innovators Summit II", "END:VCARD");
   return lines.join("\r\n");
 }
+
+const goalPhrase = (goal: string) => {
+  const text = goal.trim();
+  const lowered = /^[A-Z]{2,}\b/.test(text) ? text : `${text[0]?.toLowerCase() ?? ""}${text.slice(1)}`;
+  return /^(find|offer|discover)\b/i.test(text) ? `to ${lowered}` : `for ${lowered}`;
+};
+
+/** Rules-based match: goals both people selected. Returns null when nothing matches, so no line is shown. */
+export function sharedGoalsLine(mine: string[], theirs: string[]) {
+  const shared = mine.filter((goal) => theirs.includes(goal));
+  if (shared.length === 0) return null;
+  const phrases = shared.map(goalPhrase);
+  const list = phrases.length === 1 ? phrases[0] : `${phrases.slice(0, -1).join(", ")} and ${phrases.at(-1)}`;
+  return `You’re both here ${list}`;
+}

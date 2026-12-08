@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildVCard, findPersonBySlug, personSlug, titleLine } from "./hubContacts";
+import { buildVCard, findPersonBySlug, personSlug, sharedGoalsLine, titleLine } from "./hubContacts";
 
 const person = (id: string, first_name: string, last_name: string) => ({
   id, first_name, last_name, title: "Program Manager", affiliation: "Poland in Silicon Valley Center",
@@ -47,4 +47,11 @@ test("a contact card escapes separators and ignores unsafe links", () => {
   assert.ok(card.includes("ORG:Bennett\\, Lowe\\; LLP"));
   assert.ok(!card.includes("javascript"));
   assert.ok(card.includes("URL:https://example.org"));
+});
+
+test("the match line appears only for goals both people chose", () => {
+  assert.equal(sharedGoalsLine(["Find collaborators", "Professional networking"], ["Professional networking"]), "You’re both here for professional networking");
+  assert.equal(sharedGoalsLine(["Find mentors", "US market entry", "Find investors"], ["US market entry", "Find mentors"]), "You’re both here to find mentors and for US market entry");
+  assert.equal(sharedGoalsLine(["Find mentors"], ["Offer mentorship"]), null);
+  assert.equal(sharedGoalsLine([], ["Professional networking"]), null);
 });

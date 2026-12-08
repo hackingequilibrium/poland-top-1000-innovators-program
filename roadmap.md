@@ -53,4 +53,5 @@
 - [x] Replace the Hub Mine/Full agenda with one personal agenda; restrict workshop group details to assignees.
 - [ ] Remove the 20 Hub test people (emails ending @hubtest.example) when the user asks.
 - [x] Rework Hub People list and profile pop-up per feedback: hover fix, row layout, saved contacts, vCard, profile links, mobile sheet.
+- [x] Add profile match line, own-profile view (prompts, privacy box, QR card, preview) to Hub People.
 - [ ] Optional: add a profile-completeness nudge to Hub onboarding (waiting on the user's go-ahead).
