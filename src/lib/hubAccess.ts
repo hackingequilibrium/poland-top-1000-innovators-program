@@ -3,7 +3,7 @@ import { z } from "zod";
 // Shared wording for the Hub sign-in, inbox and request-to-join screens.
 export const HUB_SUPPORT_EMAIL = "info@polsv.org";
 export const HUB_LINK_LIFETIME = "1 hour";
-export const HUB_REVIEW_TIME = "1 business day";
+export const HUB_REVIEW_TIME = "24 hours";
 
 // Values match the membership roles an approved request receives.
 export const HUB_PARTICIPATION_OPTIONS = [

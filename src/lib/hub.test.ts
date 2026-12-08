@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, profileCompleteness, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
 import { assignmentCsvRows, participantCsvRows } from "./hubCsv";
+import { HUB_REVIEW_TIME } from "./hubAccess";
 
 const profile = (roles: string[], access_days: number[]): HubProfile => ({
   person: { id: "person-1", first_name: "Ada", last_name: "Lovelace", title: "Researcher", affiliation: "Example University", photo_url: "", bio: "", linkedin_url: "" } as HubProfile["person"],
@@ -81,4 +82,8 @@ test("Restricted session rule never blocks ordinary plenaries for community gues
   const opening = items.find((item) => item.session.title === "Fireside: Crossing the AI Frontier");
   assert.ok(opening);
   assert.equal(canAccessSession(opening.session, ["community guest"]), true);
+});
+
+test("Join requests promise an email decision within 24 hours", () => {
+  assert.equal(HUB_REVIEW_TIME, "24 hours");
 });
