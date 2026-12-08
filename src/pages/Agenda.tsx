@@ -6,6 +6,7 @@ import TopNav from "@/components/top1000/TopNav";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { speakerBios } from "@/components/top1000/Sections";
+import privacyPolicy from "@/assets/Privacy_Policy.pdf.asset.json";
 
 import { agendaDays, agendaPhotos, agendaPhotoClasses, isHiddenSession, type AgendaSession, type AgendaTrack } from "@/data/agenda2026";
 import { loadLocations2026, locationsByDay, safeExternalUrl, type SummitLocation2026 } from "@/lib/locations2026";
@@ -169,6 +170,7 @@ const LocationSummary = ({ location }: { location: SummitLocation2026 }) => {
 
 const Agenda = () => {
   const [locations, setLocations] = useState<Record<number, SummitLocation2026>>(() => locationsByDay([]));
+  const [activeDay, setActiveDay] = useState(() => window.location.hash.slice(1) || "day-1");
 
   useEffect(() => {
     let active = true;
@@ -185,43 +187,44 @@ const Agenda = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-summit text-summit-foreground">
+    <div className="agenda-reference flex min-h-screen flex-col text-summit-foreground">
       <TopNav />
       <main className="flex-1">
-        <header className="navy-band-flush px-6 pb-12 pt-20 md:px-16 md:pb-14 md:pt-28">
-          <div className="mx-auto max-w-5xl">
-            <Link to="/" className="mb-8 inline-flex items-center gap-2 text-xs font-light text-summit-muted transition-colors hover:text-summit-foreground">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Summit
+        <header className="px-6 pb-6 pt-24 md:pt-[116px]">
+          <div className="mx-auto max-w-[1008px]">
+            <Link to="/" className="mb-5 inline-flex items-center gap-1 text-xs font-medium text-summit-nav-muted transition-colors hover:text-summit-foreground">
+              <ArrowLeft className="h-3 w-3" aria-hidden="true" /> Back to Summit
             </Link>
-            <p className="text-xs font-light uppercase tracking-[0.2em] text-summit-accent">TOP 1000 Innovators of Poland in Silicon Valley</p>
-            <h1 className="mt-4 font-display text-4xl font-semibold md:text-5xl">Agenda</h1>
-            <Link to="/hub" className="mt-8 flex flex-col gap-4 rounded-2xl border border-summit-foreground/10 bg-summit-foreground/[0.07] p-4 transition-colors hover:bg-summit-foreground/10 sm:flex-row sm:items-center sm:px-5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-hub-accent text-summit-foreground">
-                <CalendarDays className="h-5 w-5" aria-hidden="true" />
+            <p className="text-xs font-medium uppercase leading-5 tracking-[0.2em] text-summit-accent">TOP 1000 Innovators of Poland in Silicon Valley</p>
+            <h1 className="mt-1 font-display text-5xl font-bold leading-[1.1] md:text-[64px]">Agenda</h1>
+            <Link to="/hub" className="mt-5 grid grid-cols-[34px_minmax(0,1fr)] items-start gap-x-3 gap-y-3 rounded-xl border border-summit-agenda-border bg-summit-surface px-[18px] py-3.5 transition-colors hover:bg-summit-foreground/10 sm:flex sm:items-center">
+              <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg bg-summit-agenda-red text-summit-foreground">
+                <CalendarDays className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="flex-1 text-sm font-light text-summit-foreground/85 md:text-base">
-                <strong className="font-semibold text-summit-foreground">Registered for the summit?</strong> See your personal agenda, workshop group and organizer updates in the Participant Hub.
+              <span className="min-w-0 flex-1 text-sm leading-[19px] text-summit-nav-muted">
+                <strong className="block font-semibold text-summit-foreground">Registered for the summit?</strong>
+                <span className="block">Your agenda, workshop group and updates are in the Participant Hub.</span>
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">Open the Hub <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+              <span className="col-start-2 inline-flex shrink-0 items-center gap-1 text-sm font-semibold sm:ml-3">Open the Hub <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
             </Link>
-            <nav aria-label="Agenda days" className="mt-6 flex flex-wrap gap-2">
+            <nav aria-label="Agenda days" className="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
               {agendaDays.map((day) => (
-                <Button asChild key={day.id} variant="summit" className="h-11 rounded-none px-5">
-                  <a href={`#${day.id}`}>{day.day} <span className="font-light text-summit-muted">· {day.date.split(" ")[1].slice(0, 3)} {day.date.split(" ")[2].replace(",", "")}</span></a>
+                <Button asChild key={day.id} variant="summit" className="agenda-day-link h-11 gap-1 rounded-none px-[18px] text-sm">
+                  <a href={`#${day.id}`} aria-current={activeDay === day.id ? "true" : undefined} onClick={() => setActiveDay(day.id)}>{day.day} <span className="font-medium text-summit-muted">· {day.date.split(" ")[1].slice(0, 3)} {day.date.split(" ")[2].replace(",", "")}</span></a>
                 </Button>
               ))}
             </nav>
           </div>
         </header>
 
-        <div className="mx-auto max-w-5xl px-6 pb-16 md:px-10 lg:px-0">
+        <div className="mx-auto max-w-[1056px] px-6 pb-8">
           {agendaDays.map((day) => {
             const location = locations[Number(day.id.split("-")[1])];
             return (
               <section key={day.id} id={day.id} className="scroll-mt-24 pb-8 pt-5 md:pb-10">
                 <div className="border-b border-summit-foreground/25 pb-5">
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-summit-accent">{day.day} · {location.event_date}</p>
-                  <h2 className="mt-2 font-display text-2xl font-semibold md:text-3xl">{day.theme}</h2>
+                  <h2 className="mt-3 font-display text-2xl font-bold leading-tight md:text-[34px]">{day.theme}</h2>
                   <LocationSummary location={location} />
                   {day.id === "day-4" && (
                     <div className="mt-6 max-w-2xl">
@@ -246,17 +249,14 @@ const Agenda = () => {
           <p className="mb-8 max-w-2xl text-xs font-light leading-relaxed text-summit-muted">
             Parking and access information is based on the venues' published visitor guidance.
           </p>
-          <Button asChild variant="summit" size="lg" className="rounded-none">
-            <Link to="/tickets-2">Get a Ticket <ArrowRight aria-hidden="true" /></Link>
-          </Button>
         </div>
       </main>
-      <footer className="navy-band-footer px-6 pb-10 pt-20 text-center text-xs font-light text-summit-muted">
-        <div className="flex flex-wrap justify-center gap-6">
-          <Link to="/" className="hover:text-summit-foreground">Home</Link>
-          <Link to="/hotels" className="hover:text-summit-foreground">Travel & Stay</Link>
+      <footer className="agenda-footer px-6 pb-10 pt-8 text-center text-xs font-medium text-summit-muted">
+        <div className="flex flex-wrap justify-center gap-x-3.5 gap-y-3">
+          <a href="http://polsv.org" target="_blank" rel="noreferrer" className="hover:text-summit-foreground">www.polsv.org</a>
           <Link to="/hub" className="font-medium text-summit-foreground hover:underline">Participant Hub</Link>
           <Link to="/contact" className="hover:text-summit-foreground">Contact us</Link>
+          <a href={privacyPolicy.url} target="_blank" rel="noreferrer" className="hover:text-summit-foreground">Privacy Policy</a>
         </div>
       </footer>
     </div>

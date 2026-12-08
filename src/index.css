@@ -47,6 +47,17 @@ All colors MUST be HSL.
     --summit-foreground: 0 0% 100%;
     --summit-muted: 220 18% 74%;
     --summit-accent: 208 84% 76%;
+    --website-nav-surface: 228 48% 13%;
+    --website-nav-border: 230 38% 21%;
+    --website-nav-muted: 226 24% 83%;
+    --website-menu-icon: 232 60% 29%;
+    --agenda-top: 228 48% 15%;
+    --agenda-bottom: 234 38% 6%;
+    --agenda-surface: 231 27% 15%;
+    --agenda-border: 230 35% 23%;
+    --agenda-accent: 224 85% 80%;
+    --agenda-red: 359 64% 53%;
+    --gradient-agenda: linear-gradient(to bottom, hsl(var(--agenda-top)), hsl(var(--agenda-bottom)) 560px);
     --speaker-card-background: 245 62% 9%;
     --speaker-card-muted: 246 28% 75%;
     --speaker-card-accent: 358.09 75.12% 59.02%;
@@ -281,6 +292,39 @@ All colors MUST be HSL.
 
 /* A name whose last letter drops below the line needs more room before the company line. */
 .speaker-square-person--descender .speaker-square-organization { margin-top: 13px; }
+
+/* Public Agenda styling is scoped so the archived program and Hub stay unchanged. */
+.agenda-reference {
+  --summit-background: var(--agenda-bottom);
+  --summit-surface: var(--agenda-surface);
+  --summit-foreground: 0 0% 96%;
+  --summit-muted: 226 20% 70%;
+  --summit-accent: var(--agenda-accent);
+  background-color: hsl(var(--agenda-bottom));
+  background-image: var(--gradient-agenda);
+  background-repeat: no-repeat;
+  letter-spacing: 0;
+}
+.agenda-reference .tracking-tight { letter-spacing: 0; }
+.agenda-day-link {
+  border-color: hsl(var(--agenda-border));
+  background: transparent;
+}
+.agenda-day-link[aria-current="true"] {
+  border-color: hsl(var(--summit-foreground) / .45);
+  background: hsl(var(--summit-foreground) / .09);
+}
+.agenda-day-link:hover {
+  border-color: hsl(var(--summit-foreground) / .45);
+  background: hsl(var(--summit-foreground) / .09);
+  color: hsl(var(--summit-foreground));
+}
+.agenda-footer a + a::before {
+  content: "|";
+  display: inline-block;
+  margin-right: 14px;
+  color: hsl(var(--summit-muted));
+}
 
 /* Navy bands that melt into the page background instead of ending on a hard line */
 .navy-band {

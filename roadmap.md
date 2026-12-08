@@ -66,3 +66,5 @@
 
 - [x] Hub Home: all-set line with QR card and calendar links, matches-only People to meet with browse card and Add goals prompt, Tomorrow wording the day before and between summit days.
 - [x] Hide unaccepted and non-onboarded people from participant-facing Hub discovery, including published speakers; verify People, profiles, Home suggestions and admin-only management.
+- [x] Match public Agenda colors, typography, banner line breaks and footer to the supplied reference; remove Get a Ticket from navigation and Agenda.
+- [x] Verify desktop, tablet and phone layouts and Hub entry links.

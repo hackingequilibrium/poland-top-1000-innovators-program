@@ -25,6 +25,12 @@ export default {
           foreground: "hsl(var(--summit-foreground))",
           muted: "hsl(var(--summit-muted))",
           accent: "hsl(var(--summit-accent))",
+          "nav-surface": "hsl(var(--website-nav-surface))",
+          "nav-border": "hsl(var(--website-nav-border))",
+          "nav-muted": "hsl(var(--website-nav-muted))",
+          "menu-icon": "hsl(var(--website-menu-icon))",
+          "agenda-border": "hsl(var(--agenda-border))",
+          "agenda-red": "hsl(var(--agenda-red))",
         },
         hub: {
           DEFAULT: "hsl(var(--hub-background))",
