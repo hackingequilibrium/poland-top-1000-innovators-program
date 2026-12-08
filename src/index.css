@@ -331,3 +331,22 @@ All colors MUST be HSL.
 .hub-primary:hover { background: hsl(var(--hub-foreground)); color: hsl(var(--hub-on-action)); }
 .hub-light .bg-hub-accent, .hub-light .bg-hub-accent-deep { color: hsl(var(--hub-on-action)); }
 .hub-light button, .hub-light a { -webkit-tap-highlight-color: transparent; }
+
+/* Hub People list: padding lives on the rows so the hover reaches the card edges. */
+.hub-people-list { padding: 0; overflow: hidden; border-radius: 20px; }
+.hub-person-row { display: flex; gap: 16px; align-items: center; padding: 16px 24px; position: relative; cursor: pointer; }
+.hub-person-row + .hub-person-row::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px; background: #EEF0F5; }
+.hub-person-row:hover { background: #F6F7FB; }
+.hub-person-row:hover::before, .hub-person-row:hover + .hub-person-row::before { opacity: 0; }
+.hub-person-link { outline: none; }
+.hub-person-link::after { content: ""; position: absolute; inset: 0; }
+.hub-person-link:focus-visible::after { outline: 2px solid #1E2B6E; outline-offset: -2px; }
+.hub-person-row:first-child .hub-person-link:focus-visible::after { border-radius: 20px 20px 0 0; }
+.hub-person-row:last-child .hub-person-link:focus-visible::after { border-radius: 0 0 20px 20px; }
+.hub-person-row:only-child .hub-person-link:focus-visible::after { border-radius: 20px; }
+.hub-focus:focus-visible { outline: 2px solid #1E2B6E; outline-offset: 2px; box-shadow: none; }
+@media (max-width: 639px) {
+  .hub-person-row { padding: 14px 16px; gap: 12px; }
+  .hub-person-row + .hub-person-row::before { left: 16px; right: 16px; }
+  .hub-profile-sheet { inset: 0 !important; transform: none !important; animation: none !important; width: 100% !important; max-width: none !important; height: 100dvh; max-height: none !important; border-radius: 0 !important; border: 0 !important; }
+}

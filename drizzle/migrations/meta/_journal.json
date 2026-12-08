@@ -134,6 +134,13 @@
       "when": 1796703314820,
       "tag": "0018_hub_groups_own_only",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796704368100,
+      "tag": "0019_hub_saved_contacts",
+      "breakpoints": true
     }
   ]
 }

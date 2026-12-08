@@ -1,22 +1,60 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ExternalLink, Globe, Linkedin, Mail, MapPin, Phone, Search, SlidersHorizontal, UserRound, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bookmark, ChevronLeft, Globe, Linkedin, Mail, Phone, Search, Share, SlidersHorizontal, UserRound, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { HUB_EVENT_SLUG, HUB_OBJECTIVES, HUB_ROLES, HUB_VERTICALS, safeHubUrl, type HubDirectoryPerson } from "@/lib/hub";
+import { HUB_EVENT_ID, HUB_EVENT_SLUG, HUB_OBJECTIVES, HUB_ROLES, HUB_VERTICALS, profileCompleteness, safeHubUrl, type HubDirectoryPerson, type HubProfile } from "@/lib/hub";
+import { buildVCard, findPersonBySlug, personSlug, roleLabel, titleLine } from "@/lib/hubContacts";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { HubPhoto } from "./HubPhoto";
 
 const initials = (person: HubDirectoryPerson) => `${person.first_name[0] ?? ""}${person.last_name[0] ?? ""}`.toUpperCase();
+const TINTS = [
+  { background: "#FBE0E2", color: "#B4232A" },
+  { background: "#EEDFF7", color: "#6B2A8C" },
+  { background: "#FCEFD2", color: "#8A5A00" },
+  { background: "#DFF1E4", color: "#1F6B3A" },
+  { background: "#DDEAFB", color: "#1E4E8C" },
+];
+const tint = (id: string) => TINTS[[...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % TINTS.length];
 
-function Avatar({ person, large = false }: { person: HubDirectoryPerson; large?: boolean }) {
-  return <div className={`${large ? "h-24 w-24 rounded-full text-2xl" : "h-12 w-12 rounded-full text-sm"} flex shrink-0 items-center justify-center overflow-hidden border border-hub-border bg-hub-raised font-display font-semibold text-hub-muted`}><HubPhoto source={person.photo_url} className="h-full w-full object-cover" fallback={initials(person) || <UserRound className="h-5 w-5" />} /></div>;
+function Avatar({ person, size = "row", own = false }: { person: HubDirectoryPerson; size?: "row" | "large"; own?: boolean }) {
+  return (
+    <div
+      style={own ? undefined : tint(person.id)}
+      className={`${size === "large" ? "h-24 w-24 text-3xl" : "h-12 w-12 text-sm sm:h-14 sm:w-14 sm:text-base"} ${own ? "hub-primary" : ""} flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold`}
+    >
+      <HubPhoto source={person.photo_url} className="h-full w-full object-cover" fallback={initials(person) || <UserRound className="h-5 w-5" />} />
+    </div>
+  );
 }
 
-export function HubPeople() {
+function RoleChips({ roles }: { roles: string[] }) {
+  if (roles.length === 0) return null;
+  return <>{roles.map((role) => <span key={role} className="rounded-md bg-hub-raised px-2 py-0.5 text-xs font-semibold text-[#1E2B6E]">{roleLabel(role)}</span>)}</>;
+}
+
+function downloadVCard(person: HubDirectoryPerson, slug: string) {
+  const url = URL.createObjectURL(new Blob([buildVCard(person)], { type: "text/vcard;charset=utf-8" }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${slug}.vcf`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+const secondary = "hub-focus h-12 rounded-xl border-hub-border bg-hub-surface px-4 text-sm font-bold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground max-sm:w-12 max-sm:px-0";
+
+export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
+  me: HubProfile; slug: string | null; onClose: () => void; onCompleteProfile: () => void;
+}) {
+  const myId = me.person.id;
   const [showFilters, setShowFilters] = useState(false);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -26,10 +64,12 @@ export function HubPeople() {
   const [objective, setObjective] = useState("all");
   const [expertise, setExpertise] = useState("all");
   const [location, setLocation] = useState("");
+  const [contactsOnly, setContactsOnly] = useState(false);
   const [people, setPeople] = useState<HubDirectoryPerson[]>([]);
   const [loading, setLoading] = useState(true);
   const [visibleCount, setVisibleCount] = useState(48);
-  const [selected, setSelected] = useState<HubDirectoryPerson | null>(null);
+  const [saved, setSaved] = useState<Set<string>>(new Set());
+  const known = useRef(new Map<string, HubDirectoryPerson>());
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
@@ -52,60 +92,179 @@ export function HubPeople() {
       all.push(...(data ?? []));
       if (!data || data.length < 100) break;
     }
+    all.forEach((person) => known.current.set(person.id, person));
     setPeople(all);
     setLoading(false);
   }, [debouncedSearch, role, day]);
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    void supabase.from("hub_saved_contacts").select("contact_person_id").eq("event_id", HUB_EVENT_ID).eq("owner_person_id", myId)
+      .then(({ data }) => setSaved(new Set((data ?? []).map((row) => row.contact_person_id))));
+  }, [myId]);
+
+  const toggleSaved = async (person: HubDirectoryPerson) => {
+    const wasSaved = saved.has(person.id);
+    const apply = (add: boolean) => setSaved((current) => { const next = new Set(current); if (add) next.add(person.id); else next.delete(person.id); return next; });
+    apply(!wasSaved);
+    const { error } = wasSaved
+      ? await supabase.from("hub_saved_contacts").delete().eq("event_id", HUB_EVENT_ID).eq("owner_person_id", myId).eq("contact_person_id", person.id)
+      : await supabase.from("hub_saved_contacts").insert({ event_id: HUB_EVENT_ID, owner_person_id: myId, contact_person_id: person.id });
+    if (error) { apply(wasSaved); toast.error("Couldn’t update your contacts. Please try again."); return; }
+    toast.success(wasSaved ? `${person.first_name} removed from your contacts` : `${person.first_name} saved to your contacts`);
+  };
+
   const expertiseOptions = useMemo(() => [...new Set(people.flatMap((person) => person.expertise_tags))].sort(), [people]);
   const filtered = useMemo(() => people.filter((person) =>
+    (!contactsOnly || saved.has(person.id)) &&
     (vertical === "all" || person.verticals.includes(vertical)) &&
     (objective === "all" || person.objectives.includes(objective)) &&
     (expertise === "all" || person.expertise_tags.includes(expertise)) &&
     (!location.trim() || person.city_country.toLowerCase().includes(location.trim().toLowerCase()))
-  ), [people, vertical, objective, expertise, location]);
-  const hasFilters = Boolean(search || location || role !== "all" || day !== "all" || vertical !== "all" || objective !== "all" || expertise !== "all");
-  const clear = () => { setSearch(""); setLocation(""); setRole("all"); setDay("all"); setVertical("all"); setObjective("all"); setExpertise("all"); setVisibleCount(48); };
+  ), [people, contactsOnly, saved, vertical, objective, expertise, location]);
+  const hasFilters = Boolean(search || location || contactsOnly || role !== "all" || day !== "all" || vertical !== "all" || objective !== "all" || expertise !== "all");
+  const clear = () => { setSearch(""); setLocation(""); setContactsOnly(false); setRole("all"); setDay("all"); setVertical("all"); setObjective("all"); setExpertise("all"); setVisibleCount(48); };
+
+  const everyone = [...known.current.values()];
+  const slugOf = (person: HubDirectoryPerson) => personSlug(person, everyone);
+  const selected = slug ? findPersonBySlug(everyone, slug) : null;
+  const missing = Boolean(slug) && !selected && !loading;
+  useEffect(() => { if (missing) { toast.error("That profile isn’t available."); onClose(); } }, [missing]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const share = async (person: HubDirectoryPerson) => {
+    const url = `${window.location.origin}/hub/people/${slugOf(person)}`;
+    try {
+      if (navigator.share) await navigator.share({ title: `${person.first_name} ${person.last_name}`, url });
+      else { await navigator.clipboard.writeText(url); toast.success("Profile link copied"); }
+    } catch { /* Sharing was dismissed. */ }
+  };
+
+  const roleChips = [{ value: "all", label: "All" }, ...HUB_ROLES.map((item) => ({ value: item, label: item === "community guest" ? "Community guests" : `${roleLabel(item)}s` }))];
+  const selectedIsMe = selected?.id === myId;
+  const selectedLinkedin = selected ? safeHubUrl(selected.linkedin_url) : null;
+  const selectedWebsite = selected ? safeHubUrl(selected.website) : null;
 
   return (
     <div>
-      <div className="flex items-center justify-between"><h1 className="font-display text-3xl font-extrabold sm:text-4xl">People</h1><Button variant="outline" size="icon" aria-label="More filters" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)} className="h-11 w-11 rounded-xl border-hub-border bg-hub-surface text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><SlidersHorizontal className="h-5 w-5" /></Button></div>
+      <div className="flex items-end justify-between gap-4">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">People</h1>
+        <button type="button" onClick={() => setContactsOnly(!contactsOnly)} aria-pressed={contactsOnly} className={`hub-focus rounded-full px-3 py-1.5 text-sm font-bold text-[#1E2B6E] ${contactsOnly ? "bg-hub-raised" : "hover:underline"}`}>My contacts ({saved.size})</button>
+      </div>
       <section className="mt-5" aria-label="Directory filters">
-        <div className="relative"><Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-hub-muted" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search names, organizations, expertise" aria-label="Search participants" className="h-12 rounded-xl border-hub-border bg-hub-raised pl-12 text-sm text-hub-foreground placeholder:text-hub-muted" /></div>
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Participant role">{[{value: "all", label: "All"}, ...HUB_ROLES.map((item) => ({value: item, label: item === "community guest" ? "Community guests" : `${item[0].toUpperCase()}${item.slice(1)}s`}))].map(({value, label}) => <Button key={value} variant="outline" onClick={() => setRole(value)} aria-pressed={role === value} className={`h-9 shrink-0 rounded-full px-4 text-sm font-bold hover:bg-hub-raised hover:text-hub-foreground ${role === value ? "border-hub-foreground bg-hub-foreground text-primary-foreground" : "border-hub-border bg-hub-surface text-hub-foreground"}`}>{label}</Button>)}</div>
+        <div className="flex gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-hub-muted" />
+            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search names, organizations, expertise" aria-label="Search participants" className="h-12 rounded-xl border-hub-border bg-hub-surface pl-12 text-sm text-hub-foreground placeholder:text-hub-muted" />
+          </div>
+          <Button variant="outline" aria-label="More filters" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)} className="hub-focus h-12 shrink-0 gap-2 rounded-xl border-hub-border bg-hub-surface px-4 text-sm font-semibold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground max-sm:w-12 max-sm:px-0">
+            <SlidersHorizontal className="h-4 w-4" /><span className="max-sm:sr-only">Filters</span>
+          </Button>
+        </div>
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Participant role">
+          {roleChips.map(({ value, label }) => (
+            <button key={value} type="button" onClick={() => setRole(value)} aria-pressed={role === value} className={`hub-focus h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors ${role === value ? "border-hub-foreground bg-hub-foreground text-white" : "border-hub-border bg-hub-surface text-hub-foreground hover:bg-hub-raised"}`}>{label}</button>
+          ))}
+        </div>
         {showFilters && <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-
-          <div><Label htmlFor="people-role" className="mb-2 text-xs text-hub-muted">Role</Label><Select value={role} onValueChange={setRole}><SelectTrigger id="people-role" className="border-hub-border bg-hub text-hub-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All roles</SelectItem>{HUB_ROLES.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label htmlFor="people-day" className="mb-2 text-xs text-hub-muted">Attendance day</Label><Select value={day} onValueChange={setDay}><SelectTrigger id="people-day" className="border-hub-border bg-hub text-hub-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All days</SelectItem>{[1,2,3,4].map((item) => <SelectItem key={item} value={String(item)}>Day {item}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label htmlFor="people-vertical" className="mb-2 text-xs text-hub-muted">Innovation vertical</Label><Select value={vertical} onValueChange={setVertical}><SelectTrigger id="people-vertical" className="border-hub-border bg-hub text-hub-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All verticals</SelectItem>{HUB_VERTICALS.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label htmlFor="people-objective" className="mb-2 text-xs text-hub-muted">Networking objective</Label><Select value={objective} onValueChange={setObjective}><SelectTrigger id="people-objective" className="border-hub-border bg-hub text-hub-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All objectives</SelectItem>{HUB_OBJECTIVES.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label htmlFor="people-expertise" className="mb-2 text-xs text-hub-muted">Expertise</Label><Select value={expertise} onValueChange={setExpertise}><SelectTrigger id="people-expertise" className="border-hub-border bg-hub text-hub-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All expertise</SelectItem>{expertiseOptions.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label htmlFor="people-location" className="mb-2 text-xs text-hub-muted">City or country</Label><Input id="people-location" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Any location" className="border-hub-border bg-hub text-hub-foreground placeholder:text-hub-muted" /></div>
+          <div><Label htmlFor="people-day" className="mb-2 text-xs text-hub-muted">Attendance day</Label><Select value={day} onValueChange={setDay}><SelectTrigger id="people-day" className="border-hub-border bg-hub-surface text-hub-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All days</SelectItem>{[1, 2, 3, 4].map((item) => <SelectItem key={item} value={String(item)}>Day {item}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label htmlFor="people-vertical" className="mb-2 text-xs text-hub-muted">Innovation vertical</Label><Select value={vertical} onValueChange={setVertical}><SelectTrigger id="people-vertical" className="border-hub-border bg-hub-surface text-hub-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All verticals</SelectItem>{HUB_VERTICALS.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label htmlFor="people-objective" className="mb-2 text-xs text-hub-muted">Looking for</Label><Select value={objective} onValueChange={setObjective}><SelectTrigger id="people-objective" className="border-hub-border bg-hub-surface text-hub-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Anything</SelectItem>{HUB_OBJECTIVES.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label htmlFor="people-expertise" className="mb-2 text-xs text-hub-muted">Expertise</Label><Select value={expertise} onValueChange={setExpertise}><SelectTrigger id="people-expertise" className="border-hub-border bg-hub-surface text-hub-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All expertise</SelectItem>{expertiseOptions.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label htmlFor="people-location" className="mb-2 text-xs text-hub-muted">City or country</Label><Input id="people-location" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Any location" className="border-hub-border bg-hub-surface text-hub-foreground placeholder:text-hub-muted" /></div>
         </div>}
-        {hasFilters && <Button type="button" variant="ghost" size="sm" onClick={clear} className="mt-4 text-hub-muted hover:bg-hub-raised hover:text-hub-foreground"><X className="mr-2 h-4 w-4" /> Clear all filters</Button>}
+        {hasFilters && <Button type="button" variant="ghost" size="sm" onClick={clear} className="mt-3 text-hub-muted hover:bg-hub-raised hover:text-hub-foreground"><X className="mr-2 h-4 w-4" /> Clear all filters</Button>}
       </section>
 
-      <div className="mt-6 flex items-center justify-between"><p className="text-sm text-hub-muted" role="status">{loading ? "Loading participants…" : `${filtered.length} ${filtered.length === 1 ? "person" : "people"}`}</p></div>
-      {!loading && filtered.length === 0 ? <div className="mt-5 rounded-3xl border border-dashed border-hub-border p-10 text-center"><UserRound className="mx-auto h-8 w-8 text-hub-muted" /><h2 className="mt-4 font-display text-xl">No matching profiles</h2><p className="mt-2 text-sm text-hub-muted">Try a broader search or clear the filters.</p></div> : <div className="mt-4 divide-y divide-hub-border overflow-hidden rounded-2xl border border-hub-border bg-hub-surface px-4">{filtered.slice(0, visibleCount).map((person) => <Button key={person.id} type="button" variant="ghost" onClick={() => setSelected(person)} className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-4 text-left text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><Avatar person={person} /><span className="min-w-0 flex-1"><span className="block text-base font-extrabold leading-snug">{person.first_name} {person.last_name}</span><span className="mt-1 block text-sm capitalize leading-snug text-hub-muted">{person.roles.join(" · ")}{person.affiliation ? ` · ${person.affiliation}` : ""}</span>{person.title && <span className="mt-1 hidden text-xs text-hub-muted sm:block">{person.title}</span>}</span></Button>)}</div>}
+      <p className="mt-4 text-sm text-hub-muted" role="status">{loading ? "Loading participants…" : `${filtered.length} ${filtered.length === 1 ? "person" : "people"} · sorted by last name`}</p>
+
+      {!loading && filtered.length === 0 ? (
+        <div className="mt-5 rounded-3xl border border-dashed border-hub-border p-10 text-center">
+          <UserRound className="mx-auto h-8 w-8 text-hub-muted" />
+          <h2 className="mt-4 font-display text-xl">{contactsOnly && saved.size === 0 ? "No saved contacts yet" : "No matching profiles"}</h2>
+          <p className="mt-2 text-sm text-hub-muted">{contactsOnly && saved.size === 0 ? "Tap the bookmark next to someone to keep them here." : "Try a broader search or clear the filters."}</p>
+        </div>
+      ) : (
+        <ul className="hub-people-list mt-4 border border-hub-border bg-hub-surface">
+          {filtered.slice(0, visibleCount).map((person) => {
+            const own = person.id === myId;
+            const line = titleLine(person);
+            const linkedin = safeHubUrl(person.linkedin_url);
+            const isSaved = saved.has(person.id);
+            return (
+              <li key={person.id} className="hub-person-row">
+                <Avatar person={person} own={own} />
+                <div className="min-w-0 flex-1">
+                  <Link to={`/hub/people/${slugOf(person)}`} state={{ fromList: true }} className="hub-person-link block text-base font-bold leading-snug text-hub-foreground">
+                    {person.first_name} {person.last_name}{own && <span className="font-normal text-hub-muted"> (you)</span>}
+                  </Link>
+                  {line ? <p className="mt-0.5 text-sm leading-snug text-hub-muted">{line}</p> : own ? <p className="mt-0.5 text-sm font-medium leading-snug text-hub-accent">Add your title and organization</p> : null}
+                  <div className="mt-1.5 flex flex-wrap gap-1.5"><RoleChips roles={person.roles} /></div>
+                </div>
+                <div className="relative z-10 flex shrink-0 items-center gap-1">
+                  {person.expertise_tags.slice(0, 2).map((tag) => <span key={tag} className="mr-2 hidden rounded-full bg-hub px-3 py-1 text-xs text-hub-muted lg:inline">{tag}</span>)}
+                  {own ? (profileCompleteness(me.person) < 100 && <button type="button" onClick={onCompleteProfile} className="hub-focus rounded-md px-2 py-2 text-sm font-bold text-[#1E2B6E] hover:underline">Complete profile</button>) : <>
+                    {linkedin && <a href={linkedin} target="_blank" rel="noreferrer" aria-label={`${person.first_name} ${person.last_name} on LinkedIn`} className="hub-focus hidden h-10 w-10 items-center justify-center rounded-full text-hub-muted hover:bg-hub-raised hover:text-hub-foreground sm:flex"><Linkedin className="h-[18px] w-[18px]" /></a>}
+                    <button type="button" onClick={() => void toggleSaved(person)} aria-pressed={isSaved} aria-label={isSaved ? `Remove ${person.first_name} ${person.last_name} from my contacts` : `Save ${person.first_name} ${person.last_name} to my contacts`} className={`hub-focus flex h-10 w-10 items-center justify-center rounded-full hover:bg-hub-raised ${isSaved ? "text-hub-accent" : "text-hub-muted hover:text-hub-foreground"}`}><Bookmark className="h-5 w-5" fill={isSaved ? "currentColor" : "none"} /></button>
+                  </>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {visibleCount < filtered.length && <div className="mt-7 text-center"><Button variant="outline" onClick={() => setVisibleCount((count) => count + 48)} className="border-hub-border bg-transparent text-hub-foreground hover:bg-hub-surface hover:text-hub-foreground">Show more people</Button></div>}
 
-      <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) setSelected(null); }}>
-        <DialogContent className="hub-light max-h-[90vh] overflow-y-auto border-hub-border bg-hub-surface text-hub-foreground sm:max-w-2xl">
-          {selected && <><DialogHeader><div className="flex items-center gap-5 pr-8"><Avatar person={selected} large /><div><DialogTitle className="font-display text-2xl">{selected.first_name} {selected.last_name}</DialogTitle><DialogDescription className="mt-2 text-hub-muted">{selected.title}{selected.affiliation ? ` · ${selected.affiliation}` : ""}</DialogDescription></div></div></DialogHeader>
-            <div className="space-y-6 py-2">
-              {selected.city_country && <p className="flex items-center gap-2 text-sm text-hub-muted"><MapPin className="h-4 w-4" />{selected.city_country}</p>}
-              {selected.bio && <p className="whitespace-pre-line text-sm leading-7 text-hub-muted">{selected.bio}</p>}
-              {selected.expertise_tags.length > 0 && <div><h3 className="text-xs font-semibold uppercase tracking-wider text-hub-muted">Expertise</h3><div className="mt-3 flex flex-wrap gap-2">{selected.expertise_tags.map((item) => <span key={item} className="rounded-full bg-hub-raised px-3 py-1 text-xs">{item}</span>)}</div></div>}
-              {selected.objectives.length > 0 && <div><h3 className="text-xs font-semibold uppercase tracking-wider text-hub-muted">At the summit to</h3><ul className="mt-3 space-y-2 text-sm text-hub-muted">{selected.objectives.map((item) => <li key={item} className="pl-4 -indent-4">• {item}</li>)}</ul></div>}
-              <div className="flex flex-wrap gap-2 border-t border-hub-border pt-5">
-                {selected.email && <Button asChild className="bg-hub-accent text-hub-foreground hover:bg-hub-accent-deep"><a href={`mailto:${selected.email}`}><Mail className="mr-2 h-4 w-4" /> Email</a></Button>}
-                {selected.phone && <Button asChild variant="outline" className="border-hub-border bg-transparent text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><a href={`tel:${selected.phone}`}><Phone className="mr-2 h-4 w-4" /> Call</a></Button>}
-                {safeHubUrl(selected.linkedin_url) && <Button asChild variant="outline" className="border-hub-border bg-transparent text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><a href={safeHubUrl(selected.linkedin_url) ?? undefined} target="_blank" rel="noreferrer"><Linkedin className="mr-2 h-4 w-4" /> LinkedIn</a></Button>}
-                {safeHubUrl(selected.website) && <Button asChild variant="outline" className="border-hub-border bg-transparent text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><a href={safeHubUrl(selected.website) ?? undefined} target="_blank" rel="noreferrer"><Globe className="mr-2 h-4 w-4" /> Website <ExternalLink className="ml-2 h-3 w-3" /></a></Button>}
+      <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) onClose(); }}>
+        <DialogContent aria-describedby={undefined} className="hub-light hub-profile-sheet flex max-h-[90vh] flex-col gap-0 overflow-y-auto border-hub-border bg-hub-surface p-0 text-hub-foreground sm:max-w-2xl sm:rounded-3xl [&>button]:hidden">
+          {selected && <>
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-hub-border px-2 sm:hidden">
+              <DialogClose aria-label="Back to people" className="hub-focus flex h-11 w-11 items-center justify-center rounded-full text-hub-foreground"><ChevronLeft className="h-6 w-6" /></DialogClose>
+              <span className="font-display text-base font-bold">Profile</span>
+              <button type="button" onClick={() => void share(selected)} aria-label="Share profile" className="hub-focus flex h-11 w-11 items-center justify-center rounded-full text-hub-foreground"><Share className="h-5 w-5" /></button>
+            </div>
+            <DialogClose aria-label="Close" className="hub-focus absolute right-5 top-5 hidden h-9 w-9 items-center justify-center rounded-full text-hub-muted hover:bg-hub-raised hover:text-hub-foreground sm:flex"><X className="h-5 w-5" /></DialogClose>
+
+            <div className="flex flex-1 flex-col gap-6 px-5 pb-8 pt-7 sm:p-10">
+              <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-6 sm:pr-10 sm:text-left">
+                <Avatar person={selected} size="large" own={selectedIsMe} />
+                <div className="min-w-0">
+                  <DialogTitle className="font-display text-2xl font-extrabold leading-tight sm:text-[1.75rem]">{selected.first_name} {selected.last_name}</DialogTitle>
+                  {titleLine(selected) && <p className="mt-2 text-base leading-snug text-hub-muted">
+                    {selected.title.trim()}{selected.title.trim() && selected.affiliation.trim() && <span className="max-sm:hidden">, </span>}<span className="max-sm:block">{selected.affiliation.trim()}</span>
+                  </p>}
+                  <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 sm:justify-start">
+                    <RoleChips roles={selected.roles} />
+                    {selected.city_country && <span className="text-sm text-hub-muted">{selected.city_country}</span>}
+                  </div>
+                </div>
               </div>
-            </div></>}
+
+              {selected.bio && <p className="whitespace-pre-line text-base leading-7 text-hub-foreground/85 max-sm:order-2">{selected.bio}</p>}
+
+              {(selected.expertise_tags.length > 0 || selected.objectives.length > 0) && <div className="grid gap-6 max-sm:order-3 sm:grid-cols-2">
+                {selected.expertise_tags.length > 0 && <div><h3 className="text-sm font-semibold text-hub-muted">Expertise</h3><div className="mt-2.5 flex flex-wrap gap-2">{selected.expertise_tags.map((item) => <span key={item} className="rounded-full bg-hub px-3.5 py-1.5 text-sm">{item}</span>)}</div></div>}
+                {selected.objectives.length > 0 && <div><h3 className="text-sm font-semibold text-hub-muted">Looking for</h3><div className="mt-2.5 flex flex-wrap gap-2">{selected.objectives.map((item) => <span key={item} className="rounded-full bg-[hsl(var(--hub-soft-red))] px-3.5 py-1.5 text-sm text-hub-accent-deep">{item}</span>)}</div></div>}
+              </div>}
+
+              <div className="max-sm:order-1 sm:border-t sm:border-hub-border sm:pt-6">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {selectedIsMe
+                    ? <Button onClick={onCompleteProfile} className="hub-primary hub-focus h-12 rounded-xl px-5 text-sm font-bold max-sm:flex-1">Edit my profile</Button>
+                    : <Button onClick={() => void toggleSaved(selected)} aria-pressed={saved.has(selected.id)} className="hub-primary hub-focus h-12 gap-2 rounded-xl px-5 text-sm font-bold max-sm:flex-1"><Bookmark className="h-4 w-4" fill={saved.has(selected.id) ? "currentColor" : "none"} />{saved.has(selected.id) ? "Saved to contacts" : "Save contact"}</Button>}
+                  {selected.email && <Button asChild variant="outline" className={secondary}><a href={`mailto:${selected.email}`} aria-label="Email"><Mail className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">Email</span></a></Button>}
+                  {selected.phone && <Button asChild variant="outline" className={secondary}><a href={`tel:${selected.phone}`} aria-label="Call"><Phone className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">Call</span></a></Button>}
+                  {selectedLinkedin && <Button asChild variant="outline" className={secondary}><a href={selectedLinkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">LinkedIn</span></a></Button>}
+                  {selectedWebsite && <Button asChild variant="outline" className={secondary}><a href={selectedWebsite} target="_blank" rel="noreferrer" aria-label="Website"><Globe className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">Website</span></a></Button>}
+                  <button type="button" onClick={() => downloadVCard(selected, slugOf(selected))} className="hub-focus ml-auto hidden rounded-md px-1 py-2 text-sm font-bold text-[#1E2B6E] hover:underline sm:block">Download vCard</button>
+                </div>
+                {selected.email && <p className="mt-3 text-xs text-hub-muted">Email is shown because {selected.first_name} chose to share it.</p>}
+              </div>
+
+              <button type="button" onClick={() => downloadVCard(selected, slugOf(selected))} className="hub-focus order-4 mx-auto mt-auto rounded-md px-2 py-2 text-sm font-bold text-[#1E2B6E] sm:hidden">Download vCard</button>
+            </div>
+          </>}
         </DialogContent>
       </Dialog>
     </div>

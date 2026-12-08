@@ -19,3 +19,6 @@
 - Scope the light participant workspace theme to `.hub-light` in HubShell and its dialogs; public access screens retain their separate theme so workspace changes do not alter sign-in.
 
 - The Hub agenda is one personal list built by `buildMyAgenda`; workshop group rows are readable only by their assignees (RLS) plus admins, so other groups' details never reach a participant's device.
+
+- Hub profiles are addressed at `/hub/people/:slug` (Hub is mounted at `/hub/*` and derives the People view from the path); slugs, title lines and vCards come from `src/lib/hubContacts.ts`, so links, QR cards and exports stay consistent.
+- Saved contacts live in `hub_saved_contacts`, readable and writable only by the saving participant (RLS on `hub_current_person_id()`), so nobody can see who saved them.

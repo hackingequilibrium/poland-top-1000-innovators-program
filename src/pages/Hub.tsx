@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Loader2, RefreshCw, WifiOff } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { buildMyAgenda, HUB_EVENT_ID, HUB_EVENT_SLUG, type HubAnnouncement, type HubAssignment, type HubMembership, type HubPerson, type HubProfile as HubProfileData, type HubWorkshopBlock, type HubWorkshopGroup } from "@/lib/hub";
 import { loadLocations2026, type SummitLocation2026 } from "@/lib/locations2026";
@@ -27,6 +27,16 @@ export default function Hub() {
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const [locations, setLocations] = useState<SummitLocation2026[]>([]);
   const [online, setOnline] = useState(navigator.onLine);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const peopleMatch = location.pathname.match(/^\/hub\/people(?:\/([^/]+))?\/?$/);
+  const activeView: HubView = peopleMatch ? "people" : view;
+  const profileSlug = peopleMatch?.[1] ? decodeURIComponent(peopleMatch[1]) : null;
+  const changeView = (next: HubView) => {
+    if (next === "people") { navigate("/hub/people"); return; }
+    setView(next);
+    if (peopleMatch) navigate("/hub");
+  };
 
   const load = useCallback(async (showLoading = true) => {
     if (showLoading) setStatus("loading");
@@ -93,12 +103,12 @@ export default function Hub() {
   return (
     <>
       {!online && <div className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-hub-accent-deep px-4 py-2 text-xs font-medium text-hub-foreground" role="status"><WifiOff className="h-4 w-4" /> You’re offline. Reconnect to refresh your Hub.</div>}
-      <HubShell active={view} onChange={setView} unread={unread} name={`${profile.person.first_name} ${profile.person.last_name}`} onSignOut={() => void signOut()}>
-        {view === "home" && <HubHome profile={profile} items={myItems} assignmentsCount={assignments.length} announcements={announcements} locations={locations} onNavigate={setView} />}
-        {view === "agenda" && <HubAgenda profile={profile} myItems={myItems} />}
-        {view === "people" && <HubPeople />}
-        {view === "updates" && <HubUpdates announcements={announcements} readIds={readIds} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
-        {view === "profile" && <HubProfile profile={profile} onSaved={() => load(false)} />}
+      <HubShell active={activeView} onChange={changeView} unread={unread} name={`${profile.person.first_name} ${profile.person.last_name}`} onSignOut={() => void signOut()}>
+        {activeView === "home" && <HubHome profile={profile} items={myItems} assignmentsCount={assignments.length} announcements={announcements} locations={locations} onNavigate={changeView} />}
+        {activeView === "agenda" && <HubAgenda profile={profile} myItems={myItems} />}
+        {activeView === "people" && <HubPeople me={profile} slug={profileSlug} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile")} />}
+        {activeView === "updates" && <HubUpdates announcements={announcements} readIds={readIds} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
+        {activeView === "profile" && <HubProfile profile={profile} onSaved={() => load(false)} />}
       </HubShell>
     </>
   );

@@ -797,6 +797,53 @@ export type Database = {
           },
         ]
       }
+      hub_saved_contacts: {
+        Row: {
+          contact_person_id: string
+          created_at: string
+          event_id: string
+          id: string
+          owner_person_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_person_id: string
+          created_at?: string
+          event_id: string
+          id?: string
+          owner_person_id: string
+        }
+        Update: {
+          contact_person_id?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          owner_person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_saved_contacts_contact_person_id_fkey"
+            columns: ["contact_person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_saved_contacts_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_saved_contacts_owner_person_id_fkey"
+            columns: ["owner_person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hub_workshop_blocks: {
         Row: {
           block_key: string
