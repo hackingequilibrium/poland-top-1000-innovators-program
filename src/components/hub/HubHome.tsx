@@ -89,7 +89,7 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
   const later = next ? items.filter((item) => item.dayNumber === next.dayNumber && item.key !== next.key && (startOf(item) ?? 0) > (startOf(next) ?? 0)).slice(0, 3) : [];
   const nextDay = next ? relativeDay(DAY_DATES[next.dayNumber], now, event.timezone) : null;
   const nextLocation = next ? locations.find((candidate) => candidate.day_number === next.dayNumber) : undefined;
-  const first = useMemo(() => items.filter((item) => item.dayNumber >= 1).sort((a, b) => (startOf(a) ?? 0) - (startOf(b) ?? 0))[0] ?? null, [items]);
+  const first = useMemo(() => items.filter((item) => item.dayNumber >= 1 && !item.session.transport).sort((a, b) => (startOf(a) ?? 0) - (startOf(b) ?? 0))[0] ?? null, [items]);
   const workshop = items.find((item) => item.assignment && item.dayNumber === selectedDay) ?? items.find((item) => item.assignment);
   const pinned = pinnedUpdates(announcements, now);
   // A pinned update already has its own row, so the "new" banner points to something else.

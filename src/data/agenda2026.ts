@@ -165,6 +165,8 @@ export type AgendaSession = {
   hideSpeakers?: boolean;
   // Shown in place of speaker names while a speaker is still to be announced.
   speakerPlaceholder?: string;
+  // A bus departure: a single time, not a session, so it never counts as the day's opening item.
+  transport?: boolean;
 };
 export type AgendaDay = { id: string; day: string; date: string; venue: string; theme: string; sessions: AgendaSession[] };
 
@@ -185,6 +187,12 @@ export const agendaDays: AgendaDay[] = [
     "venue": "University of California, San Francisco (UCSF)",
     "theme": "Biomed & Life Sciences, Education",
     "sessions": [
+      {
+        "time": "7:30 AM",
+        "title": "Bus departs San Francisco Airport Marriott Waterfront for UCSF",
+        "details": [],
+        "transport": true
+      },
       {
         "time": "8:00–9:00 AM",
         "title": "Registration and Networking",
@@ -327,6 +335,12 @@ export const agendaDays: AgendaDay[] = [
         "time": "4:55–5:05 PM",
         "title": "Open Mic",
         "details": []
+      },
+      {
+        "time": "5:30 PM",
+        "title": "Return bus departs UCSF for San Francisco Airport Marriott Waterfront",
+        "details": [],
+        "transport": true
       }
     ]
   },
@@ -337,6 +351,12 @@ export const agendaDays: AgendaDay[] = [
     "venue": "Stanford Faculty Club and Tresidder Memorial Union",
     "theme": "Dual-Use Technologies, Energy & Sustainability",
     "sessions": [
+      {
+        "time": "7:30 AM",
+        "title": "Bus departs San Francisco Airport Marriott Waterfront for Stanford Faculty Club",
+        "details": [],
+        "transport": true
+      },
       {
         "time": "8:00–9:00 AM",
         "title": "Registration and Networking",
@@ -530,6 +550,12 @@ export const agendaDays: AgendaDay[] = [
         "time": "6:45–8:45 PM",
         "title": "Gala Dinner",
         "details": []
+      },
+      {
+        "time": "8:30 PM",
+        "title": "Return bus departs Stanford Faculty Club for San Francisco Airport Marriott Waterfront",
+        "details": [],
+        "transport": true
       }
     ]
   },
@@ -540,6 +566,12 @@ export const agendaDays: AgendaDay[] = [
     "venue": "University of California, Berkeley (CITRIS and the Banatao Institute)",
     "theme": "Space & Aviation",
     "sessions": [
+      {
+        "time": "7:15 AM",
+        "title": "Bus departs San Francisco Airport Marriott Waterfront for UC Berkeley",
+        "details": [],
+        "transport": true
+      },
       {
         "time": "8:00–9:00 AM",
         "title": "Registration and Networking",
@@ -671,6 +703,12 @@ export const agendaDays: AgendaDay[] = [
         "time": "4:00–4:10 PM",
         "title": "Open Mic",
         "details": []
+      },
+      {
+        "time": "5:00 PM",
+        "title": "Return bus departs UC Berkeley for San Francisco Airport Marriott Waterfront",
+        "details": [],
+        "transport": true
       }
     ]
   },
@@ -681,6 +719,12 @@ export const agendaDays: AgendaDay[] = [
     "venue": "Computer History Museum, Mountain View",
     "theme": "Commercialization, Capital & Strategic Partnerships",
     "sessions": [
+      {
+        "time": "7:30 AM",
+        "title": "Bus departs San Francisco Airport Marriott Waterfront for Computer History Museum",
+        "details": [],
+        "transport": true
+      },
       {
         "time": "8:00–9:00 AM",
         "title": "Registration and Networking",
@@ -778,6 +822,12 @@ export const agendaDays: AgendaDay[] = [
         "time": "3:55–5:30 PM",
         "title": "Closing Reception",
         "details": []
+      },
+      {
+        "time": "6:00 PM",
+        "title": "Return bus departs Computer History Museum for San Francisco Airport Marriott Waterfront",
+        "details": [],
+        "transport": true
       }
     ]
   }

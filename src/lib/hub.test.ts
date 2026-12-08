@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newParticipantProblem, nextRoles, buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
+import { newParticipantProblem, nextRoles, buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionEndTimestamp, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
 import { assignmentCsvRows, participantCsvRows } from "./hubCsv";
 import { HUB_REVIEW_TIME } from "./hubAccess";
 
@@ -162,4 +162,14 @@ test("The Sunday welcome reception opens the agenda of main-day participants, no
   assert.equal(items[0].day.date, "Sunday, December 13");
   assert.equal(sessionStartTimestamp(0, items[0].session.time), Date.parse("2026-12-13T17:30:00-08:00"));
   assert.ok(buildMyAgenda(profile(["community guest"], [4]), [], [], []).every((item) => item.dayNumber === 4));
+});
+
+test("Each summit day starts and ends with its bus departure", () => {
+  const times = (dayNumber: number) => buildMyAgenda(profile(["attendee"], [1, 2, 3, 4]), [], [], []).filter((item) => item.dayNumber === dayNumber && item.session.transport).map((item) => item.session.time);
+  assert.deepEqual(times(1), ["7:30 AM", "5:30 PM"]);
+  assert.deepEqual(times(2), ["7:30 AM", "8:30 PM"]);
+  assert.deepEqual(times(3), ["7:15 AM", "5:00 PM"]);
+  assert.deepEqual(times(4), ["7:30 AM", "6:00 PM"]);
+  assert.equal(sessionStartTimestamp(3, "7:15 AM"), Date.parse("2026-12-16T07:15:00-08:00"));
+  assert.equal(sessionEndTimestamp(2, "8:30 PM"), Date.parse("2026-12-15T20:30:00-08:00"));
 });

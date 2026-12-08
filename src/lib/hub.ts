@@ -74,7 +74,19 @@ function clockMinutes(hour: number, minute: number, meridiem: string) {
   return (normalized + (meridiem === "PM" ? 12 : 0)) * 60 + minute;
 }
 
+/** A single clock time such as a bus departure ("7:30 AM"), which starts and ends at the same moment. */
+function singleTimeTimestamp(day: number, time: string) {
+  const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+  if (!match || !DAY_DATES[day]) return null;
+  const minutes = clockMinutes(Number(match[1]), Number(match[2]), match[3]);
+  const hours = Math.floor(minutes / 60).toString().padStart(2, "0");
+  const mins = (minutes % 60).toString().padStart(2, "0");
+  return new Date(`${DAY_DATES[day]}T${hours}:${mins}:00-08:00`).getTime();
+}
+
 export function sessionStartTimestamp(day: number, time: string) {
+  const single = singleTimeTimestamp(day, time);
+  if (single !== null) return single;
   const match = time.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?\s*[–-]\s*(\d{1,2}):(\d{2})\s*(AM|PM)$/);
   if (!match || !DAY_DATES[day]) return null;
   const [, startHour, startMinute, explicitStart, endHour, endMinute, endMeridiem] = match;
@@ -93,6 +105,8 @@ export function sessionStartTimestamp(day: number, time: string) {
 }
 
 export function sessionEndTimestamp(day: number, time: string) {
+  const single = singleTimeTimestamp(day, time);
+  if (single !== null) return single;
   const match = time.match(/[–-]\s*(\d{1,2}):(\d{2})\s*(AM|PM)$/);
   if (!match || !DAY_DATES[day]) return null;
   const minutes = clockMinutes(Number(match[1]), Number(match[2]), match[3]);

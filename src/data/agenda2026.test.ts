@@ -35,7 +35,7 @@ test('Day 1 closes the 11:20 gap, ends lunch at 1:00 PM and shifts every remaini
   const index = day.sessions.findIndex(session => session.title === 'PolSV: Mission, Funding Model and the 2027 Quarterly Program');
   assert.ok(index > 0);
   assert.equal(day.sessions[index - 1].time, '10:55–11:20 AM');
-  assert.deepEqual(day.sessions.slice(index).map(session => session.time), [
+  assert.deepEqual(day.sessions.slice(index).filter(session => !session.transport).map(session => session.time), [
     '11:20–11:55 AM',
     '11:55 AM–1:00 PM',
     '1:00–2:15 PM',
@@ -349,7 +349,7 @@ test('Nico Fara is on every Commercialization: From Technology to Market Opportu
 test('Day 2: no gap after the 9:25 signing, lunch runs 55 minutes and the Gala Dinner stays at 6:45 PM', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
-  const times = day.sessions.filter(session => !isHiddenSession('day-2', session)).map(session => session.time);
+  const times = day.sessions.filter(session => !isHiddenSession('day-2', session) && !session.transport).map(session => session.time);
   assert.deepEqual(times, [
     '8:00–9:00 AM', '9:00–9:15 AM', '9:15–9:25 AM', '9:25–9:45 AM', '9:45–10:05 AM', '10:05–10:25 AM',
     '10:25–10:45 AM', '10:45–11:05 AM', '11:05–11:35 AM', '11:35–11:50 AM', '11:50 AM–12:10 PM',
@@ -397,7 +397,7 @@ test('Day 2: workshops 2A start at 1:55 PM and subsequent sessions shift ten min
   assert.ok(day);
   const index = day.sessions.findIndex(session => session.title === 'Parallel Workshops – 2A');
   assert.ok(index >= 0);
-  assert.deepEqual(day.sessions.slice(index).map(session => session.time), [
+  assert.deepEqual(day.sessions.slice(index).filter(session => !session.transport).map(session => session.time), [
     '1:55–3:10 PM', '3:20–4:35 PM', '4:35–4:50 PM',
     '4:50–5:50 PM', '5:50–6:45 PM', '6:45–8:45 PM',
   ]);
