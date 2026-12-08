@@ -90,8 +90,7 @@ export function HubProfile({ profile, onSaved }: { profile: HubProfileData; onSa
 
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-hub-accent">Your information</p>
-      <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">Profile &amp; privacy</h1>
+      <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Profile &amp; privacy</h1>
       <p className="mt-3 max-w-2xl leading-relaxed text-hub-muted">Add what would help others know you. Your verified login email and phone stay private unless you explicitly share them.</p>
       <div className="mt-7 flex items-center gap-4 rounded-2xl border border-hub-border bg-hub-surface p-5"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-hub-raised"><UserRound className="h-5 w-5 text-hub-accent" /></div><div className="flex-1"><div className="flex items-center justify-between gap-4"><p className="text-sm font-medium">Recommended profile details</p><span className="text-sm text-hub-muted">{completeness}%</span></div><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-hub-raised"><div className="h-full rounded-full bg-hub-accent" style={{ width: `${completeness}%` }} /></div></div></div>
 
