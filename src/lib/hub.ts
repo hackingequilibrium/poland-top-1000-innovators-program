@@ -18,7 +18,7 @@ export function onboardingPrivacy(membership: Pick<HubMembership, "directory_opt
   return { directory: !membership.directory_opt_out, shareEmail: false, sharePhone: false };
 }
 
-export const HUB_ROLES = ["attendee", "speaker", "organizer", "investor", "mentor", "community guest", "partner"] as const;
+export const HUB_ROLES = ["attendee", "speaker", "organizer", "investor", "mentor", "community guest", "partner", "team", "volunteer"] as const;
 /** Adds or removes one participant type; returns null when nothing changes or the last type would be removed. */
 export function nextRoles(current: string[], role: string, add: boolean): string[] | null {
   if (add) return current.includes(role) ? null : [...current, role];

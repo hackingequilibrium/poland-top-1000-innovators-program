@@ -1,0 +1,2 @@
+ALTER TABLE public.hub_memberships DROP CONSTRAINT hub_memberships_roles_check;
+ALTER TABLE public.hub_memberships ADD CONSTRAINT hub_memberships_roles_check CHECK (roles <@ ARRAY['attendee'::text, 'speaker'::text, 'organizer'::text, 'investor'::text, 'mentor'::text, 'community guest'::text, 'partner'::text, 'team'::text, 'volunteer'::text]);

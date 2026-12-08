@@ -158,7 +158,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
     } catch { /* Sharing was dismissed. */ }
   };
 
-  const roleChips = [{ value: "all", label: "All" }, ...HUB_ROLES.map((item) => ({ value: item, label: item === "community guest" ? "Community guests" : `${roleLabel(item)}s` }))];
+  const roleChips = [{ value: "all", label: "All" }, ...HUB_ROLES.map((item) => ({ value: item, label: item === "community guest" ? "Community guests" : item === "team" ? "Team" : `${roleLabel(item)}s` }))];
   const selectedIsMe = selected?.id === myId;
   const selectedLinkedin = selected ? safeHubUrl(selected.linkedin_url) : null;
   const selectedWebsite = selected ? safeHubUrl(selected.website) : null;

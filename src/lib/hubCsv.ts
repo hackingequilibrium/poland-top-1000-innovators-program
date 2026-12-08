@@ -52,7 +52,7 @@ export type ParticipantCsvRow = {
   conflict?: string;
 };
 
-const ALLOWED_ROLES = new Set(["attendee", "speaker", "organizer", "investor", "mentor", "community guest", "partner"]);
+const ALLOWED_ROLES = new Set(["attendee", "speaker", "organizer", "investor", "mentor", "community guest", "partner", "team", "volunteer"]);
 
 export function participantCsvRows(text: string): ParticipantCsvRow[] {
   const [headers, ...lines] = parseCsv(text);

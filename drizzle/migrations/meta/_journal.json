@@ -169,6 +169,13 @@
       "when": 1796757689163,
       "tag": "0023_hub_announcement_pinned_until",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796758067311,
+      "tag": "0024_hub_roles_team_volunteer",
+      "breakpoints": true
     }
   ]
 }
