@@ -90,6 +90,7 @@ import dioneRossiterAsset from "@/assets/dione-rossiter.png.asset.json";
 import alexMocarskiAsset from "@/assets/alex-mocarski.png.asset.json";
 import tomaszZawistowskiAsset from "@/assets/tomasz-zawistowski.png.asset.json";
 import anikBoseAsset from "@/assets/anik-bose.png.asset.json";
+import johnRicciAsset from "@/assets/john-ricci.png.asset.json";
 import cyrylKozaczewskiAsset from "@/assets/cyryl-kozaczewski-portrait.png.asset.json";
 
 
@@ -997,6 +998,18 @@ const speakers = [
     bio: [
       "Cyryl Kozaczewski is currently Board Advisor to Hynfra, a Polish developer of global green hydrogen and ammonia projects, as well as Board Member of the company's Luxembourg-based Capital Fund. Over nearly three decades at Poland's Ministry of Foreign Affairs, he served as Ambassador to Japan, Political Director and Head of the Polish Office in Taipei, after postings in Seoul and at Poland's Permanent Representation to NATO.",
       "He brings deep expertise in European security, EU foreign policy and Asia-Pacific affairs, and helps companies and institutions to engage with decision-makers in Poland, Japan and Taiwan. He studied international relations at the University of Warsaw and security policy at the Geneva Centre for Security Policy, and works in Polish, English and French.",
+    ],
+  },
+  {
+    id: "john-ricci",
+    name: "John Ricci",
+    role: "Managing Director, US ANGELS",
+    image: johnRicciAsset.url,
+    imageClass: "object-center",
+    bio: [
+      "John Ricci is a Silicon Valley investor, startup advisor, and mentor with expertise in venture financing, business strategy, and international market expansion. As Managing Director of US ANGELS, he leads an angel investor group connecting early-stage companies with investment opportunities across technology, life sciences, and cleantech.",
+      "John is also part of the K2X Capital investment team and serves as an advisor and mentor at Alchemist Accelerator and Plug and Play. He supports entrepreneurs in fundraising, go-to-market strategy, business development, sales, and growth, with a particular focus on helping international companies enter and scale in the US market.",
+      "Through his involvement with VENTURE Forum, he brings together founders and investors from around the world, facilitating investment opportunities and strategic partnerships.",
     ],
   },
 ];

@@ -42,6 +42,7 @@
 - [x] Swap the Hoover digitization talk and Diplomacy in a World Without Borders on Day 2, keeping each session's own length.
 - [x] Swap Diplomacy in a World Without Borders and the Intellectual Property plenary on Day 2.
 - [x] Add Anik Bose to Speakers and the Day 4 Demystifying Angel and VC Funding panel.
+- [x] Add John Ricci with the supplied photo and biography to Speakers and the Day 4 Demystifying Angel and VC Funding panel.
 - [x] Build TOP 1000 Hub at /hub: passwordless approved-participant access, onboarding and privacy controls.
 - [x] Add Hub Home, full/personal agenda, searchable visible directory, targeted updates and editable profiles.
 - [x] Add admin participant CSV import, speaker import, invitations, workshop groups/assignments and announcements.
