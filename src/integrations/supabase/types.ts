@@ -1446,6 +1446,7 @@ export type Database = {
         Args: { p_day: number; p_event_id: string }
         Returns: boolean
       }
+      hub_can_read_photo: { Args: { p_name: string }; Returns: boolean }
       hub_can_view_announcement: {
         Args: { p_announcement_id: string }
         Returns: boolean

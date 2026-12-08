@@ -8,12 +8,12 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { HubPhoto } from "./HubPhoto";
 
 const initials = (person: HubDirectoryPerson) => `${person.first_name[0] ?? ""}${person.last_name[0] ?? ""}`.toUpperCase();
 
 function Avatar({ person, large = false }: { person: HubDirectoryPerson; large?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  return <div className={`${large ? "h-24 w-24 rounded-3xl text-2xl" : "h-14 w-14 rounded-2xl text-sm"} flex shrink-0 items-center justify-center overflow-hidden border border-hub-border bg-hub-raised font-display font-semibold text-hub-muted`}>{person.photo_url && !failed ? <img src={person.photo_url} alt="" onError={() => setFailed(true)} className="h-full w-full object-cover" /> : initials(person) || <UserRound className="h-5 w-5" />}</div>;
+  return <div className={`${large ? "h-24 w-24 rounded-3xl text-2xl" : "h-14 w-14 rounded-2xl text-sm"} flex shrink-0 items-center justify-center overflow-hidden border border-hub-border bg-hub-raised font-display font-semibold text-hub-muted`}><HubPhoto source={person.photo_url} className="h-full w-full object-cover" fallback={initials(person) || <UserRound className="h-5 w-5" />} /></div>;
 }
 
 export function HubPeople() {

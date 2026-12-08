@@ -47,3 +47,4 @@
 - [x] Add admin participant CSV import, speaker import, invitations, workshop groups/assignments and announcements.
 - [x] Test privacy, access-day and assignment rules; verify the signed-in Hub flow on mobile and desktop.
 - [x] Redesign Hub sign-in, "Check your inbox" and add "Request to join" with admin approve/decline.
+- [x] Add and verify Hub profile photo upload, replacement and removal with private storage.
