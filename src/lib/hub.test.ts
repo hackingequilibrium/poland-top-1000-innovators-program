@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newParticipantProblem, nextRoles, buildMyAgenda, canAccessSession, logisticsRow, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionEndTimestamp, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
+import { newParticipantProblem, nextRoles, buildMyAgenda, canAccessSession, isHubDirectoryVisible, logisticsRow, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionEndTimestamp, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
 import { assignmentCsvRows, participantCsvRows } from "./hubCsv";
 import { HUB_REVIEW_TIME } from "./hubAccess";
 
@@ -100,6 +100,39 @@ test("Onboarding keeps email and phone sharing off by default", () => {
 
 test("Onboarding preserves an explicit directory opt-out", () => {
   assert.equal(onboardingPrivacy({ directory_opt_out: true }).directory, false);
+});
+
+test("An invited published speaker stays hidden until they accept and complete onboarding", () => {
+  const speaker = profile(["speaker"], [1, 2, 3, 4]);
+  speaker.person.public_speaker = true;
+  speaker.membership.invitation_status = "sent";
+  speaker.membership.account_status = "pending";
+  speaker.membership.directory_visible = true;
+  speaker.membership.directory_opt_out = false;
+  speaker.membership.terms_accepted_at = null;
+  assert.equal(isHubDirectoryVisible(speaker), false);
+  speaker.membership.account_status = "activated";
+  speaker.membership.terms_accepted_at = "2026-12-08T20:00:00Z";
+  assert.equal(isHubDirectoryVisible(speaker), true);
+});
+
+test("Accepting an invitation without completing onboarding does not publish a profile", () => {
+  const attendee = profile(["attendee"], [1]);
+  attendee.membership.account_status = "activated";
+  attendee.membership.directory_visible = true;
+  attendee.membership.directory_opt_out = false;
+  attendee.membership.terms_accepted_at = null;
+  assert.equal(isHubDirectoryVisible(attendee), false);
+});
+
+test("An activated participant's explicit directory opt-out still hides them", () => {
+  const speaker = profile(["speaker"], [1]);
+  speaker.person.public_speaker = true;
+  speaker.membership.account_status = "activated";
+  speaker.membership.terms_accepted_at = "2026-12-08T20:00:00Z";
+  speaker.membership.directory_visible = false;
+  speaker.membership.directory_opt_out = true;
+  assert.equal(isHubDirectoryVisible(speaker), false);
 });
 
 test("A workshop block never exposes other groups: unassigned people get one pending slot", () => {

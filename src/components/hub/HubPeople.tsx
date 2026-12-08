@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { HUB_EVENT_ID, HUB_EVENT_SLUG, HUB_OBJECTIVES, HUB_ROLES, HUB_VERTICALS, profileCompleteness, safeHubUrl, type HubDirectoryPerson, type HubProfile } from "@/lib/hub";
+import { HUB_EVENT_ID, HUB_EVENT_SLUG, HUB_OBJECTIVES, HUB_ROLES, HUB_VERTICALS, isHubDirectoryVisible, profileCompleteness, safeHubUrl, type HubDirectoryPerson, type HubProfile } from "@/lib/hub";
 import { buildVCard, findPersonBySlug, personSlug, roleLabel, sharedGoalsLine, titleLine } from "@/lib/hubContacts";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -135,7 +135,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
   // Home's "Show my QR card" link opens the own profile straight on the QR card.
   const opensQr = Boolean((useLocation().state as { qr?: boolean } | null)?.qr);
   useEffect(() => { setOwnMode(opensQr ? "qr" : "mine"); }, [slug, opensQr]);
-  const listed = me.membership.directory_visible && !me.membership.directory_opt_out;
+  const listed = isHubDirectoryVisible(me);
   const mine: HubDirectoryPerson = {
     id: me.person.id, first_name: me.person.first_name, last_name: me.person.last_name, title: me.person.title, affiliation: me.person.affiliation,
     photo_url: me.person.photo_url, bio: me.person.bio, linkedin_url: me.person.linkedin_url, website: me.person.website, city_country: me.person.city_country,

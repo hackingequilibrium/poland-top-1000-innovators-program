@@ -176,6 +176,13 @@
       "when": 1796758067311,
       "tag": "0024_hub_roles_team_volunteer",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796760673456,
+      "tag": "0025_require_accepted_invites_for_hub_directory",
+      "breakpoints": true
     }
   ]
 }

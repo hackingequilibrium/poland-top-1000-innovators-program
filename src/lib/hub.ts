@@ -18,6 +18,14 @@ export function onboardingPrivacy(membership: Pick<HubMembership, "directory_opt
   return { directory: !membership.directory_opt_out, shareEmail: false, sharePhone: false };
 }
 
+/** Participant-facing discovery requires accepted access and completed onboarding, including for published speakers. */
+export function isHubDirectoryVisible({ person, membership }: HubProfile) {
+  return membership.account_status === "activated"
+    && membership.terms_accepted_at !== null
+    && !membership.directory_opt_out
+    && (membership.directory_visible || person.public_speaker);
+}
+
 export const HUB_ROLES = ["attendee", "speaker", "organizer", "investor", "mentor", "community guest", "partner", "team", "volunteer"] as const;
 /** Adds or removes one participant type; returns null when nothing changes or the last type would be removed. */
 export function nextRoles(current: string[], role: string, add: boolean): string[] | null {
