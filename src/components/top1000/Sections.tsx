@@ -6,6 +6,7 @@ import sbsSolutionsLogo from "@/assets/sbs-solutions.png";
 import renaissanceDevelopmentsAsset from "@/assets/renaissance-developments.png.asset.json";
 import sfStartupLabsAsset from "@/assets/sf-startup-labs.png.asset.json";
 import bilingersAsset from "@/assets/bilingers.png.asset.json";
+import katowiceAsset from "@/assets/katowice-logo.png.asset.json";
 import volkswagenAsset from "@/assets/volkswagen-logo-white.png.asset.json";
 import venueStanford from "@/assets/venue-stanford.jpg";
 import venueUcsf from "@/assets/venue-ucsf.jpg";
@@ -1433,6 +1434,12 @@ const sponsorsAndPartners: Partner[] = [
     href: "https://southbaysolutions.com/",
     img: sbsSolutionsLogo,
     imgClass: "h-16 md:h-28 w-auto object-contain",
+  },
+  {
+    name: "City of Katowice",
+    href: "https://www.katowice.eu/en",
+    img: katowiceAsset.url,
+    imgClass: "h-16 md:h-24 w-auto object-contain",
   },
   {
     name: "Renaissance Developments Group S.A.",
