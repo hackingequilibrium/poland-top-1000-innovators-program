@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Bell, CalendarDays, Home, LogOut, UserRound, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { HubPhoto } from "@/components/hub/HubPhoto";
 import polsvLogo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
 
 export type HubView = "home" | "agenda" | "people" | "updates" | "profile";
@@ -14,8 +15,8 @@ const NAVIGATION = [
   { id: "updates" as const, label: "Updates", icon: Bell },
   { id: "profile" as const, label: "Profile", icon: UserRound },
 ];
-export function HubShell({ active, onChange, unread, name, onSignOut, children }: {
-  active: HubView; onChange: (view: HubView) => void; unread: number; name: string; onSignOut: () => void; children: ReactNode;
+export function HubShell({ active, onChange, unread, name, photoUrl = "", onSignOut, children }: {
+  active: HubView; onChange: (view: HubView) => void; unread: number; name: string; photoUrl?: string; onSignOut: () => void; children: ReactNode;
 }) {
   const initials = name.trim().split(/\s+/).map((part) => part[0]).filter(Boolean).slice(0, 2).join("");
   return <div className="hub-light min-h-screen bg-hub text-hub-foreground">
@@ -23,7 +24,7 @@ export function HubShell({ active, onChange, unread, name, onSignOut, children }
       <div className="mx-auto flex h-24 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 lg:h-16">
         <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Summit homepage"><img src={polsvLogo.url} alt="PolSV" className="h-10 w-10 object-contain lg:h-8 lg:w-8" /><span className="font-display text-xl font-extrabold lg:text-base">Top 1000 <span className="text-hub-accent">Hub</span></span></Link>
         <nav aria-label="Desktop Hub navigation" className="ml-5 hidden flex-1 items-center gap-1 lg:flex">{NAVIGATION.filter((item) => item.id !== "profile").map(({id,label}) => <Button key={id} variant="ghost" onClick={() => onChange(id)} aria-current={active === id ? "page" : undefined} className={`h-9 rounded-full px-4 text-sm hover:bg-hub-raised hover:text-hub-foreground ${active === id ? "bg-hub-raised text-hub-foreground" : "text-hub-muted"}`}>{label}{id === "updates" && unread > 0 && <span className="ml-2 h-2 w-2 rounded-full bg-hub-accent" />}</Button>)}</nav>
-        <Button variant="ghost" onClick={() => onChange("profile")} aria-label="Open profile" className="h-auto gap-2 rounded-full p-0 hover:bg-transparent hover:text-hub-foreground"><span className="hub-primary flex h-10 w-10 items-center justify-center rounded-full font-bold lg:h-8 lg:w-8 lg:text-xs">{initials}</span><span className="hidden text-xs font-semibold lg:inline">{name}</span></Button>
+        <Button variant="ghost" onClick={() => onChange("profile")} aria-label="Open profile" className="h-auto gap-2 rounded-full p-0 hover:bg-transparent hover:text-hub-foreground"><span className="hub-primary flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full font-bold lg:h-8 lg:w-8 lg:text-xs"><HubPhoto source={photoUrl} className="h-full w-full object-cover" fallback={initials} /></span><span className="hidden text-xs font-semibold lg:inline">{name}</span></Button>
         <Button variant="ghost" size="icon" onClick={onSignOut} aria-label="Sign out" title="Sign out" className="hidden text-hub-muted hover:bg-hub-raised hover:text-hub-foreground lg:flex"><LogOut className="h-4 w-4" /></Button>
       </div>
     </header>

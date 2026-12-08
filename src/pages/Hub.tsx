@@ -103,7 +103,7 @@ export default function Hub() {
   return (
     <>
       {!online && <div className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-hub-accent-deep px-4 py-2 text-xs font-medium text-hub-foreground" role="status"><WifiOff className="h-4 w-4" /> You’re offline. Reconnect to refresh your Hub.</div>}
-      <HubShell active={activeView} onChange={changeView} unread={unread} name={`${profile.person.first_name} ${profile.person.last_name}`} onSignOut={() => void signOut()}>
+      <HubShell active={activeView} onChange={changeView} unread={unread} name={`${profile.person.first_name} ${profile.person.last_name}`} photoUrl={profile.person.photo_url} onSignOut={() => void signOut()}>
         {activeView === "home" && <HubHome profile={profile} items={myItems} assignmentsCount={assignments.length} announcements={announcements} locations={locations} onNavigate={changeView} />}
         {activeView === "agenda" && <HubAgenda profile={profile} myItems={myItems} />}
         {activeView === "people" && <HubPeople me={profile} slug={profileSlug} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile")} />}
