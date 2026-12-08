@@ -96,3 +96,34 @@ export function getReadySteps(
   const done = steps.filter((step) => step.done);
   return { open: steps.filter((step) => !step.done), done, doneCount: done.length, total: steps.length };
 }
+
+/** "Today" or "Tomorrow" for a YYYY-MM-DD date, judged by the venue's calendar; nothing for any other day. */
+export function relativeDay(date: string, now: number, timezone: string): "Today" | "Tomorrow" | null {
+  const days = Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${venueDate(now, timezone)}T00:00:00Z`)) / 86_400_000);
+  return days === 0 ? "Today" : days === 1 ? "Tomorrow" : null;
+}
+
+/**
+ * The "You're all set" line shows once: gone for good after it is closed, and gone on the next visit after it was seen.
+ * `stored` is the remembered state ("seen" or "dismissed"); `shownThisVisit` keeps it up while the first visit lasts.
+ */
+export function showAllSetLine(stored: string | null, shownThisVisit: boolean) {
+  return stored !== "dismissed" && (stored === null || shownThisVisit);
+}
+
+export type CalendarEntry = { uid: string; title: string; start: number; end: number; location: string };
+
+const calendarText = (value: string) => value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
+const calendarTime = (timestamp: number) => new Date(timestamp).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+
+/** A calendar file (iCalendar) of the participant's own agenda; times are absolute, so every calendar shows them correctly. */
+export function agendaCalendar(entries: CalendarEntry[], createdAt: number) {
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PolSV//Top 1000 Hub//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  for (const entry of entries) {
+    lines.push("BEGIN:VEVENT", `UID:${entry.uid}`, `DTSTAMP:${calendarTime(createdAt)}`, `DTSTART:${calendarTime(entry.start)}`, `DTEND:${calendarTime(entry.end)}`, `SUMMARY:${calendarText(entry.title)}`);
+    if (entry.location.trim()) lines.push(`LOCATION:${calendarText(entry.location.trim())}`);
+    lines.push("END:VEVENT");
+  }
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}

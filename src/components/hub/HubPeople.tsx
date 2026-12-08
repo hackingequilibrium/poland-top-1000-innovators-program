@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, Check, ChevronLeft, Eye, Globe, Linkedin, Mail, Phone, Plus, QrCode, Search, Share, SlidersHorizontal, UserRound, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -132,7 +132,9 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
   const clear = () => { setSearch(""); setLocation(""); setContactsOnly(false); setRole("all"); setDay("all"); setVertical("all"); setObjective("all"); setExpertise("all"); setVisibleCount(48); };
 
   const [ownMode, setOwnMode] = useState<"mine" | "preview" | "qr">("mine");
-  useEffect(() => { setOwnMode("mine"); }, [slug]);
+  // Home's "Show my QR card" link opens the own profile straight on the QR card.
+  const opensQr = Boolean((useLocation().state as { qr?: boolean } | null)?.qr);
+  useEffect(() => { setOwnMode(opensQr ? "qr" : "mine"); }, [slug, opensQr]);
   const listed = me.membership.directory_visible && !me.membership.directory_opt_out;
   const mine: HubDirectoryPerson = {
     id: me.person.id, first_name: me.person.first_name, last_name: me.person.last_name, title: me.person.title, affiliation: me.person.affiliation,

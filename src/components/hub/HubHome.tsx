@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Check, ChevronRight, Layers, MapPin, TriangleAlert } from "lucide-react";
+import { ArrowRight, Bell, Bus, Check, ChevronRight, Layers, MapPin, Search, TriangleAlert, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { SummitLocation2026 } from "@/lib/locations2026";
 import {
@@ -9,9 +9,9 @@ import {
 } from "@/lib/hub";
 import { personSlug, suggestPeople, titleLine } from "@/lib/hubContacts";
 import {
-  dualTimeLabel, eventDateRange, getReadySteps, greeting, profileSteps, sessionStatus, shortDayLabel, summitPhase, type HubEventDates,
+  agendaCalendar, dualTimeLabel, eventDateRange, getReadySteps, greeting, profileSteps, relativeDay, sessionStatus, shortDayLabel, showAllSetLine, summitPhase, type HubEventDates,
 } from "@/lib/hubHome";
-import { bannerUpdate, isImportantUpdate, updateHeadline } from "@/lib/hubUpdates";
+import { bannerUpdate, isImportantUpdate, updateCategory, updateHeadline } from "@/lib/hubUpdates";
 import type { HubView } from "./HubShell";
 import { HubPhoto } from "./HubPhoto";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ const CARD = "rounded-2xl border border-hub-border bg-hub-surface p-5 sm:p-6";
 const LABEL = "text-xs font-bold text-hub-muted";
 const OUTLINE = "h-11 rounded-lg border-hub-border bg-hub-surface text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground";
 const TEXT_LINK = "shrink-0 text-sm font-bold text-[hsl(var(--hub-action))] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))]";
+const BROWSE_TINTS = ["bg-[#FBDDE0] text-[#B4232B]", "bg-[#E9DDF7] text-[#5B2A91]", "bg-[#FCEBC8] text-[#8A5A00]"];
 const startOf = (item: HubAgendaItem) => sessionStartTimestamp(item.dayNumber, item.session.time);
 
 /** One quiet line in a list: used for the to-do list and for things that have nothing to say yet. */
@@ -47,6 +48,10 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
   const [people, setPeople] = useState<HubDirectoryPerson[]>([]);
   const [savedCount, setSavedCount] = useState(0);
   const { person, membership } = profile;
+  const allSetKey = `hub-all-set:${person.id}`;
+  const [allSetOpen, setAllSetOpen] = useState(() => {
+    try { return showAllSetLine(localStorage.getItem(allSetKey), sessionStorage.getItem(allSetKey) === "1"); } catch { return true; }
+  });
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -81,14 +86,33 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
   const dayLabel = DAY_DATES[selectedDay] ? shortDayLabel(DAY_DATES[selectedDay]) : "";
   const next = nextAgendaItem(items, now);
   const status = next ? sessionStatus(startOf(next), sessionEndTimestamp(next.dayNumber, next.session.time), now) : null;
-  const later = next ? items.filter((item) => item.dayNumber === next.dayNumber && item.key !== next.key && (startOf(item) ?? 0) > (startOf(next) ?? 0)).slice(0, 2) : [];
+  const later = next ? items.filter((item) => item.dayNumber === next.dayNumber && item.key !== next.key && (startOf(item) ?? 0) > (startOf(next) ?? 0)).slice(0, 3) : [];
+  const nextDay = next ? relativeDay(DAY_DATES[next.dayNumber], now, event.timezone) : null;
+  const nextLocation = next ? locations.find((candidate) => candidate.day_number === next.dayNumber) : undefined;
   const first = useMemo(() => [...items].sort((a, b) => (startOf(a) ?? 0) - (startOf(b) ?? 0))[0] ?? null, [items]);
   const workshop = items.find((item) => item.assignment && item.dayNumber === selectedDay) ?? items.find((item) => item.assignment);
   const unreadUpdate = bannerUpdate(announcements, readIds);
   const ready = getReadySteps(person, membership);
   const profileProgress = profileSteps(person);
   const profileIncomplete = profileProgress.done < profileProgress.total;
-  const suggestions = useMemo(() => suggestPeople(person.id, person.objectives, people), [person.id, person.objectives, people]);
+  // Only real matches with the viewer's goals are suggested; the rest of the row invites browsing.
+  const matches = useMemo(() => suggestPeople(person.id, person.objectives, people).filter((suggestion) => suggestion.matched).slice(0, phase === "during" ? 2 : 3), [person.id, person.objectives, people, phase]);
+  const others = useMemo(() => people.filter((other) => other.id !== person.id && !matches.some((match) => match.person.id === other.id)).slice(0, 3), [people, person.id, matches]);
+  const hasGoals = person.objectives.length > 0;
+  const browseLabel = people.length > 0 ? `all ${people.length} people` : "people";
+
+  const allSet = phase === "before" && ready.open.length === 0;
+  useEffect(() => {
+    if (!allSet || !allSetOpen) return;
+    try {
+      if (localStorage.getItem(allSetKey) === null) localStorage.setItem(allSetKey, "seen");
+      sessionStorage.setItem(allSetKey, "1");
+    } catch { /* Without storage the line simply shows again. */ }
+  }, [allSet, allSetOpen, allSetKey]);
+  const dismissAllSet = () => {
+    setAllSetOpen(false);
+    try { localStorage.setItem(allSetKey, "dismissed"); } catch { /* Nothing to remember it with. */ }
+  };
   const slugSource = useMemo(() => [...people.filter((other) => other.id !== person.id), { id: person.id, first_name: person.first_name, last_name: person.last_name }], [people, person]);
 
   const subtitle = phase === "before"
@@ -97,6 +121,27 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
       ? `Day ${selectedDay} · ${dayLabel} · ${location?.venue || next?.day.venue || ""}`
       : "Summit II has wrapped up. Thank you for being part of it.";
   const firstLocation = first ? locations.find((candidate) => candidate.day_number === first.dayNumber) : undefined;
+  const firstDay = first ? relativeDay(DAY_DATES[first.dayNumber], now, event.timezone) : null;
+  const shuttleUpdate = firstDay === "Tomorrow" ? announcements.find((update) => updateCategory(update.category) === "transport") : undefined;
+
+  const showQrCard = () => navigate(`/hub/people/${personSlug(person, slugSource)}`, { state: { fromList: true, qr: true } });
+  const addToCalendar = () => {
+    const entries = items.flatMap((item) => {
+      const start = startOf(item);
+      const end = sessionEndTimestamp(item.dayNumber, item.session.time);
+      if (start === null || end === null) return [];
+      const place = locations.find((candidate) => candidate.day_number === item.dayNumber);
+      return [{ uid: `${item.key}@top1000-hub`, title: item.group?.title || item.session.title, start, end, location: [item.group?.room, place?.venue || item.day.venue, place?.address].filter(Boolean).join(", ") }];
+    });
+    const url = URL.createObjectURL(new Blob([agendaCalendar(entries, Date.now())], { type: "text/calendar;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "top-1000-summit-agenda.ics";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const firstLine = first ? (/^registration/i.test(first.session.title) ? `Registration opens ${timeLabel(first)}` : `${first.group?.title || first.session.title} · ${timeLabel(first)}`) : "";
 
   return <div>
@@ -119,9 +164,22 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
       </button>
     )}
 
+    {allSet && allSetOpen && (
+      <div role="status" className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-hub-success/25 bg-hub-success/10 px-4 py-3 sm:px-5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-hub-success text-white"><Check className="h-4 w-4" aria-hidden="true" /></span>
+        <p className="min-w-0 flex-1 basis-48 text-sm sm:text-base"><strong className="font-bold">You’re all set.</strong> Your profile is ready for the summit.</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <button type="button" onClick={showQrCard} className="hub-focus rounded-md py-1 text-sm font-bold text-hub-success underline-offset-4 hover:underline">Show my QR card</button>
+          <span className="h-4 w-px bg-hub-success/30" aria-hidden="true" />
+          <button type="button" onClick={addToCalendar} className="hub-focus rounded-md py-1 text-sm font-bold text-hub-success underline-offset-4 hover:underline">Add agenda to calendar</button>
+          <button type="button" onClick={dismissAllSet} aria-label="Close" className="hub-focus -mr-1 flex h-8 w-8 items-center justify-center rounded-full text-hub-success hover:bg-hub-success/15"><X className="h-4 w-4" aria-hidden="true" /></button>
+        </div>
+      </div>
+    )}
+
     <div className="grid items-start gap-5 lg:grid-cols-[2.05fr_1fr]">
       <div className="min-w-0 space-y-5">
-        {phase === "before" && <section className={CARD} aria-labelledby="hub-ready-title">
+        {phase === "before" && !allSet && <section className={CARD} aria-labelledby="hub-ready-title">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="hub-ready-title" className="text-lg font-bold">Get ready</h2>
             <p className="text-sm text-hub-muted">{ready.doneCount} of {ready.total} done</p>
@@ -153,22 +211,25 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
         {phase === "during" && <section className={CARD} aria-labelledby="next-session-title">
           {next ? <>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex rounded-full bg-[hsl(var(--hub-soft-red))] px-3 py-1 text-xs font-bold text-hub-accent">{status === "Happening now" ? "Now" : "Next up"} · {timeLabel(next)}</span>
+              <span className="inline-flex rounded-full bg-[hsl(var(--hub-soft-red))] px-3 py-1 text-xs font-bold text-hub-accent">{nextDay === "Tomorrow" ? `Tomorrow · ${timeLabel(next)} · ${nextLocation?.venue || next.day.venue}` : `${status === "Happening now" ? "Now" : "Next up"} · ${timeLabel(next)}`}</span>
               {status && <span className="text-xs font-bold text-hub-success">{status}</span>}
-              {next.dayNumber !== selectedDay || status === null ? <span className="text-xs text-hub-muted">{shortDayLabel(DAY_DATES[next.dayNumber])}</span> : null}
+              {nextDay === null ? <span className="text-xs text-hub-muted">{shortDayLabel(DAY_DATES[next.dayNumber])}</span> : null}
             </div>
             <h2 id="next-session-title" className="mt-5 font-display text-xl font-extrabold leading-snug sm:text-2xl">{next.group?.title || next.session.title}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-hub-muted">{next.group?.room || locations.find((candidate) => candidate.day_number === next.dayNumber)?.venue || next.day.venue}</p>
+            <p className="mt-3 text-sm leading-relaxed text-hub-muted">{[next.group?.room, nextLocation?.venue || next.day.venue].filter(Boolean).join(" · ")}</p>
             {next.assignmentPending && <p className="mt-3 text-xs text-hub-muted">Your workshop group is pending.</p>}
             {later.length > 0 && <div className="mt-4 border-t border-hub-border pt-4">
-              <p className={LABEL}>Later that day</p>
+              <p className={LABEL}>{nextDay === "Today" ? "Later today" : "Later that day"}</p>
               {later.map((item) => <div key={item.key} className="mt-2 grid grid-cols-[80px_1fr] gap-3 text-sm"><span className="text-hub-muted">{item.session.time.split("–")[0]}</span><span className="font-semibold">{item.group?.title || item.session.title}</span></div>)}
             </div>}
           </> : <>
             <h2 id="next-session-title" className="font-display text-xl font-extrabold">That’s everything on your agenda.</h2>
             <p className="mt-3 text-sm text-hub-muted">Thank you for being part of Summit II.</p>
           </>}
-          <Button onClick={() => onNavigate("agenda")} className="hub-primary mt-5 h-11 rounded-lg px-4 font-bold">Open my agenda</Button>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button onClick={() => onNavigate("agenda")} className="hub-primary h-11 rounded-lg px-4 font-bold">Open my agenda</Button>
+            {next && nextLocation?.maps_url && <Button asChild variant="outline" className={`${OUTLINE} px-4 font-bold`}><a href={nextLocation.maps_url} target="_blank" rel="noreferrer">Get directions</a></Button>}
+          </div>
         </section>}
 
         {phase === "after" && <section className={CARD} aria-labelledby="hub-thanks-title">
@@ -182,24 +243,49 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
         </section>}
 
         <section className={CARD} aria-labelledby="hub-suggested-title">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 id="hub-suggested-title" className="text-lg font-bold">People to meet</h2>
-            <button type="button" onClick={() => onNavigate("people")} className={TEXT_LINK}>Browse people</button>
+            {hasGoals && matches.length > 0 && <p className="text-sm text-hub-muted">Based on what you’re looking for</p>}
           </div>
-          {suggestions.length > 0 ? <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-            {suggestions.map(({ person: match, reason, matched }) => <li key={match.id} className="min-w-0">
-              <button type="button" onClick={() => navigate(`/hub/people/${personSlug(match, slugSource)}`, { state: { fromList: true } })} className="flex h-full w-full items-center gap-3 rounded-xl border border-hub-border p-4 text-left transition-colors hover:bg-[#F6F7FB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:flex-col sm:items-start sm:gap-0">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hub-raised text-sm font-bold sm:h-14 sm:w-14">
-                  <HubPhoto source={match.photo_url} className="h-full w-full object-cover" fallback={`${match.first_name[0] ?? ""}${match.last_name[0] ?? ""}`} />
-                </span>
-                <span className="min-w-0 flex-1 sm:mt-3">
-                  <span className="block text-base font-bold">{match.first_name} {match.last_name}</span>
-                  {titleLine(match) && <span className="mt-0.5 block text-sm text-hub-muted">{titleLine(match)}</span>}
-                  <span className={`mt-2 block text-[13px] font-semibold ${matched ? "text-hub-success" : "text-hub-foreground"}`}>{matched && <Check className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />}{reason}</span>
-                </span>
-              </button>
-            </li>)}
-          </ul> : <p className="mt-2 text-sm text-hub-muted">People appear here as they join the Hub.</p>}
+          {!hasGoals ? <>
+            <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl bg-hub p-4 sm:p-5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-hub-raised text-[hsl(var(--hub-action))]"><Search className="h-5 w-5" aria-hidden="true" /></span>
+              <div className="min-w-0 flex-1 basis-52">
+                <h3 className="text-base font-bold">Tell us what you’re looking for</h3>
+                <p className="mt-0.5 text-sm text-hub-muted">Add your goals and expertise, and we’ll suggest people worth meeting.</p>
+              </div>
+              <Button onClick={() => onNavigate("profile")} className="hub-primary h-11 rounded-lg px-4 font-bold">Add goals</Button>
+            </div>
+            <button type="button" onClick={() => onNavigate("people")} className={`${TEXT_LINK} mt-4`}>Or browse {browseLabel} <ArrowRight className="inline h-4 w-4 align-[-3px]" aria-hidden="true" /></button>
+          </> : <>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+              {matches.map(({ person: match, reason }) => <li key={match.id} className="min-w-0">
+                <button type="button" onClick={() => navigate(`/hub/people/${personSlug(match, slugSource)}`, { state: { fromList: true } })} className="flex h-full w-full items-center gap-3 rounded-xl border border-hub-border p-4 text-left transition-colors hover:bg-[#F6F7FB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:flex-col sm:items-start sm:gap-0">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hub-raised text-sm font-bold sm:h-14 sm:w-14">
+                    <HubPhoto source={match.photo_url} className="h-full w-full object-cover" fallback={`${match.first_name[0] ?? ""}${match.last_name[0] ?? ""}`} />
+                  </span>
+                  <span className="min-w-0 flex-1 sm:mt-3">
+                    <span className="block text-base font-bold">{match.first_name} {match.last_name}</span>
+                    {titleLine(match) && <span className="mt-0.5 block text-sm text-hub-muted">{titleLine(match)}</span>}
+                    <span className="mt-2 block text-[13px] font-semibold text-hub-success"><Check className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />{reason}</span>
+                  </span>
+                </button>
+              </li>)}
+              {matches.length < 3 && <li className={`min-w-0 ${["sm:col-span-3", "sm:col-span-2", "sm:col-span-1"][matches.length]}`}>
+                <button type="button" onClick={() => onNavigate("people")} className="flex h-full min-h-[96px] w-full items-center gap-4 rounded-xl border border-dashed border-[hsl(230_20%_78%)] p-4 text-left transition-colors hover:bg-[#F6F7FB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:px-6">
+                  {others.length > 0 && matches.length < 2 && <span className="flex shrink-0 -space-x-2" aria-hidden="true">
+                    {others.map((other, index) => <span key={other.id} className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold ring-2 ring-hub-surface ${BROWSE_TINTS[index]}`}>{other.first_name[0] ?? ""}{other.last_name[0] ?? ""}</span>)}
+                  </span>}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-bold">Browse {browseLabel}</span>
+                    <span className="mt-0.5 block text-sm text-hub-muted">{matches.length === 0 && people.length > 0 ? "No close matches yet. Filter by role, expertise and what they’re looking for" : "Filter by role, expertise and what they’re looking for"}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[hsl(var(--hub-action))]" aria-hidden="true" />
+                </button>
+              </li>}
+            </ul>
+            {matches.length >= 3 && <button type="button" onClick={() => onNavigate("people")} className={`${TEXT_LINK} mt-4`}>Browse {browseLabel} <ArrowRight className="inline h-4 w-4 align-[-3px]" aria-hidden="true" /></button>}
+          </>}
         </section>
       </div>
 
@@ -207,7 +293,12 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
         {phase === "before" && first && <section className={CARD} aria-labelledby="hub-first-day-title">
           <p className={LABEL}>Your first day</p>
           <h2 id="hub-first-day-title" className="mt-2 font-display text-2xl font-extrabold">{shortDayLabel(DAY_DATES[first.dayNumber])}</h2>
-          <p className="mt-1 text-sm text-hub-muted">{firstLine}</p>
+          <p className="mt-1 text-sm text-hub-muted">{firstDay === "Tomorrow" && <strong className="font-bold text-hub-foreground">Tomorrow · </strong>}{firstLine}</p>
+          {shuttleUpdate && <button type="button" onClick={() => onNavigate("updates")} className="hub-focus mt-4 flex w-full items-center gap-3 rounded-xl bg-hub-raised px-3.5 py-3 text-left">
+            <Bus className="h-4 w-4 shrink-0 text-[hsl(var(--hub-action))]" aria-hidden="true" />
+            <span className="min-w-0 flex-1"><span className="block text-xs font-bold text-hub-muted">Getting there</span><span className="block truncate text-sm font-bold">{updateHeadline(shuttleUpdate)}</span></span>
+            <span className={TEXT_LINK}>View</span>
+          </button>}
           <div className="mt-4 border-t border-hub-border pt-4">
             <p className="text-base font-bold leading-snug">{firstLocation?.venue || first.day.venue}</p>
             {firstLocation?.address && <p className="mt-1.5 text-sm leading-relaxed text-hub-muted">{firstLocation.address}</p>}

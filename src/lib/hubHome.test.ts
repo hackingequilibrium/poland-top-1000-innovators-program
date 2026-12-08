@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countdownLabel, dualTimeLabel, eventDateRange, getReadySteps, greeting, profileSteps, sessionStatus, summitPhase } from "./hubHome";
+import { countdownLabel, dualTimeLabel, eventDateRange, agendaCalendar, getReadySteps, greeting, profileSteps, relativeDay, sessionStatus, showAllSetLine, summitPhase } from "./hubHome";
 import { suggestPeople } from "./hubContacts";
 
 const event = { start_date: "2026-12-14", end_date: "2026-12-17", timezone: "America/Los_Angeles" };
@@ -79,4 +79,30 @@ test("Get ready: open steps first, finished ones last, visibility open until the
   assert.equal(ready.open[0].detail, "Add your title, organization and a short bio");
   assert.equal(ready.open[1].detail, "Not set yet: directory listing, email and phone");
   assert.equal(getReadySteps({ title: "CEO", affiliation: "X", bio: "Hi", photo_url: "p" }, { privacy_reviewed_at: "2026-12-08T00:00:00Z" }).doneCount, 3);
+});
+
+test("the day before, the first day reads Tomorrow; after the last session, tomorrow's first session is Tomorrow", () => {
+  assert.equal(relativeDay("2026-12-14", at("2026-12-13T10:00:00-08:00"), event.timezone), "Tomorrow");
+  assert.equal(relativeDay("2026-12-14", at("2026-12-12T23:00:00-08:00"), event.timezone), null);
+  assert.equal(relativeDay("2026-12-15", at("2026-12-14T21:00:00-08:00"), event.timezone), "Tomorrow");
+  assert.equal(relativeDay("2026-12-15", at("2026-12-15T07:00:00-08:00"), event.timezone), "Today");
+  // Venue calendar, not the viewer's: Warsaw is already on the 14th while the venue is on the 13th.
+  assert.equal(relativeDay("2026-12-14", at("2026-12-14T08:00:00+01:00"), event.timezone), "Tomorrow");
+});
+
+test("the all-set line shows once: gone after it is closed, and gone on the next visit", () => {
+  assert.equal(showAllSetLine(null, false), true);
+  assert.equal(showAllSetLine("seen", true), true);
+  assert.equal(showAllSetLine("seen", false), false);
+  assert.equal(showAllSetLine("dismissed", true), false);
+});
+
+test("the agenda calendar file carries each session with absolute times and its venue", () => {
+  const file = agendaCalendar([
+    { uid: "a@hub", title: "Registration; coffee, networking", start: at("2026-12-14T08:00:00-08:00"), end: at("2026-12-14T09:00:00-08:00"), location: "Robertson Auditorium, UCSF" },
+  ], at("2026-12-08T00:00:00Z"));
+  assert.ok(file.startsWith("BEGIN:VCALENDAR\r\n") && file.endsWith("END:VCALENDAR"));
+  assert.ok(file.includes("DTSTART:20261214T160000Z\r\nDTEND:20261214T170000Z"));
+  assert.ok(file.includes("SUMMARY:Registration\\; coffee\\, networking"));
+  assert.ok(file.includes("LOCATION:Robertson Auditorium\\, UCSF"));
 });

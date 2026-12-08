@@ -64,3 +64,4 @@
 - [x] Warn before leaving unsaved Hub profile edits and link the Hub brand to Home; verify signed-in navigation.
 
 
+- [x] Hub Home: all-set line with QR card and calendar links, matches-only People to meet with browse card and Add goals prompt, Tomorrow wording the day before and between summit days.
