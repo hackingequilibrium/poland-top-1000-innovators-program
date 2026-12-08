@@ -163,7 +163,8 @@ const RouteMeta = () => {
 
   useEffect(() => {
     const path = pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
-    const meta = ROUTE_META[path] ?? FALLBACK;
+    const isHub = path === "/hub" || path.startsWith("/hub/");
+    const meta = ROUTE_META[isHub ? "/hub" : path] ?? FALLBACK;
 
     document.title = meta.title;
     setMeta('meta[name="description"]', "name", "description", meta.description);
@@ -171,7 +172,7 @@ const RouteMeta = () => {
     setMeta('meta[property="og:description"]', "property", "og:description", meta.description);
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", meta.title);
     setMeta('meta[name="twitter:description"]', "name", "twitter:description", meta.description);
-    if (path === "/hub" || path === "/gala-rsvp" || path === "/speaker-card" || path === "/speaker-card-2") {
+    if (isHub || path === "/gala-rsvp" || path === "/speaker-card" || path === "/speaker-card-2") {
       setMeta('meta[name="robots"]', "name", "robots", "noindex, nofollow");
     } else {
       const robots = document.head.querySelector('meta[name="robots"]');
