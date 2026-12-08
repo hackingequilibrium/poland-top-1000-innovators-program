@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PopoverArrow } from "@radix-ui/react-popover";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ExternalLink, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import TopNav from "@/components/top1000/TopNav";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -195,7 +195,16 @@ const Agenda = () => {
             </Link>
             <p className="text-xs font-light uppercase tracking-[0.2em] text-summit-accent">TOP 1000 Innovators of Poland in Silicon Valley</p>
             <h1 className="mt-4 font-display text-4xl font-semibold md:text-5xl">Agenda</h1>
-            <nav aria-label="Agenda days" className="mt-9 flex flex-wrap gap-2">
+            <Link to="/hub" className="mt-8 flex flex-col gap-4 rounded-2xl border border-summit-foreground/10 bg-summit-foreground/[0.07] p-4 transition-colors hover:bg-summit-foreground/10 sm:flex-row sm:items-center sm:px-5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-hub-accent text-summit-foreground">
+                <CalendarDays className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="flex-1 text-sm font-light text-summit-foreground/85 md:text-base">
+                <strong className="font-semibold text-summit-foreground">Registered for the summit?</strong> See your personal agenda, workshop group and organizer updates in the Participant Hub.
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">Open the Hub <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+            </Link>
+            <nav aria-label="Agenda days" className="mt-6 flex flex-wrap gap-2">
               {agendaDays.map((day) => (
                 <Button asChild key={day.id} variant="summit" className="h-11 rounded-none px-5">
                   <a href={`#${day.id}`}>{day.day} <span className="font-light text-summit-muted">· {day.date.split(" ")[1].slice(0, 3)} {day.date.split(" ")[2].replace(",", "")}</span></a>
@@ -246,6 +255,7 @@ const Agenda = () => {
         <div className="flex flex-wrap justify-center gap-6">
           <Link to="/" className="hover:text-summit-foreground">Home</Link>
           <Link to="/hotels" className="hover:text-summit-foreground">Travel & Stay</Link>
+          <Link to="/hub" className="font-medium text-summit-foreground hover:underline">Participant Hub</Link>
           <Link to="/contact" className="hover:text-summit-foreground">Contact us</Link>
         </div>
       </footer>

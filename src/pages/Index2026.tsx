@@ -183,6 +183,10 @@ const Index2026 = () => {
             www.polsv.org
           </a>
           <span className="mx-2">|</span>
+          <Link to="/hub" className="font-medium text-white hover:underline">
+            Participant Hub
+          </Link>
+          <span className="mx-2">|</span>
           <Link to="/contact" className="hover:text-white transition-colors">
             Contact us
           </Link>
