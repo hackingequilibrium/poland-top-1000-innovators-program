@@ -310,6 +310,516 @@ export type Database = {
         }
         Relationships: []
       }
+      hub_announcement_reads: {
+        Row: {
+          announcement_id: string
+          person_id: string
+          read_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_id: string
+          person_id: string
+          read_at?: string
+        }
+        Update: {
+          announcement_id?: string
+          person_id?: string
+          read_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_announcement_reads_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "hub_announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_announcement_reads_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_announcements: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          event_id: string
+          expires_at: string | null
+          id: string
+          is_draft: boolean
+          link_label: string
+          link_url: string
+          message: string
+          priority: string
+          publish_at: string
+          target_type: string
+          target_value: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id: string
+          expires_at?: string | null
+          id?: string
+          is_draft?: boolean
+          link_label?: string
+          link_url?: string
+          message: string
+          priority?: string
+          publish_at?: string
+          target_type?: string
+          target_value?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string
+          expires_at?: string | null
+          id?: string
+          is_draft?: boolean
+          link_label?: string
+          link_url?: string
+          message?: string
+          priority?: string
+          publish_at?: string
+          target_type?: string
+          target_value?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_announcements_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_assignments: {
+        Row: {
+          block_id: string
+          created_at: string
+          event_id: string
+          group_id: string
+          id: string
+          person_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          block_id: string
+          created_at?: string
+          event_id: string
+          group_id: string
+          id?: string
+          person_id: string
+          updated_at?: string
+        }
+        Update: {
+          block_id?: string
+          created_at?: string
+          event_id?: string
+          group_id?: string
+          id?: string
+          person_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_assignments_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "hub_workshop_blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_assignments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_assignments_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "hub_workshop_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_assignments_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          entity_id: string | null
+          entity_type: string
+          event_id: string | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          entity_id?: string | null
+          entity_type: string
+          event_id?: string | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          entity_id?: string | null
+          entity_type?: string
+          event_id?: string | null
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_audit_logs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_events: {
+        Row: {
+          created_at: string
+          end_date: string
+          id: string
+          name: string
+          slug: string
+          start_date: string
+          timezone: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_date: string
+          id?: string
+          name: string
+          slug: string
+          start_date: string
+          timezone?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          id?: string
+          name?: string
+          slug?: string
+          start_date?: string
+          timezone?: string
+        }
+        Relationships: []
+      }
+      hub_invitations: {
+        Row: {
+          created_at: string
+          email: string
+          error_message: string | null
+          id: string
+          invited_by: string | null
+          membership_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          error_message?: string | null
+          id?: string
+          invited_by?: string | null
+          membership_id: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          error_message?: string | null
+          id?: string
+          invited_by?: string | null
+          membership_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_invitations_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "hub_memberships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_memberships: {
+        Row: {
+          access_days: number[]
+          account_status: string
+          activated_at: string | null
+          created_at: string
+          directory_opt_out: boolean
+          directory_visible: boolean
+          event_id: string
+          id: string
+          invitation_status: string
+          invited_at: string | null
+          person_id: string
+          roles: string[]
+          share_email: boolean
+          share_phone: boolean
+          terms_accepted_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_days?: number[]
+          account_status?: string
+          activated_at?: string | null
+          created_at?: string
+          directory_opt_out?: boolean
+          directory_visible?: boolean
+          event_id: string
+          id?: string
+          invitation_status?: string
+          invited_at?: string | null
+          person_id: string
+          roles?: string[]
+          share_email?: boolean
+          share_phone?: boolean
+          terms_accepted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_days?: number[]
+          account_status?: string
+          activated_at?: string | null
+          created_at?: string
+          directory_opt_out?: boolean
+          directory_visible?: boolean
+          event_id?: string
+          id?: string
+          invitation_status?: string
+          invited_at?: string | null
+          person_id?: string
+          roles?: string[]
+          share_email?: boolean
+          share_phone?: boolean
+          terms_accepted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_memberships_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_memberships_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_people: {
+        Row: {
+          affiliation: string
+          bio: string
+          city_country: string
+          created_at: string
+          email: string | null
+          expertise_tags: string[]
+          first_name: string
+          id: string
+          last_name: string
+          linkedin_url: string
+          objectives: string[]
+          phone: string
+          photo_url: string
+          profile_edited_at: string | null
+          public_speaker: boolean
+          speaker_id: string | null
+          title: string
+          updated_at: string
+          user_id: string | null
+          verticals: string[]
+          website: string
+        }
+        ComputedFields: never
+        Insert: {
+          affiliation?: string
+          bio?: string
+          city_country?: string
+          created_at?: string
+          email?: string | null
+          expertise_tags?: string[]
+          first_name?: string
+          id?: string
+          last_name?: string
+          linkedin_url?: string
+          objectives?: string[]
+          phone?: string
+          photo_url?: string
+          profile_edited_at?: string | null
+          public_speaker?: boolean
+          speaker_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string | null
+          verticals?: string[]
+          website?: string
+        }
+        Update: {
+          affiliation?: string
+          bio?: string
+          city_country?: string
+          created_at?: string
+          email?: string | null
+          expertise_tags?: string[]
+          first_name?: string
+          id?: string
+          last_name?: string
+          linkedin_url?: string
+          objectives?: string[]
+          phone?: string
+          photo_url?: string
+          profile_edited_at?: string | null
+          public_speaker?: boolean
+          speaker_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string | null
+          verticals?: string[]
+          website?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_people_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_workshop_blocks: {
+        Row: {
+          block_key: string
+          created_at: string
+          day_number: number
+          event_id: string
+          id: string
+          time_label: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          block_key: string
+          created_at?: string
+          day_number: number
+          event_id: string
+          id?: string
+          time_label: string
+          title: string
+        }
+        Update: {
+          block_key?: string
+          created_at?: string
+          day_number?: number
+          event_id?: string
+          id?: string
+          time_label?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_workshop_blocks_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_workshop_groups: {
+        Row: {
+          block_id: string
+          capacity: number | null
+          created_at: string
+          facilitator: string
+          group_key: string
+          id: string
+          resources_url: string
+          room: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          block_id: string
+          capacity?: number | null
+          created_at?: string
+          facilitator?: string
+          group_key: string
+          id?: string
+          resources_url?: string
+          room?: string
+          title: string
+        }
+        Update: {
+          block_id?: string
+          capacity?: number | null
+          created_at?: string
+          facilitator?: string
+          group_key?: string
+          id?: string
+          resources_url?: string
+          room?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_workshop_groups_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "hub_workshop_blocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ip_workshop_signups: {
         Row: {
           created_at: string
@@ -853,6 +1363,99 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      hub_activate_current_user: {
+        Args: { p_event_slug?: string }
+        Returns: string
+      }
+      hub_assign_participant: {
+        Args: {
+          p_block_id: string
+          p_group_id: string
+          p_override_capacity?: boolean
+          p_person_id: string
+        }
+        Returns: string
+      }
+      hub_can_access_day: {
+        Args: { p_day: number; p_event_id: string }
+        Returns: boolean
+      }
+      hub_can_view_announcement: {
+        Args: { p_announcement_id: string }
+        Returns: boolean
+      }
+      hub_complete_onboarding: {
+        Args: {
+          p_directory_visible: boolean
+          p_event_slug: string
+          p_first_name: string
+          p_last_name: string
+          p_share_email: boolean
+          p_share_phone: boolean
+        }
+        Returns: string
+      }
+      hub_current_person_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      hub_directory: {
+        Args: {
+          p_day?: number
+          p_event_slug: string
+          p_limit?: number
+          p_offset?: number
+          p_role?: string
+          p_search?: string
+        }
+        Returns: {
+          access_days: number[]
+          affiliation: string
+          bio: string
+          city_country: string
+          email: string
+          expertise_tags: string[]
+          first_name: string
+          id: string
+          last_name: string
+          linkedin_url: string
+          objectives: string[]
+          phone: string
+          photo_url: string
+          public_speaker: boolean
+          roles: string[]
+          title: string
+          verticals: string[]
+          website: string
+        }[]
+      }
+      hub_is_active_member: { Args: { p_event_id: string }; Returns: boolean }
+      hub_mark_announcement_read: {
+        Args: { p_announcement_id: string }
+        Returns: undefined
+      }
+      hub_update_my_profile: {
+        Args: {
+          p_affiliation: string
+          p_bio: string
+          p_city_country: string
+          p_directory_visible: boolean
+          p_event_slug: string
+          p_expertise_tags: string[]
+          p_first_name: string
+          p_last_name: string
+          p_linkedin_url: string
+          p_objectives: string[]
+          p_phone: string
+          p_photo_url: string
+          p_share_email: boolean
+          p_share_phone: boolean
+          p_title: string
+          p_verticals: string[]
+          p_website: string
+        }
+        Returns: string
       }
       move_to_dlq: {
         Args: {

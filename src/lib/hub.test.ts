@@ -1,0 +1,84 @@
+/// <reference types="node" />
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, profileCompleteness, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
+import { assignmentCsvRows, participantCsvRows } from "./hubCsv";
+
+const profile = (roles: string[], access_days: number[]): HubProfile => ({
+  person: { id: "person-1", first_name: "Ada", last_name: "Lovelace", title: "Researcher", affiliation: "Example University", photo_url: "", bio: "", linkedin_url: "" } as HubProfile["person"],
+  membership: { id: "membership-1", person_id: "person-1", roles, access_days } as HubProfile["membership"],
+});
+
+test("Community guests with Day 4 access cannot see restricted TTO or investor sessions", () => {
+  const items = buildMyAgenda(profile(["community guest"], [4]), [], [], []);
+  assert.ok(items.length > 0);
+  assert.ok(items.every((item) => item.dayNumber === 4));
+  assert.equal(items.some((item) => item.session.title.includes("TTO")), false);
+  assert.equal(items.some((item) => item.session.title === "Investor Meeting Requests & Closing Remarks"), false);
+});
+
+test("Organizers retain access to restricted Community Day sessions", () => {
+  const dayFour = buildMyAgenda(profile(["organizer"], [4]), [], [], []);
+  assert.ok(dayFour.some((item) => item.session.title.includes("TTO")));
+});
+
+test("Workshop assignments replace the generic block with the assigned group", () => {
+  const blocks = [{ id: "block-2a", block_key: "D2-WORKSHOP-2A" }] as HubWorkshopBlock[];
+  const groups = [{ id: "group-b", block_id: "block-2a", title: "Commercialization: From Technology to Market Opportunity" }] as HubWorkshopGroup[];
+  const assignments = [{ id: "assignment-1", block_id: "block-2a", group_id: "group-b" }] as HubAssignment[];
+  const items = buildMyAgenda(profile(["attendee"], [2]), assignments, groups, blocks);
+  const assigned = items.find((item) => item.key === "assignment-1");
+  assert.equal(assigned?.group?.title, "Commercialization: From Technology to Market Opportunity");
+  assert.equal(assigned?.assignmentPending, undefined);
+  assert.equal(items.find((item) => item.blockKey === "D2-WORKSHOP-2B")?.assignmentPending, true);
+});
+
+test("Agenda parsing handles an AM start and PM end without shifting lunch", () => {
+  const timestamp = sessionStartTimestamp(1, "11:55 AM–1:00 PM");
+  assert.equal(new Date(timestamp!).toISOString(), "2026-12-14T19:55:00.000Z");
+  assert.equal(new Date(sessionStartTimestamp(2, "12:10–1:05 PM")!).toISOString(), "2026-12-15T20:10:00.000Z");
+});
+
+test("Current day selection uses venue-local summit dates and authorized days", () => {
+  assert.equal(currentOrNextDay([2, 4], new Date("2026-12-08T12:00:00Z").getTime()), 2);
+  assert.equal(currentOrNextDay([2, 4], new Date("2026-12-17T18:00:00Z").getTime()), 4);
+});
+
+test("Next session ignores sessions that have already ended", () => {
+  const items = buildMyAgenda(profile(["attendee"], [1]), [], [], []);
+  const next = nextAgendaItem(items, new Date("2026-12-14T18:05:00Z").getTime());
+  assert.equal(next?.session.title, "AI Instead of Humboldt: The University of the Future");
+});
+
+test("Profile completeness measures the five recommended professional fields", () => {
+  assert.equal(profileCompleteness(profile(["attendee"], [1]).person), 40);
+});
+
+test("Participant CSV preserves quoted content and rejects duplicate normalized emails", () => {
+  const rows = participantCsvRows('email,name,affiliation,roles,attendance_days\nada@example.com,"Ada Lovelace","Example, Inc.",speaker;investor,1;2\nADA@example.com,Duplicate,Other,attendee,4');
+  assert.equal(rows[0].affiliation, "Example, Inc.");
+  assert.deepEqual(rows[0].roles, ["speaker", "investor"]);
+  assert.deepEqual(rows[0].access_days, [1, 2]);
+  assert.equal(rows[0].error, undefined);
+  assert.equal(rows[1].error, "Duplicate email in this file.");
+});
+
+test("Participant CSV rejects invalid emails, roles and attendance days", () => {
+  const rows = participantCsvRows("email,name,roles,attendance_days\nnot-an-email,Ada,attendee,1\nada@example.com,Ada,admin,9");
+  assert.equal(rows[0].error, "A valid email is required.");
+  assert.equal(rows[1].error, "One or more roles are not recognized.");
+});
+
+test("Assignment CSV validates required fields and duplicate block assignments", () => {
+  const rows = assignmentCsvRows("email,block_id,group_id\nada@example.com,D2-WORKSHOP-2A,B\nada@example.com,D2-WORKSHOP-2A,C\nada@example.com,D2-WORKSHOP-2B,");
+  assert.equal(rows[0].error, undefined);
+  assert.equal(rows[1].error, "Duplicate assignment in this file.");
+  assert.equal(rows[2].error, "Email, block and group are required.");
+});
+
+test("Restricted session rule never blocks ordinary plenaries for community guests", () => {
+  const items = buildMyAgenda(profile(["community guest"], [4]), [], [], []);
+  const opening = items.find((item) => item.session.title === "Fireside: Crossing the AI Frontier");
+  assert.ok(opening);
+  assert.equal(canAccessSession(opening.session, ["community guest"]), true);
+});

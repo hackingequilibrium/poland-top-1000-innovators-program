@@ -15,6 +15,7 @@ import { ConfirmedSpeakers } from '@/components/admin/ConfirmedSpeakers';
 import { Locations2026 } from '@/components/admin/Locations2026';
 import { GalaRsvps2026 } from '@/components/admin/GalaRsvps2026';
 import { SpeakerCardDownloads } from '@/components/admin/SpeakerCardDownloads';
+import { HubAdmin } from '@/components/admin/HubAdmin';
 import type { TicketRegistration } from '@/lib/ticketInvoices';
 
 interface Submission {
@@ -974,6 +975,9 @@ const Admin = () => {
 
         <Tabs defaultValue="tickets" className="w-full flex gap-6">
           <TabsList className="flex flex-col h-fit w-64 shrink-0 bg-card border border-border rounded-lg p-2 gap-1">
+            <TabsTrigger value="hub" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
+              TOP 1000 Hub
+            </TabsTrigger>
             <TabsTrigger value="tickets" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
               Ticket Registrations 2026
             </TabsTrigger>
@@ -1025,6 +1029,9 @@ const Admin = () => {
           </TabsList>
 
           <div className="flex-1 min-w-0">
+            <TabsContent value="hub" className="mt-0">
+              <HubAdmin />
+            </TabsContent>
           <TabsContent value="submissions">
             {submissions.length > 0 && (
               <div className="mb-4 flex justify-end">

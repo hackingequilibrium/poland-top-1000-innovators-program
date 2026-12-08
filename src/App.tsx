@@ -31,6 +31,7 @@ import Unsubscribe from "./pages/Unsubscribe";
 import NotFound from "./pages/NotFound";
 import RouteMeta from "./components/RouteMeta";
 import ScrollToTop from "./components/ScrollToTop";
+import Hub from "./pages/Hub";
 
 const queryClient = new QueryClient();
 
@@ -52,6 +53,7 @@ const App = () => (
           <Route path="/2025/eventify-app" element={<EventifyApp />} />
           {/* Legacy 2025 paths kept live for existing links */}
           <Route path="/lead-session" element={<LeadSession />} />
+          <Route path="/hub" element={<Hub />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/sectors" element={<Sectors />} />

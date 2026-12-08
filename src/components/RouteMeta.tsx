@@ -6,6 +6,10 @@ type Meta = { title: string; description: string };
 const SITE = "TOP 1000 Innovators of Poland in Silicon Valley";
 
 const ROUTE_META: Record<string, Meta> = {
+  "/hub": {
+    title: "Summit Hub — TOP 1000 Innovators Summit II",
+    description: "Private participant agenda, workshop assignments, directory and organizer updates for TOP 1000 Summit II.",
+  },
   "/speaker-card": {
     title: "Speaker Image Generator | TOP 1000 Summit II",
     description: "Personalized speaker graphics for TOP 1000 Summit II.",
@@ -167,7 +171,7 @@ const RouteMeta = () => {
     setMeta('meta[property="og:description"]', "property", "og:description", meta.description);
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", meta.title);
     setMeta('meta[name="twitter:description"]', "name", "twitter:description", meta.description);
-    if (path === "/gala-rsvp" || path === "/speaker-card" || path === "/speaker-card-2") {
+    if (path === "/hub" || path === "/gala-rsvp" || path === "/speaker-card" || path === "/speaker-card-2") {
       setMeta('meta[name="robots"]', "name", "robots", "noindex, nofollow");
     } else {
       const robots = document.head.querySelector('meta[name="robots"]');

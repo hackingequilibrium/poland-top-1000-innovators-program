@@ -9,3 +9,4 @@
 - The speaker social image generator (/speaker-card) reads names, roles and photos from `speakerCards` in the homepage speakers list and exports PNGs in the browser, so no speaker data is duplicated and uploaded photos never leave the device.
 - Keep /speaker-card-2 as the same generator with its speaker dropdown hidden through a prop, so editing and PNG export stay consistent between versions.
 - Speaker image downloads are logged from both generator pages into an admin-only table that visitors can only insert into; log text fields only, never the photo, so uploaded photos still never leave the device.
+- The TOP 1000 Hub at /hub uses event-scoped hub_* tables and security-definer RPCs for activation, profile/consent changes and directory reads; reuse agendaDays and locations2026 rather than duplicating the public program, and keep admin management inside the existing admin area.

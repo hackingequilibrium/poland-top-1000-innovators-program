@@ -1,0 +1,172 @@
+import { useCallback, useMemo, useState } from "react";
+import { Download, Mail, RefreshCw, Upload, UserPlus, Users } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { speakerBios, speakerCards } from "@/components/top1000/Sections";
+import { fullName, HUB_EVENT_ID, HUB_ROLES, profileCompleteness, splitFullName, type HubMembership, type HubPerson } from "@/lib/hub";
+import { participantCsvRows, type ParticipantCsvRow } from "@/lib/hubCsv";
+import { spreadsheetCell } from "@/lib/ticketInvoices";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+
+export type AdminParticipant = { person: HubPerson; membership: HubMembership };
+
+export function HubParticipants({ rows, onRefresh }: { rows: AdminParticipant[]; onRefresh: () => Promise<void> }) {
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [editing, setEditing] = useState<AdminParticipant | null>(null);
+  const [editRoles, setEditRoles] = useState<string[]>([]);
+  const [editDays, setEditDays] = useState<number[]>([]);
+  const [editStatus, setEditStatus] = useState("pending");
+  const [editFirst, setEditFirst] = useState("");
+  const [editLast, setEditLast] = useState("");
+  const [editTitle, setEditTitle] = useState("");
+  const [editAffiliation, setEditAffiliation] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [importRows, setImportRows] = useState<ParticipantCsvRow[] | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importingSpeakers, setImportingSpeakers] = useState(false);
+  const [inviting, setInviting] = useState(false);
+  const [customMessage, setCustomMessage] = useState("");
+
+  const filtered = useMemo(() => rows.filter(({ person, membership }) => {
+    const matchesSearch = `${fullName(person)} ${person.email ?? ""} ${person.affiliation}`.toLowerCase().includes(search.toLowerCase());
+    return matchesSearch && (status === "all" || membership.account_status === status || membership.invitation_status === status || (status === "visible" && membership.directory_visible));
+  }), [rows, search, status]);
+  const validImportRows = importRows?.filter((row) => !row.error && !row.conflict) ?? [];
+  const selectedRows = rows.filter((row) => selected.has(row.membership.id));
+
+  const openEdit = (row: AdminParticipant) => {
+    setEditing(row); setEditRoles(row.membership.roles); setEditDays(row.membership.access_days.map(Number));
+    setEditStatus(row.membership.account_status); setEditFirst(row.person.first_name); setEditLast(row.person.last_name);
+    setEditTitle(row.person.title); setEditAffiliation(row.person.affiliation);
+  };
+
+  const saveEdit = async () => {
+    if (!editing || !editFirst.trim() || !editLast.trim() || !editRoles.length || !editDays.length) { toast.error("Name, at least one role and one access day are required."); return; }
+    setSaving(true);
+    const [{ error: personError }, { error: membershipError }] = await Promise.all([
+      supabase.from("hub_people").update({ first_name: editFirst, last_name: editLast, title: editTitle, affiliation: editAffiliation }).eq("id", editing.person.id),
+      supabase.from("hub_memberships").update({ roles: editRoles, access_days: editDays, account_status: editStatus as HubMembership["account_status"] }).eq("id", editing.membership.id),
+    ]);
+    setSaving(false);
+    if (personError || membershipError) { toast.error(personError?.message || membershipError?.message || "Couldn’t save the participant."); return; }
+    toast.success("Participant updated."); setEditing(null); await onRefresh();
+  };
+
+  const readImport = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 2_000_000) { toast.error("Choose a CSV smaller than 2 MB."); return; }
+    const parsed = participantCsvRows(await file.text());
+    const withConflicts = parsed.map((row) => {
+      const existing = rows.find(({ person }) => person.email?.toLowerCase() === row.email);
+      if (!existing || row.error) return row;
+      const importedName = `${row.first_name} ${row.last_name}`.trim().toLowerCase();
+      const existingName = fullName(existing.person).toLowerCase();
+      return importedName && existingName && importedName !== existingName ? { ...row, conflict: `Existing record is ${fullName(existing.person)}. Review this identity conflict; this row will be skipped.` } : row;
+    });
+    setImportRows(withConflicts);
+  };
+
+  const commitImport = async () => {
+    if (!validImportRows.length) return;
+    setImporting(true);
+    let saved = 0;
+    for (const row of validImportRows) {
+      try {
+        const existing = rows.find(({ person }) => person.email?.toLowerCase() === row.email);
+        let personId = existing?.person.id;
+        if (existing) {
+          const patch = existing.person.profile_edited_at ? {} : {
+            first_name: row.first_name || existing.person.first_name, last_name: row.last_name || existing.person.last_name,
+            title: row.title || existing.person.title, affiliation: row.affiliation || existing.person.affiliation,
+            phone: row.phone || existing.person.phone, photo_url: row.photo_url || existing.person.photo_url,
+            bio: row.bio || existing.person.bio, linkedin_url: row.linkedin_url || existing.person.linkedin_url,
+          };
+          if (Object.keys(patch).length) await supabase.from("hub_people").update(patch).eq("id", existing.person.id);
+          const roles = [...new Set([...existing.membership.roles, ...row.roles])];
+          const access_days = [...new Set([...existing.membership.access_days.map(Number), ...row.access_days])].sort();
+          const { error } = await supabase.from("hub_memberships").update({ roles, access_days }).eq("id", existing.membership.id);
+          if (error) throw error;
+        } else {
+          const { data: person, error: personError } = await supabase.from("hub_people").insert({
+            email: row.email, first_name: row.first_name, last_name: row.last_name, title: row.title, affiliation: row.affiliation,
+            phone: row.phone, photo_url: row.photo_url, bio: row.bio, linkedin_url: row.linkedin_url,
+          }).select("id").single();
+          if (personError || !person) throw personError;
+          personId = person.id;
+          const { error } = await supabase.from("hub_memberships").insert({ event_id: HUB_EVENT_ID, person_id: personId, roles: row.roles, access_days: row.access_days });
+          if (error) throw error;
+        }
+        saved += 1;
+      } catch { toast.error(`Row ${row.line} could not be imported.`); }
+    }
+    setImporting(false); setImportRows(null); await onRefresh(); toast.success(`${saved} participant records imported or merged.`);
+  };
+
+  const importSpeakers = async () => {
+    setImportingSpeakers(true);
+    let added = 0;
+    for (const speaker of speakerCards) {
+      if (rows.some(({ person }) => person.speaker_id === speaker.id)) continue;
+      const name = splitFullName(speaker.name);
+      const { data: person, error } = await supabase.from("hub_people").insert({
+        speaker_id: speaker.id, ...name, title: speaker.role, affiliation: "", photo_url: speaker.image,
+        bio: speakerBios[speaker.name]?.bio.join("\n\n") ?? "", public_speaker: true,
+      }).select("id").single();
+      if (error || !person) continue;
+      const { error: membershipError } = await supabase.from("hub_memberships").insert({ event_id: HUB_EVENT_ID, person_id: person.id, roles: ["speaker"], access_days: [1,2,3,4] });
+      if (!membershipError) added += 1;
+    }
+    setImportingSpeakers(false); await onRefresh();
+    toast.success(`${added} published speakers added. Existing records were left unchanged.`);
+  };
+
+  const invite = async () => {
+    if (!selectedRows.length) return;
+    if (!window.confirm(`Send or resend secure invitations to ${selectedRows.length} selected participants?`)) return;
+    setInviting(true);
+    const { data, error } = await supabase.functions.invoke("hub-invite", { body: { membershipIds: selectedRows.map((row) => row.membership.id), redirectTo: `${window.location.origin}/hub`, customMessage } });
+    setInviting(false);
+    if (error) { toast.error("Invitations could not be sent. Please try again."); return; }
+    toast.success(`${data?.sent ?? 0} invitations sent${data?.failed ? `; ${data.failed} failed` : ""}.`);
+    setSelected(new Set()); await onRefresh();
+  };
+
+  const exportCsv = () => {
+    const table = [["Name","Email","Title","Organization","Roles","Access days","Invitation","Account","Directory","Share email","Share phone","Profile completeness"], ...filtered.map(({ person, membership }) => [fullName(person),person.email ?? "",person.title,person.affiliation,membership.roles.join("; "),membership.access_days.join("; "),membership.invitation_status,membership.account_status,membership.directory_visible ? "Visible" : "Hidden",membership.share_email ? "Yes" : "No",membership.share_phone ? "Yes" : "No",`${profileCompleteness(person)}%`])];
+    const csv = table.map((row) => row.map(spreadsheetCell).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = "top1000-hub-participants.csv"; anchor.click(); URL.revokeObjectURL(url);
+  };
+
+  const stats = {
+    invited: rows.filter((row) => row.membership.invitation_status === "sent").length,
+    activated: rows.filter((row) => row.membership.account_status === "activated").length,
+    visible: rows.filter((row) => row.membership.directory_visible && !row.membership.directory_opt_out).length,
+  };
+
+  return <Card>
+    <CardHeader><div className="flex flex-wrap items-start justify-between gap-4"><div><CardTitle>Hub Participants</CardTitle><p className="mt-1 text-sm text-muted-foreground">{rows.length} records · {stats.invited} invited · {stats.activated} activated · {stats.visible} visible</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => void onRefresh()}><RefreshCw /> Refresh</Button><Button variant="outline" size="sm" onClick={exportCsv}><Download /> Export</Button></div></div></CardHeader>
+    <CardContent className="space-y-5">
+      <div className="flex flex-wrap gap-2"><label className="inline-flex"><input type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => void readImport(event.target.files?.[0])} /><span className="inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3 text-sm font-medium"><Upload className="mr-2 h-4 w-4" /> Import attendee CSV</span></label><Button variant="outline" size="sm" disabled={importingSpeakers} onClick={() => void importSpeakers()}><UserPlus /> {importingSpeakers ? "Importing…" : "Import published speakers"}</Button></div>
+      <p className="text-xs text-muted-foreground">CSV columns: email (required), name or first_name/last_name, title, affiliation, phone, photo_url, bio, linkedin, roles and attendance_days. Separate multiple roles or days with semicolons. Existing user-edited fields are preserved.</p>
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4"><Label htmlFor="hub-invite-note">Optional invitation note</Label><Textarea id="hub-invite-note" value={customMessage} onChange={(event) => setCustomMessage(event.target.value)} maxLength={1500} placeholder="Add a short personal note to every selected invitation…" /><Button disabled={!selected.size || inviting} onClick={() => void invite()} className="w-fit"><Mail /> {inviting ? "Sending…" : `Invite selected (${selected.size})`}</Button></div>
+      <div className="flex flex-col gap-3 sm:flex-row"><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search participants…" aria-label="Search Hub participants" /><Select value={status} onValueChange={setStatus}><SelectTrigger className="sm:w-56" aria-label="Filter participant status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem><SelectItem value="not_invited">Not invited</SelectItem><SelectItem value="sent">Invited</SelectItem><SelectItem value="failed">Invitation failed</SelectItem><SelectItem value="pending">Pending</SelectItem><SelectItem value="activated">Activated</SelectItem><SelectItem value="deactivated">Deactivated</SelectItem><SelectItem value="visible">Directory visible</SelectItem></SelectContent></Select></div>
+      <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead><Checkbox aria-label="Select all visible participants" checked={filtered.length > 0 && filtered.every((row) => selected.has(row.membership.id))} onCheckedChange={(checked) => setSelected(checked ? new Set(filtered.map((row) => row.membership.id)) : new Set())} /></TableHead><TableHead>Name</TableHead><TableHead>Roles &amp; days</TableHead><TableHead>Invitation</TableHead><TableHead>Account</TableHead><TableHead>Directory</TableHead><TableHead>Profile</TableHead></TableRow></TableHeader><TableBody>{filtered.map((row) => <TableRow key={row.membership.id}><TableCell><Checkbox aria-label={`Select ${fullName(row.person) || row.person.email}`} checked={selected.has(row.membership.id)} onCheckedChange={(checked) => setSelected((current) => { const next = new Set(current); if (checked) next.add(row.membership.id); else next.delete(row.membership.id); return next; })} /></TableCell><TableCell><button type="button" className="text-left" onClick={() => openEdit(row)}><p className="font-medium underline decoration-transparent underline-offset-4 hover:decoration-foreground">{fullName(row.person) || "Name needed"}</p><p className="text-sm text-muted-foreground">{row.person.email || "No email — add through CSV before inviting"}</p><p className="text-xs text-muted-foreground">{row.person.affiliation}</p></button></TableCell><TableCell><p className="text-sm capitalize">{row.membership.roles.join(", ")}</p><p className="text-xs text-muted-foreground">{row.membership.access_days.map((day) => `D${day}`).join(" · ")}</p></TableCell><TableCell className="capitalize">{row.membership.invitation_status.replace("_"," ")}</TableCell><TableCell className="capitalize">{row.membership.account_status}</TableCell><TableCell>{row.membership.directory_opt_out ? "Opted out" : row.membership.directory_visible ? "Visible" : row.person.public_speaker ? "Public speaker" : "Hidden"}</TableCell><TableCell>{profileCompleteness(row.person)}%</TableCell></TableRow>)}</TableBody></Table></div>
+      {!filtered.length && <p className="py-10 text-center text-sm text-muted-foreground">No participants match. Import a CSV or published speakers to get started.</p>}
+    </CardContent>
+
+    <Dialog open={Boolean(importRows)} onOpenChange={(open) => { if (!open) setImportRows(null); }}><DialogContent className="max-w-3xl"><DialogHeader><DialogTitle>Review participant import</DialogTitle></DialogHeader>{importRows && <><p className="text-sm text-muted-foreground">{validImportRows.length} valid rows · {importRows.length - validImportRows.length} rows need correction or identity review. Only valid rows will be imported.</p><div className="max-h-80 overflow-auto"><Table><TableHeader><TableRow><TableHead>Row</TableHead><TableHead>Email</TableHead><TableHead>Name</TableHead><TableHead>Result</TableHead></TableRow></TableHeader><TableBody>{importRows.map((row) => <TableRow key={row.line}><TableCell>{row.line}</TableCell><TableCell>{row.email || "—"}</TableCell><TableCell>{row.first_name} {row.last_name}</TableCell><TableCell className={row.error || row.conflict ? "text-destructive" : "text-muted-foreground"}>{row.error || row.conflict || (rows.some(({ person }) => person.email?.toLowerCase() === row.email) ? "Merge roles and days; preserve edited profile" : "New participant")}</TableCell></TableRow>)}</TableBody></Table></div><DialogFooter><Button variant="outline" onClick={() => setImportRows(null)}>Cancel</Button><Button disabled={!validImportRows.length || importing} onClick={() => void commitImport()}>{importing ? "Importing…" : `Import ${validImportRows.length} rows`}</Button></DialogFooter></>}</DialogContent></Dialog>
+
+    <Dialog open={Boolean(editing)} onOpenChange={(open) => { if (!open) setEditing(null); }}><DialogContent><DialogHeader><DialogTitle>Edit participant</DialogTitle></DialogHeader>{editing && <div className="space-y-5"><div className="grid grid-cols-2 gap-3"><div><Label htmlFor="edit-first">First name</Label><Input id="edit-first" value={editFirst} onChange={(event) => setEditFirst(event.target.value)} /></div><div><Label htmlFor="edit-last">Last name</Label><Input id="edit-last" value={editLast} onChange={(event) => setEditLast(event.target.value)} /></div></div><div><Label htmlFor="edit-title">Title</Label><Input id="edit-title" value={editTitle} onChange={(event) => setEditTitle(event.target.value)} /></div><div><Label htmlFor="edit-affiliation">Organization</Label><Input id="edit-affiliation" value={editAffiliation} onChange={(event) => setEditAffiliation(event.target.value)} /></div><div><Label>Roles</Label><div className="mt-2 grid grid-cols-2 gap-2">{HUB_ROLES.map((role) => <label key={role} className="flex items-center gap-2 text-sm capitalize"><Checkbox checked={editRoles.includes(role)} onCheckedChange={(checked) => setEditRoles((current) => checked ? [...new Set([...current,role])] : current.filter((item) => item !== role))} />{role}</label>)}</div></div><div><Label>Authorized days</Label><div className="mt-2 flex flex-wrap gap-3">{[1,2,3,4].map((day) => <label key={day} className="flex items-center gap-2 text-sm"><Checkbox checked={editDays.includes(day)} onCheckedChange={(checked) => setEditDays((current) => checked ? [...new Set([...current,day])].sort() : current.filter((item) => item !== day))} />Day {day}</label>)}</div></div><div><Label htmlFor="edit-account-status">Account status</Label><Select value={editStatus} onValueChange={setEditStatus}><SelectTrigger id="edit-account-status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="pending">Pending</SelectItem><SelectItem value="activated">Activated</SelectItem><SelectItem value="deactivated">Deactivated — blocks Hub access</SelectItem></SelectContent></Select></div><p className="text-xs text-muted-foreground">Deactivation takes effect immediately for private Hub data, even if an old sign-in link or session still exists.</p><Button disabled={saving} onClick={() => void saveEdit()}>{saving ? "Saving…" : "Save participant"}</Button></div>}</DialogContent></Dialog>
+  </Card>;
+}

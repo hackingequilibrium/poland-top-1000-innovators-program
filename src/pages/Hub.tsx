@@ -1,0 +1,105 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertCircle, Loader2, RefreshCw, WifiOff } from "lucide-react";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { buildMyAgenda, HUB_EVENT_ID, HUB_EVENT_SLUG, type HubAnnouncement, type HubAssignment, type HubMembership, type HubPerson, type HubProfile as HubProfileData, type HubWorkshopBlock, type HubWorkshopGroup } from "@/lib/hub";
+import { loadLocations2026, type SummitLocation2026 } from "@/lib/locations2026";
+import { HubShell, type HubView } from "@/components/hub/HubShell";
+import { HubLogin } from "@/components/hub/HubLogin";
+import { HubOnboarding } from "@/components/hub/HubOnboarding";
+import { HubHome } from "@/components/hub/HubHome";
+import { HubAgenda } from "@/components/hub/HubAgenda";
+import { HubPeople } from "@/components/hub/HubPeople";
+import { HubUpdates } from "@/components/hub/HubUpdates";
+import { HubProfile } from "@/components/hub/HubProfile";
+import { Button } from "@/components/ui/button";
+import polsvLogo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
+
+export default function Hub() {
+  const [status, setStatus] = useState<"loading" | "login" | "ready" | "error">("loading");
+  const [error, setError] = useState("");
+  const [profile, setProfile] = useState<HubProfileData | null>(null);
+  const [view, setView] = useState<HubView>("home");
+  const [assignments, setAssignments] = useState<HubAssignment[]>([]);
+  const [blocks, setBlocks] = useState<HubWorkshopBlock[]>([]);
+  const [groups, setGroups] = useState<HubWorkshopGroup[]>([]);
+  const [announcements, setAnnouncements] = useState<HubAnnouncement[]>([]);
+  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const [locations, setLocations] = useState<SummitLocation2026[]>([]);
+  const [online, setOnline] = useState(navigator.onLine);
+
+  const load = useCallback(async (showLoading = true) => {
+    if (showLoading) setStatus("loading");
+    setError("");
+    try {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) { setProfile(null); setStatus("login"); return; }
+      const { data: personId, error: activationError } = await supabase.rpc("hub_activate_current_user", { p_event_slug: HUB_EVENT_SLUG });
+      if (activationError || !personId) throw new Error(activationError?.message || "Hub access is unavailable.");
+      const [personResult, membershipResult, assignmentResult, blockResult, groupResult, announcementResult, readsResult] = await Promise.all([
+        supabase.from("hub_people").select("*").eq("id", personId).single(),
+        supabase.from("hub_memberships").select("*").eq("event_id", HUB_EVENT_ID).eq("person_id", personId).single(),
+        supabase.from("hub_assignments").select("*").eq("event_id", HUB_EVENT_ID),
+        supabase.from("hub_workshop_blocks").select("*").eq("event_id", HUB_EVENT_ID),
+        supabase.from("hub_workshop_groups").select("*"),
+        supabase.from("hub_announcements").select("*").eq("event_id", HUB_EVENT_ID).order("publish_at", { ascending: false }),
+        supabase.from("hub_announcement_reads").select("announcement_id").eq("person_id", personId),
+      ]);
+      const firstError = personResult.error || membershipResult.error || assignmentResult.error || blockResult.error || groupResult.error || announcementResult.error || readsResult.error;
+      if (firstError) throw firstError;
+      if (!personResult.data || !membershipResult.data) throw new Error("Your Hub profile could not be loaded.");
+      if (membershipResult.data.account_status === "deactivated") throw new Error("This Hub account has been deactivated. Contact the summit team.");
+      setProfile({ person: personResult.data as HubPerson, membership: membershipResult.data as HubMembership });
+      setAssignments((assignmentResult.data ?? []) as HubAssignment[]);
+      setBlocks((blockResult.data ?? []) as HubWorkshopBlock[]);
+      setGroups((groupResult.data ?? []) as HubWorkshopGroup[]);
+      setAnnouncements((announcementResult.data ?? []) as HubAnnouncement[]);
+      setReadIds(new Set((readsResult.data ?? []).map((row) => row.announcement_id)));
+      setStatus("ready");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The Hub could not be loaded. Please try again.");
+      setStatus("error");
+    }
+    try { setLocations(await loadLocations2026()); } catch { /* Venue fallbacks are supplied by the shared agenda. */ }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") { setProfile(null); setStatus("login"); }
+      if (event === "SIGNED_IN") window.setTimeout(() => void load(), 0);
+    });
+    return () => subscription.unsubscribe();
+  }, [load]);
+
+  useEffect(() => {
+    const becameOnline = () => { setOnline(true); void load(false); };
+    const becameOffline = () => setOnline(false);
+    window.addEventListener("online", becameOnline);
+    window.addEventListener("offline", becameOffline);
+    return () => { window.removeEventListener("online", becameOnline); window.removeEventListener("offline", becameOffline); };
+  }, [load]);
+
+  const myItems = useMemo(() => profile ? buildMyAgenda(profile, assignments, groups, blocks) : [], [profile, assignments, groups, blocks]);
+  const unread = announcements.filter((announcement) => !readIds.has(announcement.id)).length;
+  const signOut = async () => { await supabase.auth.signOut(); setProfile(null); setStatus("login"); };
+
+  if (status === "loading") return <main className="flex min-h-screen items-center justify-center bg-hub text-hub-foreground"><div className="text-center" role="status"><img src={polsvLogo.url} alt="PolSV" className="mx-auto h-20 w-20" /><Loader2 className="mx-auto mt-6 h-6 w-6 animate-spin text-hub-accent" /><p className="mt-3 text-sm text-hub-muted">Preparing your Hub…</p></div></main>;
+  if (status === "login") return <HubLogin />;
+  if (status === "error") return <main className="flex min-h-screen items-center justify-center bg-hub px-5 text-hub-foreground"><div className="w-full max-w-md rounded-3xl border border-hub-border bg-hub-surface p-8 text-center"><AlertCircle className="mx-auto h-8 w-8 text-hub-accent" /><h1 className="mt-5 font-display text-2xl font-semibold">Hub access unavailable</h1><p className="mt-3 text-sm leading-relaxed text-hub-muted">{error}</p><div className="mt-6 flex flex-col gap-3"><Button onClick={() => void load()} className="bg-hub-accent text-hub-foreground hover:bg-hub-accent-deep"><RefreshCw className="mr-2 h-4 w-4" /> Try again</Button><Button variant="outline" onClick={() => void signOut()} className="border-hub-border bg-transparent text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground">Sign out</Button><Link to="/contact" className="mt-2 text-sm text-hub-muted underline underline-offset-4">Contact the organizers</Link></div></div></main>;
+  if (!profile) return null;
+  if (!profile.membership.terms_accepted_at) return <HubOnboarding profile={profile} onComplete={() => load(false)} />;
+
+  return (
+    <>
+      {!online && <div className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-hub-accent-deep px-4 py-2 text-xs font-medium text-hub-foreground" role="status"><WifiOff className="h-4 w-4" /> You’re offline. Reconnect to refresh your Hub.</div>}
+      <HubShell active={view} onChange={setView} unread={unread} name={`${profile.person.first_name} ${profile.person.last_name}`} onSignOut={() => void signOut()}>
+        {view === "home" && <HubHome profile={profile} items={myItems} assignmentsCount={assignments.length} announcements={announcements} locations={locations} onNavigate={setView} />}
+        {view === "agenda" && <HubAgenda profile={profile} myItems={myItems} />}
+        {view === "people" && <HubPeople />}
+        {view === "updates" && <HubUpdates announcements={announcements} readIds={readIds} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
+        {view === "profile" && <HubProfile profile={profile} onSaved={() => load(false)} />}
+      </HubShell>
+    </>
+  );
+}

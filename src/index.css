@@ -52,6 +52,16 @@ All colors MUST be HSL.
     --speaker-card-accent: 358.09 75.12% 59.02%;
     /* Deeper red for filled tags only: white text on #E5484D is too low contrast. */
     --speaker-card-accent-deep: 357.27 66.95% 45.1%;
+    --hub-background: 228 48% 7%;
+    --hub-surface: 226 40% 11%;
+    --hub-surface-raised: 225 35% 15%;
+    --hub-foreground: 40 25% 96%;
+    --hub-muted: 225 15% 70%;
+    --hub-border: 225 25% 24%;
+    --hub-accent: 356 72% 53%;
+    --hub-accent-deep: 356 72% 42%;
+    --hub-success: 153 46% 52%;
+    --gradient-hub: radial-gradient(circle at 78% -10%, hsl(222 50% 20% / 0.72), transparent 38rem), linear-gradient(145deg, hsl(var(--hub-background)), hsl(230 48% 9%));
     --shadow-summit-card: 0 24px 48px -16px hsl(240 60% 2% / 0.7), 0 2px 6px -2px hsl(240 60% 2% / 0.5);
     
     /* Gradients */

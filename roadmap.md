@@ -42,3 +42,7 @@
 - [x] Swap the Hoover digitization talk and Diplomacy in a World Without Borders on Day 2, keeping each session's own length.
 - [x] Swap Diplomacy in a World Without Borders and the Intellectual Property plenary on Day 2.
 - [x] Add Anik Bose to Speakers and the Day 4 Demystifying Angel and VC Funding panel.
+- [ ] Build TOP 1000 Hub at /hub: passwordless approved-participant access, onboarding and privacy controls.
+- [ ] Add Hub Home, full/personal agenda, searchable visible directory, targeted updates and editable profiles.
+- [ ] Add admin participant CSV import, speaker import, invitations, workshop groups/assignments and announcements.
+- [ ] Test privacy, access-day and assignment rules; verify the signed-in Hub flow on mobile and desktop.

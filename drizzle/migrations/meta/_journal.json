@@ -78,6 +78,27 @@
       "when": 1796674051605,
       "tag": "0010_create_speaker_card_downloads",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796696138571,
+      "tag": "0011_create_top1000_hub",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796696182202,
+      "tag": "0012_add_hub_announcement_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796696526266,
+      "tag": "0013_audit_hub_admin_changes",
+      "breakpoints": true
     }
   ]
 }
