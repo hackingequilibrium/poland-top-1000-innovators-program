@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HUB_PARTICIPATION_OPTIONS, joinRequestSchema } from "./hubAccess";
+import { HUB_PARTICIPATION_OPTIONS, hubCodeSchema, joinRequestSchema } from "./hubAccess";
 
 const valid = { fullName: "Anna Kowalska", email: " Anna@Organization.com ", organizationTitle: "Researcher, Jagiellonian University", participation: "community guest" };
 
@@ -16,4 +16,11 @@ test("a request to join needs name, email, organization and title, and how the p
 test("participation options include Community Day guest and reject anything else", () => {
   assert.ok(HUB_PARTICIPATION_OPTIONS.some((option) => option.label === "Community Day guest"));
   assert.equal(joinRequestSchema.safeParse({ ...valid, participation: "organizer" }).success, false);
+});
+
+test("Hub sign-in accepts exactly six digits, including a leading zero", () => {
+  assert.equal(hubCodeSchema.parse(" 012345 "), "012345");
+  for (const code of ["", "12345", "1234567", "12345a"]) {
+    assert.equal(hubCodeSchema.safeParse(code).success, false, code);
+  }
 });

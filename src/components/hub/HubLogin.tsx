@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HUB_EVENT_SLUG } from "@/lib/hub";
-import { HUB_JOIN_REQUEST_NOTIFY, HUB_LINK_LIFETIME, HUB_PARTICIPATION_OPTIONS, HUB_REVIEW_TIME, HUB_SUPPORT_EMAIL, hubEmailSchema, joinRequestSchema, participationLabel } from "@/lib/hubAccess";
+import { HUB_JOIN_REQUEST_NOTIFY, HUB_LINK_LIFETIME, HUB_PARTICIPATION_OPTIONS, HUB_REVIEW_TIME, HUB_SUPPORT_EMAIL, hubCodeSchema, hubEmailSchema, joinRequestSchema, participationLabel } from "@/lib/hubAccess";
 import polsvMark from "@/assets/polsv-logo.png";
 
 const inputClass = "h-12 rounded-xl border-hub-border bg-hub text-base text-hub-foreground placeholder:text-hub-muted/70 focus-visible:ring-hub-accent";
@@ -29,6 +29,7 @@ export function HubLogin() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState("");
+  const [code, setCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -64,12 +65,31 @@ export function HubLogin() {
     setError(""); setNotice("");
     const parsed = hubEmailSchema.safeParse(email);
     if (!parsed.success) { setError("Enter a valid email address."); return; }
-    if (await sendLink(parsed.data)) setSentTo(parsed.data);
+    if (await sendLink(parsed.data)) { setCode(""); setSentTo(parsed.data); }
   };
 
   const resend = async () => {
     setError(""); setNotice("");
-    if (await sendLink(sentTo)) setNotice("If you’re on the list, a new link is on its way.");
+    if (await sendLink(sentTo)) { setCode(""); setNotice("If you’re on the list, a new code is on its way."); }
+  };
+
+  const verifyCode = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(""); setNotice("");
+    const parsed = hubCodeSchema.safeParse(code);
+    if (!parsed.success) { setError("Enter the 6-digit code from your email."); return; }
+    setSubmitting(true);
+    try {
+      const { data, error: verifyError } = await supabase.auth.verifyOtp({ email: sentTo, token: parsed.data, type: "email" });
+      if (verifyError || !data.session) {
+        setError(verifyError?.status === 429 ? "Too many attempts. Please wait a minute before trying again." : "That code is invalid or expired. Try again or request a new code.");
+      }
+      // Hub's existing SIGNED_IN listener loads the approved participant's workspace.
+    } catch {
+      setError("We couldn’t verify your code. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const submitRequest = async (event: React.FormEvent) => {
@@ -149,7 +169,7 @@ export function HubLogin() {
               <div className="rounded-3xl border border-hub-border bg-hub-surface p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
                 <h2 className="font-display text-3xl font-bold tracking-tight lg:text-4xl 2xl:text-5xl">Sign in</h2>
                 <p className="mt-3 leading-relaxed text-hub-muted lg:mt-4 2xl:text-lg">
-                  <strong className="font-semibold text-hub-foreground">Invited?</strong> Tap the link in your invitation email<span className="lg:hidden">, or get a new one here.</span><span className="hidden lg:inline">. That’s the fastest way in. Or enter your email below and we’ll send a new link.</span>
+                  <strong className="font-semibold text-hub-foreground">Invited?</strong> Use your invitation link, or enter your email for a sign-in code.
                 </p>
                 <form onSubmit={submit} className="mt-4 space-y-4 lg:mt-6" noValidate>
                   <div className="space-y-2">
@@ -157,7 +177,7 @@ export function HubLogin() {
                     <Input id="hub-email" type="email" autoComplete="email" inputMode="email" placeholder="you@organization.com" value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} aria-describedby={error ? "hub-email-error" : undefined} required />
                     {error && <p id="hub-email-error" className="text-sm text-hub-accent" role="alert">{error}</p>}
                   </div>
-                  <Button type="submit" disabled={submitting} className={primaryButton}>{submitting ? "Preparing your link…" : <>Email me a sign-in link <ArrowRight className="ml-2 h-4 w-4" /></>}</Button>
+                  <Button type="submit" disabled={submitting} className={primaryButton}>{submitting ? "Preparing your code…" : <>Email me a sign-in code <ArrowRight className="ml-2 h-4 w-4" /></>}</Button>
                 </form>
                 <p className="mt-4 hidden text-sm text-hub-muted lg:block">Use the email the summit team has for you. No password needed.</p>
               </div>
@@ -171,15 +191,22 @@ export function HubLogin() {
             </>}
 
             {view === "sent" && <>
-              {subHeader(() => { setSentTo(""); setError(""); setNotice(""); })}
+              {subHeader(() => { setSentTo(""); setCode(""); setError(""); setNotice(""); })}
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-hub-border bg-hub-surface"><Mail className="h-7 w-7 text-hub-accent" /></div>
               <h2 className="mt-6 font-display text-4xl font-bold tracking-tight">Check your inbox</h2>
-              <p className="mt-4 text-lg leading-relaxed text-hub-foreground/85" role="status">If <strong className="break-all font-semibold text-hub-foreground">{sentTo}</strong> is on the participant list, a sign-in link is on its way. It works once and expires in {HUB_LINK_LIFETIME}.</p>
+              <p className="mt-4 text-lg leading-relaxed text-hub-foreground/85" role="status">If <strong className="break-all font-semibold text-hub-foreground">{sentTo}</strong> is on the participant list, a sign-in code and link are on their way. They work once and expire in {HUB_LINK_LIFETIME}.</p>
+              <form onSubmit={verifyCode} className="mt-6 space-y-4" noValidate>
+                <div className="space-y-2">
+                  <Label htmlFor="hub-code" className="text-sm font-semibold">6-digit sign-in code</Label>
+                  <Input id="hub-code" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} placeholder="000000" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} className={`${inputClass} text-center font-mono text-2xl`} aria-invalid={Boolean(error)} aria-describedby={error ? "hub-code-error" : undefined} disabled={submitting} required />
+                  {error && <p id="hub-code-error" className="text-sm text-hub-accent" role="alert">{error}</p>}
+                </div>
+                <Button type="submit" disabled={submitting} className={primaryButton}>{submitting ? "Signing in…" : <>Sign in <ArrowRight className="ml-2 h-4 w-4" /></>}</Button>
+              </form>
               <p className="mt-8 text-hub-muted">Nothing yet? Check spam or promotions, then:</p>
-              <Button type="button" variant="outline" disabled={submitting} className={`${outlineButton} mt-3`} onClick={() => void resend()}>{submitting ? "Sending…" : "Resend link"}</Button>
+              <Button type="button" variant="outline" disabled={submitting} className={`${outlineButton} mt-3`} onClick={() => void resend()}>{submitting ? "Sending…" : "Resend code"}</Button>
               {notice && <p className="mt-3 text-sm text-hub-success" role="status">{notice}</p>}
-              {error && <p className="mt-3 text-sm text-hub-accent" role="alert">{error}</p>}
-              <p className="mt-4 text-hub-muted">Wrong address? <button type="button" className={linkClass} onClick={() => { setSentTo(""); setError(""); setNotice(""); }}>Use a different email</button></p>
+              <p className="mt-4 text-hub-muted">Wrong address? <Button type="button" variant="link" className={`${linkClass} h-auto p-0`} onClick={() => { setSentTo(""); setCode(""); setError(""); setNotice(""); }}>Use a different email</Button></p>
               <div className="mt-8 rounded-3xl border border-hub-border bg-hub-surface p-5">
                 <h3 className="text-lg font-semibold">Still no email?</h3>
                 <p className="mt-2 leading-relaxed text-hub-muted">You may not be on the list yet. Ask for access and the summit team will review it.</p>
