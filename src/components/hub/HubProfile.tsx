@@ -10,8 +10,9 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { HUB_PHOTO_BUCKET, hubPhotoPath, validateHubPhoto } from "@/lib/hubPhotoRules";
 import { HubPhoto } from "./HubPhoto";
+import { hasUnsavedProfileChanges } from "@/lib/hubProfileChanges";
 
-export function HubProfile({ profile, onSaved }: { profile: HubProfileData; onSaved: () => Promise<void> }) {
+export function HubProfile({ profile, onSaved, onDirtyChange }: { profile: HubProfileData; onSaved: () => Promise<void>; onDirtyChange: (dirty: boolean) => void }) {
   const { person, membership } = profile;
   const [form, setForm] = useState({
     firstName: person.first_name, lastName: person.last_name, title: person.title, affiliation: person.affiliation,
@@ -22,6 +23,10 @@ export function HubProfile({ profile, onSaved }: { profile: HubProfileData; onSa
   const [saving, setSaving] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [savedForm, setSavedForm] = useState(form);
+  const dirty = hasUnsavedProfileChanges(savedForm, form, photoFile !== null);
+  useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
   const [preview, setPreview] = useState("");
   useEffect(() => {
     if (!photoFile) { setPreview(""); return; }
@@ -79,6 +84,7 @@ export function HubProfile({ profile, onSaved }: { profile: HubProfileData; onSa
     if (oldPath && photoUrl !== person.photo_url) await supabase.storage.from(HUB_PHOTO_BUCKET).remove([oldPath]);
     set("photoUrl", photoUrl);
     setPhotoFile(null);
+    setSavedForm({ ...form, photoUrl });
     await onSaved();
     toast.success("Profile and privacy choices saved.");
     } catch (error) {
@@ -96,7 +102,8 @@ export function HubProfile({ profile, onSaved }: { profile: HubProfileData; onSa
       <p className="mt-3 max-w-2xl leading-relaxed text-hub-muted">Add what would help others know you. Your verified login email and phone stay private unless you explicitly share them.</p>
       <div className="mt-7 flex items-center gap-4 rounded-2xl border border-hub-border bg-hub-surface p-5"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-hub-raised"><UserRound className="h-5 w-5 text-hub-accent" /></div><div className="flex-1"><div className="flex items-center justify-between gap-4"><p className="text-sm font-medium">Recommended profile details</p><span className="text-sm text-hub-muted">{completeness}%</span></div><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-hub-raised"><div className="h-full rounded-full bg-hub-accent" style={{ width: `${completeness}%` }} /></div></div></div>
 
-      <form onSubmit={save} className="mt-6 space-y-6">
+      <form onSubmit={save} className="mt-6">
+        <fieldset disabled={saving} className="space-y-6">
         <section className="rounded-3xl border border-hub-border bg-hub-surface p-6 sm:p-7"><h2 className="font-display text-xl font-semibold">Professional profile</h2><div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div className="space-y-2"><Label htmlFor="profile-first">First name *</Label><Input id="profile-first" value={form.firstName} onChange={(event) => set("firstName", event.target.value)} maxLength={100} className={inputClass} required /></div>
           <div className="space-y-2"><Label htmlFor="profile-last">Last name *</Label><Input id="profile-last" value={form.lastName} onChange={(event) => set("lastName", event.target.value)} maxLength={100} className={inputClass} required /></div>
@@ -120,6 +127,7 @@ export function HubProfile({ profile, onSaved }: { profile: HubProfileData; onSa
         </div></section>
 
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"><div className="text-sm text-hub-muted"><p>Attendance: {membership.access_days.map((day) => `Day ${day}`).join(" · ")}</p><p className="mt-1">Roles: {membership.roles.join(" · ")}</p><p className="mt-2 text-xs">Roles, access days and workshop assignments are managed by the organizers.</p></div><Button type="submit" disabled={saving} className="h-12 rounded-xl bg-hub-accent px-7 text-hub-foreground hover:bg-hub-accent-deep">{saving ? "Saving…" : <><Check className="mr-2 h-4 w-4" /> Save changes</>}</Button></div>
+        </fieldset>
       </form>
       <a href="/speaker-card" className="mt-8 inline-flex items-center gap-2 text-sm text-hub-muted underline decoration-hub-border underline-offset-4 hover:text-hub-foreground">Open speaker image generator <ExternalLink className="h-4 w-4" /></a>
     </div>

@@ -15,12 +15,15 @@ import { HubUpdates } from "@/components/hub/HubUpdates";
 import { HubProfile } from "@/components/hub/HubProfile";
 import { Button } from "@/components/ui/button";
 import polsvLogo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
+import { useHubUnsavedChanges } from "@/hooks/useHubUnsavedChanges";
 
 export default function Hub() {
   const [status, setStatus] = useState<"loading" | "login" | "ready" | "error">("loading");
   const [error, setError] = useState("");
   const [profile, setProfile] = useState<HubProfileData | null>(null);
   const [view, setView] = useState<HubView>("home");
+  const [profileDirty, setProfileDirty] = useState(false);
+  const confirmLeave = useHubUnsavedChanges(profileDirty);
   const [assignments, setAssignments] = useState<HubAssignment[]>([]);
   const [blocks, setBlocks] = useState<HubWorkshopBlock[]>([]);
   const [groups, setGroups] = useState<HubWorkshopGroup[]>([]);
@@ -43,6 +46,9 @@ export default function Hub() {
     navigate("/hub", { replace: true });
   }, [linkedView, navigate]);
   const changeView = (next: HubView) => {
+    if (next === activeView) return;
+    if (!confirmLeave()) return;
+    setProfileDirty(false);
     if (next === "people") { navigate("/hub/people"); return; }
     setView(next);
     if (peopleMatch) navigate("/hub");
@@ -104,7 +110,7 @@ export default function Hub() {
 
   const myItems = useMemo(() => profile ? buildMyAgenda(profile, assignments, groups, blocks) : [], [profile, assignments, groups, blocks]);
   const unread = announcements.filter((announcement) => !readIds.has(announcement.id)).length;
-  const signOut = async () => { await supabase.auth.signOut(); setProfile(null); setStatus("login"); };
+  const signOut = async () => { if (!confirmLeave()) return; await supabase.auth.signOut(); setProfileDirty(false); setProfile(null); setStatus("login"); };
 
   if (status === "loading") return <main className="flex min-h-screen items-center justify-center bg-hub text-hub-foreground"><div className="text-center" role="status"><img src={polsvLogo.url} alt="PolSV" className="mx-auto h-20 w-20" /><Loader2 className="mx-auto mt-6 h-6 w-6 animate-spin text-hub-accent" /><p className="mt-3 text-sm text-hub-muted">Preparing your Hub…</p></div></main>;
   if (status === "login") return <HubLogin />;
@@ -120,7 +126,7 @@ export default function Hub() {
         {activeView === "agenda" && <HubAgenda profile={profile} myItems={myItems} />}
         {activeView === "people" && <HubPeople me={profile} slug={profileSlug} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile")} />}
         {activeView === "updates" && <HubUpdates announcements={announcements} readIds={readIds} event={eventDates} onNavigate={changeView} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
-        {activeView === "profile" && <HubProfile profile={profile} onSaved={() => load(false)} />}
+        {activeView === "profile" && <HubProfile profile={profile} onSaved={() => load(false)} onDirtyChange={setProfileDirty} />}
       </HubShell>
     </>
   );
