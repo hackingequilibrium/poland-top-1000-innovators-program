@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, Menu, UserRound, X } from "lucide-react";
@@ -12,27 +12,15 @@ const mobileLinkClass =
 
 const TopNav = () => {
   const { pathname } = useLocation();
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const speakersLink = pathname === "/" ? "#speakers" : "/#speakers";
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
     <nav aria-label="Main" className="fixed inset-x-0 top-0 z-40 flex items-center justify-end gap-4 px-4 pt-3 md:px-8 md:pt-5 pointer-events-none">
-      {/* Desktop and tablet: pill of site links, with the Participant Hub set apart on the right. */}
+      {/* Desktop and tablet share one continuous glass bar. */}
       <div
-        className={`pointer-events-auto hidden md:flex h-11 items-center gap-x-6 rounded-full border px-5 transition-all duration-300 motion-reduce:transition-none ${
-          scrolled
-            ? "border-summit-nav-border bg-summit-nav-surface/90 backdrop-blur-xl"
-            : "border-summit-nav-border/70 bg-transparent"
-        }`}
+        className="pointer-events-auto hidden h-11 items-center gap-x-6 rounded-full border border-summit-foreground/15 bg-summit-nav-surface/85 px-5 backdrop-blur-xl md:flex"
       >
         <Link to={speakersLink} className={linkClass}>
           Speakers
@@ -45,16 +33,14 @@ const TopNav = () => {
             Travel &amp; Stay
           </Link>
         )}
+        <span aria-hidden="true" className="h-5 w-px bg-summit-foreground/15" />
+        <Link
+          to="/hub"
+          className="inline-flex items-center gap-2 whitespace-nowrap py-2 font-inter text-sm font-semibold text-summit-nav-muted transition-colors hover:text-summit-foreground"
+        >
+          <UserRound className="h-4 w-4" aria-hidden="true" /> Participant Hub
+        </Link>
       </div>
-      <span aria-hidden="true" className="hidden h-6 w-px bg-summit-nav-border md:block" />
-      <Link
-        to="/hub"
-        className={`pointer-events-auto hidden md:inline-flex items-center gap-2 rounded-full py-2 font-inter text-sm font-semibold text-summit-nav-muted transition-colors hover:text-summit-foreground whitespace-nowrap ${
-          scrolled ? "bg-summit-nav-surface/90 backdrop-blur-xl" : ""
-        }`}
-      >
-        <UserRound className="h-4 w-4" aria-hidden="true" /> Participant Hub
-      </Link>
 
       {/* Phones: one menu button that opens a full-screen menu. */}
       <Dialog.Root open={open} onOpenChange={setOpen}>
