@@ -274,7 +274,7 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
               {matches.length < 3 && <li className={`min-w-0 ${["sm:col-span-3", "sm:col-span-2", "sm:col-span-1"][matches.length]}`}>
                 <button type="button" onClick={() => onNavigate("people")} className="flex h-full min-h-[96px] w-full items-center gap-4 rounded-xl border border-dashed border-[hsl(230_20%_78%)] p-4 text-left transition-colors hover:bg-[#F6F7FB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:px-6">
                   {others.length > 0 && matches.length < 2 && <span className="flex shrink-0 -space-x-2" aria-hidden="true">
-                    {others.map((other, index) => <span key={other.id} className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold ring-2 ring-hub-surface ${BROWSE_TINTS[index]}`}>{other.first_name[0] ?? ""}{other.last_name[0] ?? ""}</span>)}
+                    {others.map((other, index) => <span key={other.id} className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold ring-2 ring-hub-surface overflow-hidden ${BROWSE_TINTS[index]}`}><HubPhoto source={other.photo_url} className="h-full w-full object-cover" fallback={`${other.first_name[0] ?? ""}${other.last_name[0] ?? ""}`} /></span>)}
                   </span>}
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-bold">Browse {browseLabel}</span>
