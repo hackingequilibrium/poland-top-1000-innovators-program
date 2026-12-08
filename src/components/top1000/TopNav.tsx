@@ -20,7 +20,7 @@ const TopNav = () => {
     <nav aria-label="Main" className="fixed inset-x-0 top-0 z-40 flex items-center justify-end gap-4 px-4 pt-3 md:px-8 md:pt-5 pointer-events-none">
       {/* Desktop and tablet share one continuous glass bar. */}
       <div
-        className="pointer-events-auto hidden h-11 items-center gap-x-6 rounded-full border border-summit-foreground/15 bg-summit-nav-surface/85 px-5 backdrop-blur-xl md:flex"
+        className="pointer-events-auto hidden h-11 items-center gap-x-6 rounded-full border border-summit-foreground/15 bg-summit-nav-surface/40 px-5 backdrop-blur-xl md:flex"
       >
         <Link to={speakersLink} className={linkClass}>
           Speakers
