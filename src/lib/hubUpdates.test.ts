@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bannerUpdate, groupUpdatesByDay, hubViewFromLink, messageParts, updateHeadline, updateKicker, updateTimeLabel } from "./hubUpdates";
+import { sessionsWithSpeakers, speakerEmailRecipients, bannerUpdate, defaultPriority, HUB_UPDATE_CATEGORIES, groupUpdatesByDay, hubViewFromLink, messageParts, updateHeadline, updateKicker, updateTimeLabel } from "./hubUpdates";
 
 const timezone = "America/Los_Angeles";
 const now = new Date("2026-12-07T21:29:00-08:00").getTime();
@@ -19,16 +19,22 @@ test("updates are grouped under Today and Yesterday by venue time", () => {
   assert.equal(updateTimeLabel(updates[2].publish_at, now, timezone), "Sun 6 Dec, 9:11 PM PT");
 });
 
-test("each update type has its own label, and important ones say so", () => {
-  assert.equal(updateKicker({ priority: "important", category: "room_change" }), "Important · Room change");
-  assert.equal(updateKicker({ priority: "normal", category: "transport" }), "Transport");
+test("there are six update types, and important ones say so", () => {
+  assert.deepEqual(HUB_UPDATE_CATEGORIES.map((category) => category.label), ["Schedule change", "Arrival & venue", "Transport", "Workshop & prep", "Social & networking", "General"]);
+  assert.equal(updateKicker({ priority: "important", category: "schedule_change" }), "Important · Schedule change");
+  assert.equal(updateKicker({ priority: "normal", category: "arrival_venue" }), "Arrival & venue");
   assert.equal(updateKicker({ priority: "normal", category: "general" }), "General");
-  assert.equal(updateHeadline({ title: "Workshop 2A moves to the Gold Lounge", category: "room_change" }), "Room change: Workshop 2A moves to the Gold Lounge");
+  assert.equal(updateHeadline({ title: "Workshop 2A moves to the Gold Lounge", category: "schedule_change" }), "Schedule change: Workshop 2A moves to the Gold Lounge");
   assert.equal(updateHeadline({ title: "Welcome to the Top 1000 Hub", category: "general" }), "Welcome to the Top 1000 Hub");
 });
 
+test("only schedule changes start as important, and General is never important", () => {
+  assert.deepEqual(HUB_UPDATE_CATEGORIES.filter((category) => defaultPriority(category.id) === "important").map((category) => category.id), ["schedule_change"]);
+  assert.equal(updateKicker({ priority: "important", category: "general" }), "General");
+});
+
 test("Home points to the unread important update before other unread ones", () => {
-  const updates = [{ id: "new", priority: "normal" }, { id: "room", priority: "important" }, { id: "old", priority: "normal" }];
+  const updates = [{ id: "new", priority: "normal", category: "general" }, { id: "room", priority: "important", category: "schedule_change" }, { id: "old", priority: "normal", category: "transport" }];
   assert.equal(bannerUpdate(updates, new Set())?.id, "room");
   assert.equal(bannerUpdate(updates, new Set(["room"]))?.id, "new");
   assert.equal(bannerUpdate(updates, new Set(["room", "new", "old"])), null);
@@ -45,4 +51,22 @@ test("links to Hub screens open inside the Hub; other links do not", () => {
   assert.equal(hubViewFromLink("https://top1000.polsv.org/hub/agenda"), "agenda");
   assert.equal(hubViewFromLink("https://top1000.polsv.org/hotels"), null);
   assert.equal(hubViewFromLink("https://example.org/hub/agenda"), null);
+});
+
+test("a schedule change emails only the affected session's speakers who can be reached", () => {
+  const days = [{ id: "day-1", day: "Day 1", date: "", venue: "", theme: "", sessions: [
+    { time: "9:00–9:20 AM", title: "Summit Opening", details: ["Piotr D. Moncarz", "Paul Marca (tentative)", "Anna Nowak"] },
+    { time: "12:00–1:00 PM", title: "Lunch", details: [] },
+  ] }];
+  const sessions = sessionsWithSpeakers(days);
+  assert.deepEqual(sessions.map((session) => session.label), ["Day 1 · 9:00–9:20 AM · Summit Opening"]);
+  const people = [
+    { name: "Piotr D. Moncarz", email: "piotr@example.com", deactivated: false },
+    { name: "Paul Marca", email: null, deactivated: false },
+    { name: "Anna Nowak", email: "anna@example.com", deactivated: true },
+    { name: "Someone Else", email: "else@example.com", deactivated: false },
+  ];
+  const { recipients, unreachable } = speakerEmailRecipients(sessions[0].speakers, people);
+  assert.deepEqual(recipients.map((person) => person.email), ["piotr@example.com"]);
+  assert.deepEqual(unreachable, ["Paul Marca (tentative)", "Anna Nowak"]);
 });

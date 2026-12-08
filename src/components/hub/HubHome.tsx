@@ -11,7 +11,7 @@ import { personSlug, suggestPeople, titleLine } from "@/lib/hubContacts";
 import {
   dualTimeLabel, eventDateRange, getReadySteps, greeting, profileSteps, sessionStatus, shortDayLabel, summitPhase, type HubEventDates,
 } from "@/lib/hubHome";
-import { bannerUpdate, updateHeadline } from "@/lib/hubUpdates";
+import { bannerUpdate, isImportantUpdate, updateHeadline } from "@/lib/hubUpdates";
 import type { HubView } from "./HubShell";
 import { HubPhoto } from "./HubPhoto";
 import { Button } from "@/components/ui/button";
@@ -109,10 +109,10 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
     {unreadUpdate && (
       <button type="button" onClick={() => onNavigate("updates")} className="mb-5 flex w-full items-center gap-3 rounded-2xl border border-[hsl(358_70%_88%)] bg-[hsl(var(--hub-soft-red))] px-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:px-5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-hub-accent text-white">
-          {unreadUpdate.priority === "important" ? <TriangleAlert className="h-4 w-4" aria-hidden="true" /> : <Bell className="h-4 w-4" aria-hidden="true" />}
+          {isImportantUpdate(unreadUpdate) ? <TriangleAlert className="h-4 w-4" aria-hidden="true" /> : <Bell className="h-4 w-4" aria-hidden="true" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-bold text-hub-accent">{unreadUpdate.priority === "important" ? "Important update" : "New update"}</span>
+          <span className="block text-xs font-bold text-hub-accent">{isImportantUpdate(unreadUpdate) ? "Important update" : "New update"}</span>
           <span className="block truncate text-sm font-bold sm:text-base">{updateHeadline(unreadUpdate)}</span>
         </span>
         <span className="shrink-0 text-sm font-bold text-[hsl(var(--hub-action))]">View</span>

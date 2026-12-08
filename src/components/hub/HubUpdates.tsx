@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { Bell, BusFront, DoorOpen, Info } from "lucide-react";
+import { Bell } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { safeHubUrl, type HubAnnouncement } from "@/lib/hub";
 import type { HubEventDates } from "@/lib/hubHome";
-import { groupUpdatesByDay, hubViewFromLink, messageParts, updateCategory, updateKicker, updateTimeLabel } from "@/lib/hubUpdates";
+import { groupUpdatesByDay, hubViewFromLink, isImportantUpdate, messageParts, updateCategory, updateKicker, updateTimeLabel } from "@/lib/hubUpdates";
 import type { HubView } from "./HubShell";
+import { UPDATE_ICONS } from "./updateIcons";
 import { Button } from "@/components/ui/button";
 
-const ICONS = { general: Info, room_change: DoorOpen, transport: BusFront } as const;
 const LINK = "text-sm font-bold text-[hsl(var(--hub-action))] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))]";
 
 export function HubUpdates({ announcements, readIds, event, onRead, onNavigate }: {
@@ -57,9 +57,9 @@ export function HubUpdates({ announcements, readIds, event, onRead, onNavigate }
         <h2 className="text-sm font-bold text-hub-muted">{group.label}</h2>
         <div className="mt-3 space-y-4">{group.updates.map((announcement) => {
           const isUnread = !readIds.has(announcement.id);
-          const important = announcement.priority === "important";
+          const important = isImportantUpdate(announcement);
           const category = updateCategory(announcement.category);
-          const Icon = ICONS[category];
+          const Icon = UPDATE_ICONS[category];
           const link = safeHubUrl(announcement.link_url);
           const hubView = link ? hubViewFromLink(link, window.location.hostname) : null;
           const linkLabel = announcement.link_label || "Open link";

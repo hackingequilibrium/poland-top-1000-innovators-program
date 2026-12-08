@@ -59,3 +59,5 @@
 - [ ] Optional: add a profile-completeness nudge to Hub onboarding (waiting on the user's go-ahead).
 - [x] Hub Home changes with the date (before/during/after), venue vs viewer clocks, suggested people, compact empty rows, single venue card.
 - [x] Hub Home (before the summit) and Updates redesign: countdown line, one-line update banner, Get ready progress, people cards, first-day card, grouped Updates with type icons and count badge.
+- [x] Six Hub announcement types with their own icons and a separate Important switch (Hub list and admin form).
+- [x] Email the speakers of a session when a Schedule change about that session is published (everyone else sees it in the Hub only).

@@ -359,6 +359,8 @@ export type Database = {
           message: string
           priority: string
           publish_at: string
+          session_key: string
+          speakers_emailed_at: string | null
           target_type: string
           target_value: string
           title: string
@@ -379,6 +381,8 @@ export type Database = {
           message: string
           priority?: string
           publish_at?: string
+          session_key?: string
+          speakers_emailed_at?: string | null
           target_type?: string
           target_value?: string
           title: string
@@ -398,6 +402,8 @@ export type Database = {
           message?: string
           priority?: string
           publish_at?: string
+          session_key?: string
+          speakers_emailed_at?: string | null
           target_type?: string
           target_value?: string
           title?: string

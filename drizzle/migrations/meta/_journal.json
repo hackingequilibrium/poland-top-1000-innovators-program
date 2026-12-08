@@ -148,6 +148,20 @@
       "when": 1796707914719,
       "tag": "0020_hub_update_types_and_privacy_review",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796747790855,
+      "tag": "0021_hub_announcement_six_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796747894116,
+      "tag": "0022_hub_announcement_session_emails",
+      "breakpoints": true
     }
   ]
 }
