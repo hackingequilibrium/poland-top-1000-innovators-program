@@ -78,4 +78,5 @@
 - [x] Verify mobile controls, safe-area styling and unchanged desktop People layout.
 - [x] Add Hub email code sign-in and include the code in sign-in emails.
 - [x] Verify six-digit validation, invalid-code rejection and desktop/mobile code-entry flow.
-- [ ] Verify successful emailed-code sign-in: test address delivery is blocked by the email service; a real recipient must request and enter a fresh code.
+- [x] Verify successful eight-digit code sign-in through real Auth with a hidden test participant and persistence on reload (test mailbox delivery is blocked).
+- [x] Fix email logo/button compatibility in all six authentication emails; match the Hub field to hosted eight-digit codes and verify desktop/mobile entry.

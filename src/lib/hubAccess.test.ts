@@ -18,9 +18,9 @@ test("participation options include Community Day guest and reject anything else
   assert.equal(joinRequestSchema.safeParse({ ...valid, participation: "organizer" }).success, false);
 });
 
-test("Hub sign-in accepts exactly six digits, including a leading zero", () => {
-  assert.equal(hubCodeSchema.parse(" 012345 "), "012345");
-  for (const code of ["", "12345", "1234567", "12345a"]) {
+test("Hub sign-in accepts the hosted eight-digit code, including a leading zero", () => {
+  assert.equal(hubCodeSchema.parse(" 01234567 "), "01234567");
+  for (const code of ["", "123456", "1234567", "123456789", "1234567a"]) {
     assert.equal(hubCodeSchema.safeParse(code).success, false, code);
   }
 });

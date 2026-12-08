@@ -21,7 +21,9 @@ export const participationLabel = (value: string) =>
   HUB_PARTICIPATION_OPTIONS.find((option) => option.value === value)?.label ?? value;
 
 export const hubEmailSchema = z.string().trim().toLowerCase().email().max(255);
-export const hubCodeSchema = z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code from your email.");
+export const HUB_CODE_LENGTH = 8;
+export const HUB_CODE_ERROR = `Enter the ${HUB_CODE_LENGTH}-digit code from your email.`;
+export const hubCodeSchema = z.string().trim().regex(new RegExp(`^\\d{${HUB_CODE_LENGTH}}$`), HUB_CODE_ERROR);
 
 export const joinRequestSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name.").max(200, "Name is too long."),

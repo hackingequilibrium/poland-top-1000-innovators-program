@@ -37,7 +37,7 @@ export const SignupEmail = ({
     <Preview>Confirm your email for {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Img src="https://top1000.polsv.org/assets/polsv-logo-color-dark-bg.svg" alt="Poland in Silicon Valley Center" width="72" height="72" style={{ marginBottom: '24px' }} />
+        <Img src="https://top1000.polsv.org/__l5e/assets-v1/68c5b41c-e12b-46fb-a37e-620d08558bbc/polsv-email-logo.png" alt="Poland in Silicon Valley Center" width="72" height="72" style={{ marginBottom: '24px' }} />
         <Heading style={h1}>Confirm your email</Heading>
         <Text style={text}>
           Thanks for signing up for{' '}
@@ -70,36 +70,36 @@ export const SignupEmail = ({
 
 export default SignupEmail
 
-const main = { backgroundColor: 'hsl(228, 48%, 7%)', fontFamily: 'Manrope, Arial, sans-serif' }
+const main = { backgroundColor: '#090D1A', fontFamily: 'Manrope, Arial, sans-serif' }
 const container = { padding: '20px 25px' }
 const h1 = {
   fontSize: '22px',
   fontWeight: 'bold' as const,
-  color: 'hsl(40, 25%, 96%)',
+  color: '#F7F6F2',
   margin: '0 0 20px',
 }
 const text = {
   fontSize: '14px',
-  color: 'hsl(225, 15%, 70%)',
+  color: '#A7ADBE',
   lineHeight: '1.5',
   margin: '0 0 25px',
 }
 const link = { color: 'inherit', textDecoration: 'underline' }
 const button = {
-  backgroundColor: 'hsl(356, 72%, 53%)',
-  color: 'hsl(40, 25%, 96%)',
+  backgroundColor: '#DD313C',
+  color: '#F7F6F2',
   fontSize: '14px',
-  border: '1px solid hsl(356, 72%, 53%)',
+  border: '1px solid #DD313C',
   borderRadius: '8px',
   padding: '12px 20px',
   textDecoration: 'none',
 }
-const footer = { fontSize: '12px', color: 'hsl(225, 15%, 70%)', margin: '30px 0 0' }
+const footer = { fontSize: '12px', color: '#A7ADBE', margin: '30px 0 0' }
 // Rendered as a text child, which React may HTML-escape: keep this CSS free of >, &, and quotes.
 const darkModeCss = `
   @media (prefers-color-scheme: dark) {
-    .dm-btn { background-color: hsl(356, 72%, 53%) !important; color: hsl(40, 25%, 96%) !important; }
+    .dm-btn { background-color: #DD313C !important; color: #F7F6F2 !important; }
   }
-  [data-ogsc] .dm-btn { background-color: hsl(356, 72%, 53%) !important; color: hsl(40, 25%, 96%) !important; }
-  [data-ogsb] .dm-btn { background-color: hsl(356, 72%, 53%) !important; color: hsl(40, 25%, 96%) !important; }
+  [data-ogsc] .dm-btn { background-color: #DD313C !important; color: #F7F6F2 !important; }
+  [data-ogsb] .dm-btn { background-color: #DD313C !important; color: #F7F6F2 !important; }
 `

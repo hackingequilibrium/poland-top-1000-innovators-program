@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HUB_EVENT_SLUG } from "@/lib/hub";
-import { HUB_JOIN_REQUEST_NOTIFY, HUB_LINK_LIFETIME, HUB_PARTICIPATION_OPTIONS, HUB_REVIEW_TIME, HUB_SUPPORT_EMAIL, hubCodeSchema, hubEmailSchema, joinRequestSchema, participationLabel } from "@/lib/hubAccess";
+import { HUB_CODE_ERROR, HUB_CODE_LENGTH, HUB_JOIN_REQUEST_NOTIFY, HUB_LINK_LIFETIME, HUB_PARTICIPATION_OPTIONS, HUB_REVIEW_TIME, HUB_SUPPORT_EMAIL, hubCodeSchema, hubEmailSchema, joinRequestSchema, participationLabel } from "@/lib/hubAccess";
 import polsvMark from "@/assets/polsv-logo.png";
 
 const inputClass = "h-12 rounded-xl border-hub-border bg-hub text-base text-hub-foreground placeholder:text-hub-muted/70 focus-visible:ring-hub-accent";
@@ -77,7 +77,7 @@ export function HubLogin() {
     event.preventDefault();
     setError(""); setNotice("");
     const parsed = hubCodeSchema.safeParse(code);
-    if (!parsed.success) { setError("Enter the 6-digit code from your email."); return; }
+    if (!parsed.success) { setError(HUB_CODE_ERROR); return; }
     setSubmitting(true);
     try {
       const { data, error: verifyError } = await supabase.auth.verifyOtp({ email: sentTo, token: parsed.data, type: "email" });
@@ -197,8 +197,8 @@ export function HubLogin() {
               <p className="mt-4 text-lg leading-relaxed text-hub-foreground/85" role="status">If <strong className="break-all font-semibold text-hub-foreground">{sentTo}</strong> is on the participant list, a sign-in code and link are on their way. They work once and expire in {HUB_LINK_LIFETIME}.</p>
               <form onSubmit={verifyCode} className="mt-6 space-y-4" noValidate>
                 <div className="space-y-2">
-                  <Label htmlFor="hub-code" className="text-sm font-semibold">6-digit sign-in code</Label>
-                  <Input id="hub-code" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} placeholder="000000" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} className={`${inputClass} text-center font-mono text-2xl`} aria-invalid={Boolean(error)} aria-describedby={error ? "hub-code-error" : undefined} disabled={submitting} required />
+                  <Label htmlFor="hub-code" className="text-sm font-semibold">{HUB_CODE_LENGTH}-digit sign-in code</Label>
+                  <Input id="hub-code" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={HUB_CODE_LENGTH} placeholder={"0".repeat(HUB_CODE_LENGTH)} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, HUB_CODE_LENGTH))} className={`${inputClass} text-center font-mono text-2xl`} aria-invalid={Boolean(error)} aria-describedby={error ? "hub-code-error" : undefined} disabled={submitting} required />
                   {error && <p id="hub-code-error" className="text-sm text-hub-accent" role="alert">{error}</p>}
                 </div>
                 <Button type="submit" disabled={submitting} className={primaryButton}>{submitting ? "Signing in…" : <>Sign in <ArrowRight className="ml-2 h-4 w-4" /></>}</Button>
