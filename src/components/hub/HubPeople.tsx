@@ -216,7 +216,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
                   <Link to={`/hub/people/${slugOf(person)}`} state={{ fromList: true }} className="hub-person-link block text-base font-bold leading-snug text-hub-foreground">
                     {person.first_name} {person.last_name}{own && <span className="font-normal text-hub-muted"> (you)</span>}
                   </Link>
-                  {line ? <p className="mt-0.5 text-sm leading-snug text-hub-muted">{line}</p> : own ? <p className="mt-0.5 text-sm font-medium leading-snug text-hub-accent">Add your title and organization</p> : null}
+                  {line ? <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-hub-muted" title={line}>{line}</p> : own ? <p className="mt-0.5 text-sm font-medium leading-snug text-hub-accent">Add your title and organization</p> : null}
                   <div className="mt-1.5 flex flex-wrap gap-1.5"><RoleChips roles={person.roles} /></div>
                 </div>
                 <div className="relative z-10 flex shrink-0 items-center gap-1">

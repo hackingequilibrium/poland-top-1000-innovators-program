@@ -266,7 +266,7 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
                   </span>
                   <span className="min-w-0 flex-1 sm:mt-3">
                     <span className="block text-base font-bold">{match.first_name} {match.last_name}</span>
-                    {titleLine(match) && <span className="mt-0.5 block text-sm text-hub-muted">{titleLine(match)}</span>}
+                    {titleLine(match) && <span className="mt-0.5 line-clamp-2 text-sm text-hub-muted" title={titleLine(match)}>{titleLine(match)}</span>}
                     <span className="mt-2 block text-[13px] font-semibold text-hub-success"><Check className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />{reason}</span>
                   </span>
                 </button>
