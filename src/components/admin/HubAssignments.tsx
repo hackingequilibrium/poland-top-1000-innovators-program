@@ -43,7 +43,7 @@ export function HubAssignments({ participants, blocks, groups, assignments, onRe
 
   const remove = async (id: string) => {
     if (!window.confirm("Remove this workshop assignment?")) return;
-    const { error } = await supabase.from("hub_assignments").delete().eq("id", id);
+    const { error } = await supabase.rpc("hub_remove_assignment", { p_assignment_id: id });
     if (error) { toast.error(error.message); return; }
     await onRefresh(); toast.success("Assignment removed.");
   };

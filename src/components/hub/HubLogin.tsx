@@ -30,8 +30,8 @@ export function HubLogin() {
       options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/hub` },
     });
     setSubmitting(false);
-    if (authError && !/user|email|address|not found/i.test(authError.message)) {
-      setError("We couldn’t start sign-in. Please wait a moment and try again.");
+    if (authError && (authError.status === 429 || (authError.status ?? 0) >= 500 || authError.name === "AuthRetryableFetchError")) {
+      setError(authError.status === 429 ? "Too many sign-in attempts. Please wait before trying again." : "We couldn’t start sign-in. Please wait a moment and try again.");
       return;
     }
     setSubmitted(true);

@@ -1435,6 +1435,10 @@ export type Database = {
         Args: { p_announcement_id: string }
         Returns: undefined
       }
+      hub_remove_assignment: {
+        Args: { p_assignment_id: string }
+        Returns: undefined
+      }
       hub_update_my_profile: {
         Args: {
           p_affiliation: string

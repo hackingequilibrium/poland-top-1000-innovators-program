@@ -42,7 +42,7 @@ export default function Hub() {
         supabase.from("hub_assignments").select("*").eq("event_id", HUB_EVENT_ID),
         supabase.from("hub_workshop_blocks").select("*").eq("event_id", HUB_EVENT_ID),
         supabase.from("hub_workshop_groups").select("*"),
-        supabase.from("hub_announcements").select("*").eq("event_id", HUB_EVENT_ID).order("publish_at", { ascending: false }),
+        supabase.from("hub_announcements").select("*").eq("event_id", HUB_EVENT_ID).eq("is_draft", false).is("archived_at", null).lte("publish_at", new Date().toISOString()).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).order("publish_at", { ascending: false }),
         supabase.from("hub_announcement_reads").select("announcement_id").eq("person_id", personId),
       ]);
       const firstError = personResult.error || membershipResult.error || assignmentResult.error || blockResult.error || groupResult.error || announcementResult.error || readsResult.error;

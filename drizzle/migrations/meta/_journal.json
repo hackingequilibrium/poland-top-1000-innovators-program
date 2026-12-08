@@ -99,6 +99,20 @@
       "when": 1796696526266,
       "tag": "0013_audit_hub_admin_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796696803573,
+      "tag": "0014_fix_hub_directory_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796696851224,
+      "tag": "0015_notify_hub_assignment_changes",
+      "breakpoints": true
     }
   ]
 }
