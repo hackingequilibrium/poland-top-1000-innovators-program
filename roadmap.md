@@ -56,3 +56,4 @@
 - [x] Add profile match line, own-profile view (prompts, privacy box, QR card, preview) to Hub People.
 - [ ] Optional: add a profile-completeness nudge to Hub onboarding (waiting on the user's go-ahead).
 - [x] Hub Home changes with the date (before/during/after), venue vs viewer clocks, suggested people, compact empty rows, single venue card.
+- [x] Hub Home (before the summit) and Updates redesign: countdown line, one-line update banner, Get ready progress, people cards, first-day card, grouped Updates with type icons and count badge.

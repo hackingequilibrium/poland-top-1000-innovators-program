@@ -26,3 +26,6 @@
 - A participant's own profile view is built from their loaded `me` record, not the directory response, so it works even when they are hidden from the directory.
 - Hub Home derives its before/during/after version, countdown and time labels from pure helpers in `src/lib/hubHome.ts`, fed by the `hub_events` record (dates and timezone) loaded in Hub.tsx; venue time drives phases and sessions, the device clock only the greeting, so behaviour is testable and reusable for other events.
 - Home's suggested people come from `suggestPeople` in `src/lib/hubContacts.ts` (complementary goals first, then shared goals), next to the profile match rule, so both stay consistent.
+- Hub update types, grouping, time labels, bold markup and in-Hub links live in `src/lib/hubUpdates.ts`, shared by Home's banner and the Updates list.
+- "Get ready" steps come from `getReadySteps` (hubHome.ts); visibility counts as done only via `hub_confirm_privacy` after a profile save, so onboarding defaults are not a choice.
+- `/hub/agenda|updates|profile` are entry links Hub.tsx turns into views, so updates and emails can link to a Hub screen.

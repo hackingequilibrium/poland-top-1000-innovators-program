@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countdownLabel, dualTimeLabel, eventDateRange, greeting, profileSteps, sessionStatus, summitPhase } from "./hubHome";
+import { countdownLabel, dualTimeLabel, eventDateRange, getReadySteps, greeting, profileSteps, sessionStatus, summitPhase } from "./hubHome";
 import { suggestPeople } from "./hubContacts";
 
 const event = { start_date: "2026-12-14", end_date: "2026-12-17", timezone: "America/Los_Angeles" };
@@ -51,17 +51,32 @@ test("profile prompt counts the five recommended fields", () => {
   assert.equal(`${progress.done} of ${progress.total}`, "2 of 5");
 });
 
-test("suggested people: goals that answer each other first, then shared goals, never someone without a match", () => {
-  const someone = (id: string, objectives: string[]) => ({ id, first_name: id, last_name: "X", objectives, photo_url: "" });
+test("suggested people: answering goals first, then shared goals; only real matches get a match line", () => {
+  const someone = (id: string, objectives: string[], roles: string[] = ["attendee"]) => ({ id, first_name: id, last_name: "X", objectives, photo_url: "", roles });
   const people = [
     someone("shared", ["Professional networking"]),
-    someone("mentor", ["Offer mentorship"]),
+    someone("offers", ["Offer mentorship"]),
+    someone("mentor", ["Offer mentorship"], ["mentor"]),
+    someone("investor", ["Discover investment opportunities"], ["investor", "speaker"]),
     someone("none", ["US market entry"]),
     someone("me", ["Find mentors", "Professional networking"]),
   ];
-  const result = suggestPeople("me", ["Find mentors", "Professional networking"], people);
-  assert.deepEqual(result.map((entry) => entry.person.id), ["mentor", "shared"]);
-  assert.equal(result[0].reason, "Find mentors ↔ Offer mentorship");
-  assert.equal(result[1].reason, "You’re both here for professional networking");
-  assert.deepEqual(suggestPeople("me", [], people), []);
+  const result = suggestPeople("me", ["Find mentors", "Professional networking"], people, 5);
+  assert.deepEqual(result.map((entry) => entry.person.id), ["mentor", "offers", "shared", "investor", "none"]);
+  assert.deepEqual(result.map((entry) => entry.matched), [true, true, true, false, false]);
+  assert.equal(result[0].reason, "Mentor · you’re looking for mentors");
+  assert.equal(result[1].reason, "Offers mentorship · you’re looking for mentors");
+  assert.equal(result[2].reason, "You’re both here for professional networking");
+  assert.equal(result[3].reason, "Investor · speaking at the summit");
+  assert.ok(suggestPeople("me", [], people).every((entry) => !entry.matched));
+});
+
+test("Get ready: open steps first, finished ones last, visibility open until the participant confirms it", () => {
+  const ready = getReadySteps({ title: "", affiliation: "", bio: "", photo_url: "photo.jpg" }, { privacy_reviewed_at: null });
+  assert.equal(`${ready.doneCount} of ${ready.total} done`, "1 of 3 done");
+  assert.deepEqual(ready.open.map((step) => step.id), ["profile", "visibility"]);
+  assert.deepEqual(ready.done.map((step) => step.id), ["photo"]);
+  assert.equal(ready.open[0].detail, "Add your title, organization and a short bio");
+  assert.equal(ready.open[1].detail, "Not set yet: directory listing, email and phone");
+  assert.equal(getReadySteps({ title: "CEO", affiliation: "X", bio: "Hi", photo_url: "p" }, { privacy_reviewed_at: "2026-12-08T00:00:00Z" }).doneCount, 3);
 });

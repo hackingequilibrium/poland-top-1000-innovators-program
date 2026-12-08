@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Check, ChevronRight, Layers, MapPin } from "lucide-react";
+import { Bell, Check, ChevronRight, Layers, MapPin, TriangleAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { SummitLocation2026 } from "@/lib/locations2026";
 import {
@@ -9,8 +9,9 @@ import {
 } from "@/lib/hub";
 import { personSlug, suggestPeople, titleLine } from "@/lib/hubContacts";
 import {
-  countdownLabel, dualTimeLabel, eventDateRange, greeting, profileSteps, sessionStatus, shortDayLabel, summitPhase, type HubEventDates,
+  dualTimeLabel, eventDateRange, getReadySteps, greeting, profileSteps, sessionStatus, shortDayLabel, summitPhase, type HubEventDates,
 } from "@/lib/hubHome";
+import { bannerUpdate, updateHeadline } from "@/lib/hubUpdates";
 import type { HubView } from "./HubShell";
 import { HubPhoto } from "./HubPhoto";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import { Button } from "@/components/ui/button";
 const CARD = "rounded-2xl border border-hub-border bg-hub-surface p-5 sm:p-6";
 const LABEL = "text-xs font-bold text-hub-muted";
 const OUTLINE = "h-11 rounded-lg border-hub-border bg-hub-surface text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground";
+const TEXT_LINK = "shrink-0 text-sm font-bold text-[hsl(var(--hub-action))] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))]";
 const startOf = (item: HubAgendaItem) => sessionStartTimestamp(item.dayNumber, item.session.time);
 
 /** One quiet line in a list: used for the to-do list and for things that have nothing to say yet. */
@@ -82,57 +84,71 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
   const later = next ? items.filter((item) => item.dayNumber === next.dayNumber && item.key !== next.key && (startOf(item) ?? 0) > (startOf(next) ?? 0)).slice(0, 2) : [];
   const first = useMemo(() => [...items].sort((a, b) => (startOf(a) ?? 0) - (startOf(b) ?? 0))[0] ?? null, [items]);
   const workshop = items.find((item) => item.assignment && item.dayNumber === selectedDay) ?? items.find((item) => item.assignment);
-  const unreadUpdate = announcements.find((announcement) => !readIds.has(announcement.id));
+  const unreadUpdate = bannerUpdate(announcements, readIds);
+  const ready = getReadySteps(person, membership);
   const profileProgress = profileSteps(person);
   const profileIncomplete = profileProgress.done < profileProgress.total;
-  const listed = membership.directory_visible && !membership.directory_opt_out;
   const suggestions = useMemo(() => suggestPeople(person.id, person.objectives, people), [person.id, person.objectives, people]);
   const slugSource = useMemo(() => [...people.filter((other) => other.id !== person.id), { id: person.id, first_name: person.first_name, last_name: person.last_name }], [people, person]);
 
   const subtitle = phase === "before"
-    ? `Here’s how to get ready for ${eventDateRange(event)}.`
+    ? <>The summit starts {daysUntil <= 1 ? <strong className="font-bold text-hub-foreground">tomorrow</strong> : <>in <strong className="font-bold text-hub-foreground">{daysUntil} days</strong></>}.</>
     : phase === "during"
       ? `Day ${selectedDay} · ${dayLabel} · ${location?.venue || next?.day.venue || ""}`
       : "Summit II has wrapped up. Thank you for being part of it.";
+  const firstLocation = first ? locations.find((candidate) => candidate.day_number === first.dayNumber) : undefined;
+  const firstLine = first ? (/^registration/i.test(first.session.title) ? `Registration opens ${timeLabel(first)}` : `${first.group?.title || first.session.title} · ${timeLabel(first)}`) : "";
 
   return <div>
     <section className="mb-6">
       <p className="hidden text-xs font-bold text-hub-accent lg:block">Top 1000 Innovators Summit II · {eventDateRange(event)}</p>
       <h1 className="font-display text-[28px] font-extrabold leading-tight lg:mt-3 lg:text-3xl">{greeting(new Date(now).getHours())}, {person.first_name || "there"}</h1>
-      <p className="mt-2 text-sm text-hub-muted">{subtitle}</p>
+      <p className="mt-2 text-base text-hub-muted">{subtitle}</p>
     </section>
 
     {unreadUpdate && (
-      <button type="button" onClick={() => onNavigate("updates")} className="mb-5 flex w-full items-start gap-3 rounded-2xl border border-hub-border bg-[hsl(var(--hub-soft-red))] p-4 text-left sm:p-5">
-        <Bell className="mt-0.5 h-5 w-5 shrink-0 text-hub-accent" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-xs font-bold text-hub-accent">New update</span>
-          <span className="mt-1 block text-sm font-bold">{unreadUpdate.title}</span>
-          <span className="mt-1 line-clamp-2 block text-sm text-hub-muted">{unreadUpdate.message}</span>
+      <button type="button" onClick={() => onNavigate("updates")} className="mb-5 flex w-full items-center gap-3 rounded-2xl border border-[hsl(358_70%_88%)] bg-[hsl(var(--hub-soft-red))] px-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:px-5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-hub-accent text-white">
+          {unreadUpdate.priority === "important" ? <TriangleAlert className="h-4 w-4" aria-hidden="true" /> : <Bell className="h-4 w-4" aria-hidden="true" />}
         </span>
-        <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-hub-muted" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-bold text-hub-accent">{unreadUpdate.priority === "important" ? "Important update" : "New update"}</span>
+          <span className="block truncate text-sm font-bold sm:text-base">{updateHeadline(unreadUpdate)}</span>
+        </span>
+        <span className="shrink-0 text-sm font-bold text-[hsl(var(--hub-action))]">View</span>
       </button>
     )}
 
     <div className="grid items-start gap-5 lg:grid-cols-[2.05fr_1fr]">
       <div className="min-w-0 space-y-5">
-        {phase === "before" && <>
-          <section className={CARD} aria-labelledby="hub-ready-title">
-            <h2 id="hub-ready-title" className="font-display text-xl font-extrabold sm:text-2xl">{countdownLabel(daysUntil)}</h2>
-            <p className="mt-2 text-sm text-hub-muted">Three things to do before you arrive, so people can find and recognize you.</p>
-            <div className="mt-3 divide-y divide-hub-border">
-              <Row done={Boolean(person.photo_url)} icon={<span className="text-xs font-bold">1</span>} title="Add a photo" detail={person.photo_url ? "Done" : "People put a face to the name before they meet you."} onClick={() => onNavigate("profile")} />
-              <Row done={!profileIncomplete} icon={<span className="text-xs font-bold">2</span>} title="Finish your profile" detail={`${profileProgress.done} of ${profileProgress.total} done${profileIncomplete ? ` · missing ${profileProgress.steps.filter((step) => !step.done).map((step) => step.label.toLowerCase()).join(", ")}` : ""}`} onClick={() => onNavigate("profile")} />
-              <Row icon={<span className="text-xs font-bold">3</span>} title="Choose what others can see" detail={`${listed ? "Listed in the directory" : "Hidden from the directory"} · email ${membership.share_email ? "shared" : "hidden"} · phone ${membership.share_phone ? "shared" : "hidden"}`} onClick={() => onNavigate("profile")} />
-            </div>
-          </section>
-          {first && <section className={CARD} aria-labelledby="hub-first-day-title">
-            <p className={LABEL}>Your first day</p>
-            <h2 id="hub-first-day-title" className="mt-2 font-display text-xl font-extrabold">{shortDayLabel(DAY_DATES[first.dayNumber])} · {locations.find((candidate) => candidate.day_number === first.dayNumber)?.venue || first.day.venue}</h2>
-            <p className="mt-2 text-sm text-hub-muted">{first.group?.title || first.session.title} · {timeLabel(first)}</p>
-            <Button onClick={() => onNavigate("agenda")} className="hub-primary mt-5 h-11 rounded-lg px-4 font-bold">Open my agenda</Button>
-          </section>}
-        </>}
+        {phase === "before" && <section className={CARD} aria-labelledby="hub-ready-title">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="hub-ready-title" className="text-lg font-bold">Get ready</h2>
+            <p className="text-sm text-hub-muted">{ready.doneCount} of {ready.total} done</p>
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-hub-raised" role="progressbar" aria-label="Get ready progress" aria-valuemin={0} aria-valuemax={ready.total} aria-valuenow={ready.doneCount}>
+            <div className="h-full rounded-full bg-[hsl(var(--hub-action))] transition-all" style={{ width: `${(ready.doneCount / ready.total) * 100}%` }} />
+          </div>
+          {ready.open.length > 0 && <ul className="mt-2">
+            {ready.open.map((step) => <li key={step.id}>
+              <button type="button" onClick={() => onNavigate("profile")} className="flex w-full items-center gap-4 py-3.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))]">
+                <span className="h-7 w-7 shrink-0 rounded-full border-2 border-[hsl(230_20%_82%)]" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-bold">{step.title}</span>
+                  <span className="mt-0.5 block text-sm text-hub-muted">{step.detail}</span>
+                </span>
+                <span className={TEXT_LINK}>{step.action}</span>
+              </button>
+            </li>)}
+          </ul>}
+          {ready.done.length > 0 && <ul className={ready.open.length > 0 ? "mt-1 border-t border-hub-border pt-1" : "mt-2"}>
+            {ready.done.map((step) => <li key={step.id} className="flex items-center gap-4 py-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-hub-success/15 text-hub-success"><Check className="h-4 w-4" aria-hidden="true" /></span>
+              <span className="text-base text-hub-muted line-through">{step.title}</span>
+              <span className="sr-only">Done</span>
+            </li>)}
+          </ul>}
+        </section>}
 
         {phase === "during" && <section className={CARD} aria-labelledby="next-session-title">
           {next ? <>
@@ -166,34 +182,44 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
         </section>}
 
         <section className={CARD} aria-labelledby="hub-suggested-title">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="hub-suggested-title" className="text-sm font-bold">People to meet</h2>
-            <Button variant="ghost" onClick={() => onNavigate("people")} className="h-8 px-2 text-xs font-bold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground">Browse everyone</Button>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="hub-suggested-title" className="text-lg font-bold">People to meet</h2>
+            <button type="button" onClick={() => onNavigate("people")} className={TEXT_LINK}>Browse people</button>
           </div>
-          {suggestions.length > 0 ? <ul className="mt-2 divide-y divide-hub-border">
-            {suggestions.map(({ person: match, reason }) => <li key={match.id}>
-              <button type="button" onClick={() => navigate(`/hub/people/${personSlug(match, slugSource)}`, { state: { fromList: true } })} className="flex w-full items-center gap-3 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))]">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hub-raised text-sm font-bold">
+          {suggestions.length > 0 ? <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            {suggestions.map(({ person: match, reason, matched }) => <li key={match.id} className="min-w-0">
+              <button type="button" onClick={() => navigate(`/hub/people/${personSlug(match, slugSource)}`, { state: { fromList: true } })} className="flex h-full w-full items-center gap-3 rounded-xl border border-hub-border p-4 text-left transition-colors hover:bg-[#F6F7FB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:flex-col sm:items-start sm:gap-0">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hub-raised text-sm font-bold sm:h-14 sm:w-14">
                   <HubPhoto source={match.photo_url} className="h-full w-full object-cover" fallback={`${match.first_name[0] ?? ""}${match.last_name[0] ?? ""}`} />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold">{match.first_name} {match.last_name}</span>
-                  {titleLine(match) && <span className="block truncate text-xs text-hub-muted">{titleLine(match)}</span>}
-                  <span className="mt-0.5 block text-xs font-semibold text-hub-success">{reason}</span>
+                <span className="min-w-0 flex-1 sm:mt-3">
+                  <span className="block text-base font-bold">{match.first_name} {match.last_name}</span>
+                  {titleLine(match) && <span className="mt-0.5 block text-sm text-hub-muted">{titleLine(match)}</span>}
+                  <span className={`mt-2 block text-[13px] font-semibold ${matched ? "text-hub-success" : "text-hub-foreground"}`}>{matched && <Check className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />}{reason}</span>
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-hub-muted" />
               </button>
             </li>)}
-          </ul> : <p className="mt-2 text-sm text-hub-muted">
-            {person.objectives.length === 0
-              ? <>Tell us what you’re looking for and we’ll suggest people with matching goals. <button type="button" onClick={() => onNavigate("profile")} className="font-bold text-hub-foreground underline underline-offset-4">Add your goals</button></>
-              : "No matching goals yet. More suggestions appear as people finish their profiles."}
-          </p>}
+          </ul> : <p className="mt-2 text-sm text-hub-muted">People appear here as they join the Hub.</p>}
         </section>
       </div>
 
       <div className="min-w-0 space-y-5">
-        {phase !== "after" && location && <section className={CARD} aria-labelledby="hub-venue-title">
+        {phase === "before" && first && <section className={CARD} aria-labelledby="hub-first-day-title">
+          <p className={LABEL}>Your first day</p>
+          <h2 id="hub-first-day-title" className="mt-2 font-display text-2xl font-extrabold">{shortDayLabel(DAY_DATES[first.dayNumber])}</h2>
+          <p className="mt-1 text-sm text-hub-muted">{firstLine}</p>
+          <div className="mt-4 border-t border-hub-border pt-4">
+            <p className="text-base font-bold leading-snug">{firstLocation?.venue || first.day.venue}</p>
+            {firstLocation?.address && <p className="mt-1.5 text-sm leading-relaxed text-hub-muted">{firstLocation.address}</p>}
+            {firstLocation?.parking && <p className="mt-3 text-sm leading-relaxed text-hub-muted"><span className="font-semibold text-hub-foreground">Parking:</span> {firstLocation.parking}</p>}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {firstLocation?.maps_url && <Button asChild className="hub-primary h-11 rounded-lg px-4 font-bold"><a href={firstLocation.maps_url} target="_blank" rel="noreferrer">Get directions</a></Button>}
+            <Button variant="outline" onClick={() => onNavigate("agenda")} className={`${OUTLINE} px-4 font-bold`}>My agenda</Button>
+          </div>
+        </section>}
+
+        {phase === "during" && location && <section className={CARD} aria-labelledby="hub-venue-title">
           <p className={LABEL}>{phase === "during" ? "Today’s venue" : `Venue · ${dayLabel}`}</p>
           <h2 id="hub-venue-title" className="mt-2 flex items-start gap-2 text-base font-bold"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-hub-muted" />{location.venue}</h2>
           {location.address && <p className="mt-2 text-sm leading-relaxed text-hub-muted">{location.address}</p>}
@@ -204,17 +230,18 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
           </div>
         </section>}
 
-        {phase !== "after" && workshop && <section className={CARD} aria-labelledby="hub-workshop-title">
-          <p className={LABEL}>Your workshop group</p>
-          <h2 id="hub-workshop-title" className="mt-2 text-base font-bold">{workshop.group?.title || "Assigned workshop"}</h2>
-          <p className="mt-2 text-sm text-hub-muted">{shortDayLabel(DAY_DATES[workshop.dayNumber])} · {workshop.session.time}{workshop.group?.room ? ` · ${workshop.group.room}` : ""}</p>
-        </section>}
+        {phase !== "after" && <button type="button" onClick={() => onNavigate("agenda")} className="flex w-full items-center gap-4 rounded-2xl border border-hub-border bg-hub-surface px-5 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hub-raised text-[hsl(var(--hub-action))]"><Layers className="h-5 w-5" aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-bold">Workshop group</span>
+            <span className="mt-0.5 block text-sm text-hub-muted">{workshop
+              ? `${workshop.group?.title || "Assigned"} · ${shortDayLabel(DAY_DATES[workshop.dayNumber])}, ${workshop.session.time}${workshop.group?.room ? ` · ${workshop.group.room}` : ""}`
+              : "Not assigned yet"}</span>
+          </span>
+        </button>}
 
-        {phase !== "after" && (!workshop || !unreadUpdate) && <section className="rounded-2xl border border-hub-border bg-hub-surface px-5 sm:px-6" aria-label="Your day">
-          <div className="divide-y divide-hub-border">
-            {!workshop && <Row icon={<Layers className="h-4 w-4" />} title="Workshop group" detail="Not assigned yet. Organizers will add it before your first workshop." onClick={() => onNavigate("agenda")} />}
-            {!unreadUpdate && <Row icon={<Bell className="h-4 w-4" />} title="Updates" detail={announcements[0] ? `Latest: ${announcements[0].title}` : "No updates yet"} onClick={() => onNavigate("updates")} />}
-          </div>
+        {phase !== "after" && announcements.length === 0 && <section className="rounded-2xl border border-hub-border bg-hub-surface px-5 sm:px-6" aria-label="Updates">
+          <Row icon={<Bell className="h-4 w-4" />} title="Updates" detail="No updates yet" onClick={() => onNavigate("updates")} />
         </section>}
       </div>
     </div>

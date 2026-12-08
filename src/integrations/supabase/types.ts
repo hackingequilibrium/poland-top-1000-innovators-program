@@ -347,6 +347,7 @@ export type Database = {
       hub_announcements: {
         Row: {
           archived_at: string | null
+          category: string
           created_at: string
           created_by: string | null
           event_id: string
@@ -366,6 +367,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archived_at?: string | null
+          category?: string
           created_at?: string
           created_by?: string | null
           event_id: string
@@ -384,6 +386,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          category?: string
           created_at?: string
           created_by?: string | null
           event_id?: string
@@ -656,6 +659,7 @@ export type Database = {
           invitation_status: string
           invited_at: string | null
           person_id: string
+          privacy_reviewed_at: string | null
           roles: string[]
           share_email: boolean
           share_phone: boolean
@@ -675,6 +679,7 @@ export type Database = {
           invitation_status?: string
           invited_at?: string | null
           person_id: string
+          privacy_reviewed_at?: string | null
           roles?: string[]
           share_email?: boolean
           share_phone?: boolean
@@ -693,6 +698,7 @@ export type Database = {
           invitation_status?: string
           invited_at?: string | null
           person_id?: string
+          privacy_reviewed_at?: string | null
           roles?: string[]
           share_email?: boolean
           share_phone?: boolean
@@ -1508,6 +1514,10 @@ export type Database = {
           p_share_phone: boolean
         }
         Returns: string
+      }
+      hub_confirm_privacy: {
+        Args: { p_event_slug: string }
+        Returns: undefined
       }
       hub_current_person_id: {
         Args: Record<PropertyKey, never>

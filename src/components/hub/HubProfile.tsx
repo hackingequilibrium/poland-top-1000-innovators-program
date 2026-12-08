@@ -72,6 +72,8 @@ export function HubProfile({ profile, onSaved }: { profile: HubProfileData; onSa
       p_share_email: form.shareEmail, p_share_phone: form.sharePhone,
     });
     if (error) throw error;
+    // Saving here is the participant confirming what others can see; Home stops showing "Not set yet".
+    await supabase.rpc("hub_confirm_privacy", { p_event_slug: HUB_EVENT_SLUG });
     uploadedPath = null;
     const oldPath = hubPhotoPath(person.photo_url);
     if (oldPath && photoUrl !== person.photo_url) await supabase.storage.from(HUB_PHOTO_BUCKET).remove([oldPath]);

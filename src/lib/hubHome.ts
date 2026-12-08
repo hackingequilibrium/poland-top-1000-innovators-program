@@ -1,4 +1,4 @@
-import type { HubPerson } from "@/lib/hub";
+import type { HubMembership, HubPerson } from "@/lib/hub";
 
 /** Dates and timezone of the event, as stored in the event record. */
 export type HubEventDates = { start_date: string; end_date: string; timezone: string };
@@ -78,4 +78,21 @@ export function profileSteps(person: Pick<HubPerson, "title" | "affiliation" | "
     { label: "LinkedIn", done: person.linkedin_url.trim().length > 0 },
   ];
   return { steps, done: steps.filter((step) => step.done).length, total: steps.length };
+}
+
+/** The three "Get ready" steps before the summit. Open steps come first; finished ones move to the bottom. */
+export function getReadySteps(
+  person: Pick<HubPerson, "title" | "affiliation" | "photo_url" | "bio">,
+  membership: Pick<HubMembership, "privacy_reviewed_at">,
+) {
+  const missing = [["title", person.title], ["organization", person.affiliation], ["a short bio", person.bio]]
+    .filter(([, value]) => !value.trim()).map(([label]) => label);
+  const list = missing.length > 1 ? `${missing.slice(0, -1).join(", ")} and ${missing.at(-1)}` : missing[0] ?? "";
+  const steps = [
+    { id: "profile" as const, title: "Finish your profile", detail: `Add your ${list}`, action: "Finish", done: missing.length === 0 },
+    { id: "visibility" as const, title: "Choose what others can see", detail: "Not set yet: directory listing, email and phone", action: "Choose", done: Boolean(membership.privacy_reviewed_at) },
+    { id: "photo" as const, title: "Add a photo", detail: "People put a face to the name before they meet you", action: "Add", done: person.photo_url.trim().length > 0 },
+  ];
+  const done = steps.filter((step) => step.done);
+  return { open: steps.filter((step) => !step.done), done, doneCount: done.length, total: steps.length };
 }

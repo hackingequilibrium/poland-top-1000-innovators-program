@@ -141,6 +141,13 @@
       "when": 1796704368100,
       "tag": "0019_hub_saved_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796707914719,
+      "tag": "0020_hub_update_types_and_privacy_review",
+      "breakpoints": true
     }
   ]
 }

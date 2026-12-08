@@ -66,32 +66,50 @@ export function sharedGoalsLine(mine: string[], theirs: string[]) {
   return `You’re both here ${list}`;
 }
 
-// Goals that answer each other: someone looking for X pairs with someone offering X.
-const COMPLEMENTARY_GOALS: Record<string, string> = {
-  "Find mentors": "Offer mentorship",
-  "Offer mentorship": "Find mentors",
-  "Find investors": "Discover investment opportunities",
-  "Discover investment opportunities": "Find investors",
-};
+// Goals that answer each other: someone looking for X pairs with someone offering X (by goal or by Hub role).
+const ANSWERS: { goal: string; theirGoal: string; theirRole?: string; byRole?: string; byGoal: string; because: string }[] = [
+  { goal: "Find mentors", theirGoal: "Offer mentorship", theirRole: "mentor", byRole: "Mentor", byGoal: "Offers mentorship", because: "you’re looking for mentors" },
+  { goal: "Find investors", theirGoal: "Discover investment opportunities", theirRole: "investor", byRole: "Investor", byGoal: "Looking to invest", because: "you’re looking for investors" },
+  { goal: "Offer mentorship", theirGoal: "Find mentors", byGoal: "Looking for a mentor", because: "you offer mentorship" },
+  { goal: "Discover investment opportunities", theirGoal: "Find investors", byGoal: "Looking for investors", because: "you’re exploring investments" },
+];
 
-export type PersonSuggestion<T> = { person: T; reason: string };
+/** "Investor · speaking at the summit" for someone suggested without a goal match. */
+function roleLine(roles: string[]) {
+  const main = roles.filter((role) => role !== "speaker" && role !== "attendee").map(roleLabel);
+  const lead = main[0] ?? (roles.includes("speaker") ? "Speaker" : roleLabel(roles[0] ?? "attendee"));
+  return roles.includes("speaker") && main.length > 0 ? `${lead} · speaking at the summit` : lead;
+}
 
-/** Suggested people for Home: goals that answer each other first, then goals both people selected. Nobody without a match is suggested. */
-export function suggestPeople<T extends Pick<HubDirectoryPerson, "id" | "first_name" | "last_name" | "objectives" | "photo_url">>(
+export type PersonSuggestion<T> = { person: T; reason: string; matched: boolean };
+
+/**
+ * Suggested people for Home: goals that answer each other first, then goals both people selected.
+ * Only those get a match line; remaining places go to other listed people (speakers first), described by their role.
+ */
+export function suggestPeople<T extends Pick<HubDirectoryPerson, "id" | "first_name" | "last_name" | "objectives" | "photo_url" | "roles">>(
   myId: string, myGoals: string[], people: T[], limit = 3,
 ): PersonSuggestion<T>[] {
   return people
     .filter((person) => person.id !== myId)
     .map((person) => {
-      const pairs = myGoals.filter((goal) => COMPLEMENTARY_GOALS[goal] && person.objectives.includes(COMPLEMENTARY_GOALS[goal]));
+      const answers = ANSWERS.map((answer) => ({
+        answer,
+        role: answer.theirRole !== undefined && person.roles.includes(answer.theirRole),
+        goal: person.objectives.includes(answer.theirGoal),
+      })).filter((entry) => myGoals.includes(entry.answer.goal) && (entry.role || entry.goal))
+        .sort((x, y) => Number(y.role) - Number(x.role));
       const shared = myGoals.filter((goal) => person.objectives.includes(goal));
-      const reason = pairs.length > 0 ? `${pairs[0]} ↔ ${COMPLEMENTARY_GOALS[pairs[0]]}` : sharedGoalsLine(myGoals, person.objectives);
-      return { person, reason, score: pairs.length * 10 + shared.length };
+      const top = answers[0];
+      const match = top ? `${top.role ? top.answer.byRole : top.answer.byGoal} · ${top.answer.because}` : sharedGoalsLine(myGoals, person.objectives);
+      // Someone listed in the matching role outranks someone who only selected the matching goal.
+      const score = answers.reduce((total, entry) => total + (entry.role ? 20 : 10), 0) + shared.length;
+      return { person, reason: match ?? roleLine(person.roles), matched: match !== null, score };
     })
-    .filter((entry): entry is { person: T; reason: string; score: number } => entry.reason !== null)
     .sort((a, b) => b.score - a.score
+      || Number(b.person.roles.includes("speaker")) - Number(a.person.roles.includes("speaker"))
       || Number(Boolean(b.person.photo_url)) - Number(Boolean(a.person.photo_url))
       || `${a.person.last_name} ${a.person.first_name}`.localeCompare(`${b.person.last_name} ${b.person.first_name}`))
     .slice(0, limit)
-    .map(({ person, reason }) => ({ person, reason }));
+    .map(({ person, reason, matched }) => ({ person, reason, matched }));
 }

@@ -35,6 +35,13 @@ export default function Hub() {
   const peopleMatch = location.pathname.match(/^\/hub\/people(?:\/([^/]+))?\/?$/);
   const activeView: HubView = peopleMatch ? "people" : view;
   const profileSlug = peopleMatch?.[1] ? decodeURIComponent(peopleMatch[1]) : null;
+  // Links such as /hub/agenda (used in updates and emails) open the matching screen.
+  const linkedView = location.pathname.match(/^\/hub\/(agenda|updates|profile)\/?$/)?.[1] as HubView | undefined;
+  useEffect(() => {
+    if (!linkedView) return;
+    setView(linkedView);
+    navigate("/hub", { replace: true });
+  }, [linkedView, navigate]);
   const changeView = (next: HubView) => {
     if (next === "people") { navigate("/hub/people"); return; }
     setView(next);
@@ -112,7 +119,7 @@ export default function Hub() {
         {activeView === "home" && <HubHome profile={profile} items={myItems} announcements={announcements} readIds={readIds} locations={locations} event={eventDates} onNavigate={changeView} />}
         {activeView === "agenda" && <HubAgenda profile={profile} myItems={myItems} />}
         {activeView === "people" && <HubPeople me={profile} slug={profileSlug} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile")} />}
-        {activeView === "updates" && <HubUpdates announcements={announcements} readIds={readIds} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
+        {activeView === "updates" && <HubUpdates announcements={announcements} readIds={readIds} event={eventDates} onNavigate={changeView} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
         {activeView === "profile" && <HubProfile profile={profile} onSaved={() => load(false)} />}
       </HubShell>
     </>
