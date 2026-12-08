@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Loader2, RefreshCw, WifiOff } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { buildMyAgenda, HUB_EVENT_ID, HUB_EVENT_SLUG, type HubAnnouncement, type HubAssignment, type HubMembership, type HubPerson, type HubProfile as HubProfileData, type HubWorkshopBlock, type HubWorkshopGroup } from "@/lib/hub";
+import { buildMyAgenda, HUB_EVENT_ID, HUB_EVENT_SLUG, HUB_TIMEZONE, type HubAnnouncement, type HubAssignment, type HubMembership, type HubPerson, type HubProfile as HubProfileData, type HubWorkshopBlock, type HubWorkshopGroup } from "@/lib/hub";
+import type { HubEventDates } from "@/lib/hubHome";
 import { loadLocations2026, type SummitLocation2026 } from "@/lib/locations2026";
 import { HubShell, type HubView } from "@/components/hub/HubShell";
 import { HubLogin } from "@/components/hub/HubLogin";
@@ -25,6 +26,8 @@ export default function Hub() {
   const [groups, setGroups] = useState<HubWorkshopGroup[]>([]);
   const [announcements, setAnnouncements] = useState<HubAnnouncement[]>([]);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  // Fallback only until the event record has loaded; the record is the source of truth.
+  const [eventDates, setEventDates] = useState<HubEventDates>({ start_date: "2026-12-14", end_date: "2026-12-17", timezone: HUB_TIMEZONE });
   const [locations, setLocations] = useState<SummitLocation2026[]>([]);
   const [online, setOnline] = useState(navigator.onLine);
   const location = useLocation();
@@ -46,7 +49,7 @@ export default function Hub() {
       if (userError || !user) { setProfile(null); setStatus("login"); return; }
       const { data: personId, error: activationError } = await supabase.rpc("hub_activate_current_user", { p_event_slug: HUB_EVENT_SLUG });
       if (activationError || !personId) throw new Error(activationError?.message || "Hub access is unavailable.");
-      const [personResult, membershipResult, assignmentResult, blockResult, groupResult, announcementResult, readsResult] = await Promise.all([
+      const [personResult, membershipResult, assignmentResult, blockResult, groupResult, announcementResult, readsResult, eventResult] = await Promise.all([
         supabase.from("hub_people").select("*").eq("id", personId).single(),
         supabase.from("hub_memberships").select("*").eq("event_id", HUB_EVENT_ID).eq("person_id", personId).single(),
         supabase.from("hub_assignments").select("*").eq("event_id", HUB_EVENT_ID),
@@ -54,6 +57,7 @@ export default function Hub() {
         supabase.from("hub_workshop_groups").select("*"),
         supabase.from("hub_announcements").select("*").eq("event_id", HUB_EVENT_ID).eq("is_draft", false).is("archived_at", null).lte("publish_at", new Date().toISOString()).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).order("publish_at", { ascending: false }),
         supabase.from("hub_announcement_reads").select("announcement_id").eq("person_id", personId),
+        supabase.from("hub_events").select("start_date,end_date,timezone").eq("id", HUB_EVENT_ID).maybeSingle(),
       ]);
       const firstError = personResult.error || membershipResult.error || assignmentResult.error || blockResult.error || groupResult.error || announcementResult.error || readsResult.error;
       if (firstError) throw firstError;
@@ -65,6 +69,7 @@ export default function Hub() {
       setGroups((groupResult.data ?? []) as HubWorkshopGroup[]);
       setAnnouncements((announcementResult.data ?? []) as HubAnnouncement[]);
       setReadIds(new Set((readsResult.data ?? []).map((row) => row.announcement_id)));
+      if (eventResult.data) setEventDates(eventResult.data);
       setStatus("ready");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The Hub could not be loaded. Please try again.");
@@ -104,7 +109,7 @@ export default function Hub() {
     <>
       {!online && <div className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-hub-accent-deep px-4 py-2 text-xs font-medium text-hub-foreground" role="status"><WifiOff className="h-4 w-4" /> You’re offline. Reconnect to refresh your Hub.</div>}
       <HubShell active={activeView} onChange={changeView} unread={unread} name={`${profile.person.first_name} ${profile.person.last_name}`} photoUrl={profile.person.photo_url} onSignOut={() => void signOut()}>
-        {activeView === "home" && <HubHome profile={profile} items={myItems} assignmentsCount={assignments.length} announcements={announcements} locations={locations} onNavigate={changeView} />}
+        {activeView === "home" && <HubHome profile={profile} items={myItems} announcements={announcements} readIds={readIds} locations={locations} event={eventDates} onNavigate={changeView} />}
         {activeView === "agenda" && <HubAgenda profile={profile} myItems={myItems} />}
         {activeView === "people" && <HubPeople me={profile} slug={profileSlug} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile")} />}
         {activeView === "updates" && <HubUpdates announcements={announcements} readIds={readIds} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}

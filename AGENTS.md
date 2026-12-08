@@ -24,3 +24,5 @@
 - Saved contacts live in `hub_saved_contacts`, readable and writable only by the saving participant (RLS on `hub_current_person_id()`), so nobody can see who saved them.
 - The profile match line comes from `sharedGoalsLine` in `src/lib/hubContacts.ts` (goals both people selected); keep matching rules there so they stay testable and the line disappears when nothing matches.
 - A participant's own profile view is built from their loaded `me` record, not the directory response, so it works even when they are hidden from the directory.
+- Hub Home derives its before/during/after version, countdown and time labels from pure helpers in `src/lib/hubHome.ts`, fed by the `hub_events` record (dates and timezone) loaded in Hub.tsx; venue time drives phases and sessions, the device clock only the greeting, so behaviour is testable and reusable for other events.
+- Home's suggested people come from `suggestPeople` in `src/lib/hubContacts.ts` (complementary goals first, then shared goals), next to the profile match rule, so both stay consistent.

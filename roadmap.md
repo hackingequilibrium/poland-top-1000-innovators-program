@@ -55,3 +55,4 @@
 - [x] Rework Hub People list and profile pop-up per feedback: hover fix, row layout, saved contacts, vCard, profile links, mobile sheet.
 - [x] Add profile match line, own-profile view (prompts, privacy box, QR card, preview) to Hub People.
 - [ ] Optional: add a profile-completeness nudge to Hub onboarding (waiting on the user's go-ahead).
+- [x] Hub Home changes with the date (before/during/after), venue vs viewer clocks, suggested people, compact empty rows, single venue card.

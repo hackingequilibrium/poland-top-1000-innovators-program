@@ -65,3 +65,33 @@ export function sharedGoalsLine(mine: string[], theirs: string[]) {
   const list = phrases.length === 1 ? phrases[0] : `${phrases.slice(0, -1).join(", ")} and ${phrases.at(-1)}`;
   return `You’re both here ${list}`;
 }
+
+// Goals that answer each other: someone looking for X pairs with someone offering X.
+const COMPLEMENTARY_GOALS: Record<string, string> = {
+  "Find mentors": "Offer mentorship",
+  "Offer mentorship": "Find mentors",
+  "Find investors": "Discover investment opportunities",
+  "Discover investment opportunities": "Find investors",
+};
+
+export type PersonSuggestion<T> = { person: T; reason: string };
+
+/** Suggested people for Home: goals that answer each other first, then goals both people selected. Nobody without a match is suggested. */
+export function suggestPeople<T extends Pick<HubDirectoryPerson, "id" | "first_name" | "last_name" | "objectives" | "photo_url">>(
+  myId: string, myGoals: string[], people: T[], limit = 3,
+): PersonSuggestion<T>[] {
+  return people
+    .filter((person) => person.id !== myId)
+    .map((person) => {
+      const pairs = myGoals.filter((goal) => COMPLEMENTARY_GOALS[goal] && person.objectives.includes(COMPLEMENTARY_GOALS[goal]));
+      const shared = myGoals.filter((goal) => person.objectives.includes(goal));
+      const reason = pairs.length > 0 ? `${pairs[0]} ↔ ${COMPLEMENTARY_GOALS[pairs[0]]}` : sharedGoalsLine(myGoals, person.objectives);
+      return { person, reason, score: pairs.length * 10 + shared.length };
+    })
+    .filter((entry): entry is { person: T; reason: string; score: number } => entry.reason !== null)
+    .sort((a, b) => b.score - a.score
+      || Number(Boolean(b.person.photo_url)) - Number(Boolean(a.person.photo_url))
+      || `${a.person.last_name} ${a.person.first_name}`.localeCompare(`${b.person.last_name} ${b.person.first_name}`))
+    .slice(0, limit)
+    .map(({ person, reason }) => ({ person, reason }));
+}
