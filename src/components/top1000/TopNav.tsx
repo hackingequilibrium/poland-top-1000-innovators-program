@@ -5,9 +5,9 @@ import { ArrowRight, Menu, UserRound, X } from "lucide-react";
 import { SHOW_TRAVEL_AND_STAY } from "@/lib/featureFlags";
 
 const linkClass =
-  "font-inter font-light text-sm md:text-base text-white/70 hover:text-white transition-colors whitespace-nowrap";
+  "font-inter font-light text-sm md:text-base text-summit-foreground/70 hover:text-summit-foreground transition-colors whitespace-nowrap";
 const mobileLinkClass =
-  "block border-b border-white/10 py-5 font-display text-3xl font-semibold text-white";
+  "block border-b border-summit-foreground/10 py-5 font-display text-3xl font-semibold text-summit-foreground";
 
 const TopNav = () => {
   const { pathname } = useLocation();
@@ -27,7 +27,7 @@ const TopNav = () => {
     <nav aria-label="Main" className="fixed inset-x-0 top-0 z-40 flex items-center justify-end gap-5 px-4 md:px-10 pt-3 md:pt-5 pointer-events-none">
       {/* Desktop and tablet: pill of site links, with the Participant Hub set apart on the right. */}
       <div
-        className={`pointer-events-auto hidden md:flex items-center gap-x-8 rounded-full border py-1.5 pl-7 pr-1.5 transition-all duration-300 ${
+        className={`pointer-events-auto hidden md:flex items-center gap-x-8 rounded-full border py-3.5 px-7 transition-all duration-300 ${
           scrolled
             ? "border-white/20 bg-[#0B1A3F]/70 backdrop-blur-xl"
             : "border-white/10 bg-transparent"
@@ -46,7 +46,7 @@ const TopNav = () => {
         )}
         <Link
           to="/tickets-2"
-          className="rounded-full bg-white px-5 py-2 font-inter text-base font-semibold text-[#0B1026] transition-colors hover:bg-white/85 whitespace-nowrap"
+          className={linkClass}
         >
           Get a Ticket
         </Link>
@@ -114,15 +114,10 @@ const TopNav = () => {
                   Travel &amp; Stay
                 </Link>
               )}
+              <Link to="/tickets-2" onClick={close} className={mobileLinkClass}>
+                Get a Ticket
+              </Link>
             </div>
-
-            <Link
-              to="/tickets-2"
-              onClick={close}
-              className="mt-6 flex h-14 items-center justify-center rounded-full bg-white text-base font-semibold text-[#0B1026]"
-            >
-              Get a Ticket
-            </Link>
 
             <p className="mt-auto pt-10 text-center text-sm text-white/55">
               Top 1000 Innovators of Poland in Silicon Valley
