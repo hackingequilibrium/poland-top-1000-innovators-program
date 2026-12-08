@@ -306,3 +306,28 @@ All colors MUST be HSL.
   .shadow-summit-card { box-shadow: var(--shadow-summit-card); }
   .mask-fade-bottom { mask-image: linear-gradient(to bottom, black calc(100% - 1.25rem), transparent); }
 }
+
+/* The participant workspace is light; public Hub access screens retain their theme. */
+.hub-light {
+  --hub-background: 228 33% 97%;
+  --hub-surface: 0 0% 100%;
+  --hub-surface-raised: 231 55% 96%;
+  --hub-foreground: 228 42% 14%;
+  --hub-muted: 230 17% 43%;
+  --hub-border: 230 28% 91%;
+  --hub-accent: 358 65% 49%;
+  --hub-accent-deep: 358 65% 40%;
+  --hub-success: 149 45% 30%;
+  --hub-action: 232 57% 28%;
+  --hub-on-action: 0 0% 100%;
+  --hub-soft-red: 358 75% 96%;
+  --shadow-hub-selected: 0 2px 4px hsl(228 42% 14% / .12);
+  font-family: 'Manrope', sans-serif;
+  letter-spacing: 0;
+}
+.hub-light .font-display { font-family: 'Manrope', sans-serif; letter-spacing: 0; }
+.hub-light .tracking-tight, .hub-light [class*="tracking-["], .hub-light .tracking-wider { letter-spacing: 0; }
+.hub-primary { background: hsl(var(--hub-action)); color: hsl(var(--hub-on-action)); }
+.hub-primary:hover { background: hsl(var(--hub-foreground)); color: hsl(var(--hub-on-action)); }
+.hub-light .bg-hub-accent, .hub-light .bg-hub-accent-deep { color: hsl(var(--hub-on-action)); }
+.hub-light button, .hub-light a { -webkit-tap-highlight-color: transparent; }

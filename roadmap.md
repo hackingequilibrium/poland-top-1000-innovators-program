@@ -48,3 +48,5 @@
 - [x] Test privacy, access-day and assignment rules; verify the signed-in Hub flow on mobile and desktop.
 - [x] Redesign Hub sign-in, "Check your inbox" and add "Request to join" with admin approve/decline.
 - [x] Add and verify Hub profile photo upload, replacement and removal with private storage.
+
+- [x] Match Hub Home, Agenda and People to the supplied light desktop/mobile designs and verify signed-in navigation.

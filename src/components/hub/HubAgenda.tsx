@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { AlertCircle, CalendarCheck, Clock3, MapPin, UserRound } from "lucide-react";
-import { agendaDays, isHiddenSession } from "@/data/agenda2026";
-import { canAccessSession, currentOrNextDay, dayNumber, type HubAgendaItem, type HubProfile } from "@/lib/hub";
+import { AlertCircle, CalendarCheck } from "lucide-react";
+import { agendaDays, agendaPhotos, isHiddenSession } from "@/data/agenda2026";
+import { canAccessSession, currentOrNextDay, type HubAgendaItem, type HubProfile } from "@/lib/hub";
 import { Button } from "@/components/ui/button";
 
 export function HubAgenda({ profile, myItems }: { profile: HubProfile; myItems: HubAgendaItem[] }) {
@@ -13,29 +13,22 @@ export function HubAgenda({ profile, myItems }: { profile: HubProfile; myItems: 
 
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-hub-accent">14–17 December 2026</p>
-      <div className="mt-3 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-        <div><h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Your agenda</h1><p className="mt-3 text-hub-muted">Published sessions, your commitments and assigned workshops.</p></div>
-        <div className="flex rounded-xl border border-hub-border bg-hub-surface p-1" role="group" aria-label="Agenda view">
-          <button type="button" onClick={() => setMode("mine")} aria-pressed={mode === "mine"} className={`min-h-10 rounded-lg px-4 text-sm font-medium ${mode === "mine" ? "bg-hub-raised text-hub-foreground" : "text-hub-muted"}`}>My agenda</button>
-          <button type="button" onClick={() => setMode("full")} aria-pressed={mode === "full"} className={`min-h-10 rounded-lg px-4 text-sm font-medium ${mode === "full" ? "bg-hub-raised text-hub-foreground" : "text-hub-muted"}`}>Full agenda</button>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Agenda</h1>
+        <div className="flex rounded-full bg-hub-raised p-1" role="group" aria-label="Agenda view">
+          {(["mine", "full"] as const).map((value) => <Button key={value} variant="ghost" onClick={() => setMode(value)} aria-pressed={mode === value} className={`h-9 rounded-full px-4 font-bold hover:bg-hub-surface hover:text-hub-foreground ${mode === value ? "bg-hub-surface text-hub-foreground shadow-sm" : "text-hub-muted"}`}>{value === "mine" ? "Mine" : "Full"}</Button>)}
         </div>
       </div>
-
-      <div className="mt-8 flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Select summit day">
-        {profile.membership.access_days.map((number) => {
-          const agendaDay = agendaDays.find((candidate) => dayNumber(candidate.id) === number);
-          return <button key={number} type="button" onClick={() => setSelectedDay(number)} aria-pressed={selectedDay === number} className={`min-w-[132px] rounded-2xl border px-4 py-3 text-left transition-colors ${selectedDay === number ? "border-hub-accent bg-hub-raised" : "border-hub-border bg-hub-surface text-hub-muted hover:text-hub-foreground"}`}><span className="block text-xs font-semibold uppercase tracking-wider">Day {number}</span><span className="mt-1 block text-xs">{agendaDay?.date.replace(/^[A-Za-z]+, /, "")}</span></button>;
-        })}
+      <div className="mt-5 grid grid-cols-4 gap-2" role="group" aria-label="Select summit day">
+        {profile.membership.access_days.map((number) => <Button key={number} variant="ghost" onClick={() => setSelectedDay(number)} aria-pressed={selectedDay === number} className={`h-20 flex-col gap-1 rounded-xl border font-medium hover:bg-hub-raised hover:text-hub-foreground ${selectedDay === number ? "border-hub-foreground bg-hub-foreground text-primary-foreground" : "border-hub-border bg-hub-surface text-hub-muted"}`}><span className="text-xs">{["Mon", "Tue", "Wed", "Thu"][number - 1]}</span><span className="text-xl font-extrabold">{13 + number}</span></Button>)}
       </div>
-
-      {day && <section className="mt-5 rounded-2xl border border-hub-border bg-hub-surface p-5"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-hub-accent">{day.theme}</p><p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-hub-muted"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{day.venue}</p></section>}
+      {day && <section className="mt-6 border-t border-hub-border pt-5"><p className="text-sm font-bold text-hub-accent">{day.theme}</p><p className="mt-1 text-sm leading-relaxed text-hub-muted">{day.venue}</p></section>}
 
       <div className="mt-6 space-y-4">
         {mode === "mine" ? personalItems.map((item) => (
-          <article key={item.key} className="rounded-2xl border border-hub-border bg-hub-surface p-5 sm:p-6">
-            <div className="grid gap-4 sm:grid-cols-[150px_1fr]">
-              <div className="flex items-center gap-2 text-sm font-medium text-hub-muted sm:items-start"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-hub-accent" />{item.session.time}</div>
+          <article key={item.key} className="grid grid-cols-[50px_1fr] gap-3 sm:grid-cols-[80px_1fr]"><div className="pt-5 text-sm font-extrabold">{item.session.time.split("–")[0].replace(/\s*(AM|PM)$/, "")}</div>
+            <div className="min-w-0 rounded-2xl border border-hub-border bg-hub-surface p-4 sm:p-5">
+
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   {item.speaking && <span className="rounded-full bg-hub-accent-deep px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-hub-foreground">Your session</span>}
@@ -43,19 +36,20 @@ export function HubAgenda({ profile, myItems }: { profile: HubProfile; myItems: 
                   {item.assignmentPending && <span className="rounded-full border border-hub-border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-hub-muted">Assignment pending</span>}
                 </div>
                 <h2 className="mt-2 font-display text-xl font-semibold leading-snug">{item.group?.title || item.session.title}</h2>
+                <p className="mt-1 text-sm text-hub-muted">{item.session.time}</p>
                 {item.group && <p className="mt-1 text-sm text-hub-muted">{item.session.title}</p>}
                 {(item.group?.room || item.group?.facilitator) && <p className="mt-3 text-sm text-hub-muted">{[item.group.room, item.group.facilitator && `Facilitator: ${item.group.facilitator}`].filter(Boolean).join(" · ")}</p>}
-                {!item.group && item.session.details.length > 0 && <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-hub-muted"><UserRound className="mt-0.5 h-4 w-4 shrink-0" />{item.session.details.join(" · ")}</p>}
+                {!item.group && item.session.details.length > 0 && <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-hub-muted"><span className="flex flex-wrap items-center gap-2">{item.session.details.filter((name) => agendaPhotos[name]).slice(0, 3).map((name) => <img key={name} src={agendaPhotos[name]} alt="" className="h-7 w-7 rounded-full object-cover" />)}{item.session.details.length > 1 ? `${item.session.details[0]} and ${item.session.details.length - 1} others` : item.session.details[0]}</span></p>}
                 {item.group?.resources_url && <a href={item.group.resources_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Preparation materials</a>}
                 {item.overlap && <p className="mt-4 flex items-center gap-2 rounded-xl bg-hub-raised px-3 py-2 text-xs text-hub-muted"><AlertCircle className="h-4 w-4 text-hub-accent" />This overlaps with another session. Check the full agenda for parallel options.</p>}
               </div>
             </div>
           </article>
         )) : fullSessions.map((session) => (
-          <article key={`${session.time}-${session.title}`} className="rounded-2xl border border-hub-border bg-hub-surface p-5 sm:p-6">
-            <div className="grid gap-4 sm:grid-cols-[150px_1fr]">
-              <div className="flex items-center gap-2 text-sm font-medium text-hub-muted sm:items-start"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-hub-accent" />{session.time}</div>
-              <div><h2 className="font-display text-xl font-semibold leading-snug">{session.title}</h2>{session.subtitle && <p className="mt-2 text-sm text-hub-muted">{session.subtitle}</p>}{session.details.length > 0 && <p className="mt-3 text-sm leading-relaxed text-hub-muted">{session.details.join(" · ")}</p>}
+          <article key={`${session.time}-${session.title}`} className="grid grid-cols-[50px_1fr] gap-3 sm:grid-cols-[80px_1fr]"><div className="pt-5 text-sm font-extrabold">{session.time.split("–")[0].replace(/\s*(AM|PM)$/, "")}</div>
+            <div className="min-w-0 rounded-2xl border border-hub-border bg-hub-surface p-4 sm:p-5">
+
+              <div><h2 className="font-display text-xl font-semibold leading-snug">{session.title}</h2><p className="mt-1 text-sm text-hub-muted">{session.time}</p>{session.subtitle && <p className="mt-2 text-sm text-hub-muted">{session.subtitle}</p>}{session.details.length > 0 && <p className="mt-3 text-sm leading-relaxed text-hub-muted"><span className="flex flex-wrap items-center gap-2">{session.details.filter((name) => agendaPhotos[name]).slice(0, 3).map((name) => <img key={name} src={agendaPhotos[name]} alt="" className="h-7 w-7 rounded-full object-cover" />)}{session.details.length > 1 ? `${session.details[0]} and ${session.details.length - 1} others` : session.details[0]}</span></p>}
                 {session.tracks && <ul className="mt-4 space-y-3 border-l border-hub-border pl-4">{session.tracks.map((track) => <li key={track.title}><p className="text-sm font-medium">{track.title}</p>{track.details?.length ? <p className="mt-1 text-xs leading-relaxed text-hub-muted">{track.details.join(" · ")}</p> : null}</li>)}</ul>}
               </div>
             </div>

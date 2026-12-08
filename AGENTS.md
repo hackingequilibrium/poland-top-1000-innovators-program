@@ -15,3 +15,5 @@
 - Hub sign-in, inbox and request screens take the support email, link lifetime, review time and participation options from `src/lib/hubAccess.ts`, so that wording changes in one place.
 - Initialize onboarding privacy through `onboardingPrivacy` in the Hub logic module, without changing stored memberships or Profile initialization, so defaults are testable and existing choices remain intact.
 - Store Hub profile uploads in private `hub-photos` under the authenticated user's UUID; persist stable authenticated object URLs and render short-lived signed URLs through HubPhoto, so directory privacy is enforced and saved references never expire.
+
+- Scope the light participant workspace theme to `.hub-light` in HubShell and its dialogs; public access screens retain their separate theme so workspace changes do not alter sign-in.
