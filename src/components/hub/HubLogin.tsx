@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HUB_EVENT_SLUG } from "@/lib/hub";
-import { HUB_LINK_LIFETIME, HUB_PARTICIPATION_OPTIONS, HUB_REVIEW_TIME, HUB_SUPPORT_EMAIL, hubEmailSchema, joinRequestSchema } from "@/lib/hubAccess";
+import { HUB_JOIN_REQUEST_NOTIFY, HUB_LINK_LIFETIME, HUB_PARTICIPATION_OPTIONS, HUB_REVIEW_TIME, HUB_SUPPORT_EMAIL, hubEmailSchema, joinRequestSchema, participationLabel } from "@/lib/hubAccess";
 import polsvMark from "@/assets/polsv-logo.png";
 
 const inputClass = "h-12 rounded-xl border-hub-border bg-hub text-base text-hub-foreground placeholder:text-hub-muted/70 focus-visible:ring-hub-accent";
@@ -89,6 +89,22 @@ export function HubLogin() {
     });
     setSubmitting(false);
     if (requestError) { setError("We couldn’t send your request. Please try again in a moment."); return; }
+    // Tell the organizers; a failed notice must not make the visitor resubmit.
+    const stamp = Date.now();
+    HUB_JOIN_REQUEST_NOTIFY.forEach((recipientEmail, i) =>
+      supabase.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "hub-join-request-admin", recipientEmail,
+          idempotencyKey: `hub-join-request-${parsed.data.email}-${stamp}-${i}`,
+          templateData: {
+            fullName: parsed.data.fullName, email: parsed.data.email,
+            organizationTitle: parsed.data.organizationTitle,
+            participation: participationLabel(parsed.data.participation),
+            adminUrl: `${window.location.origin}/admin`,
+          },
+        },
+      }).catch((e) => console.error("Join request notice failed:", e)),
+    );
     setRequestDone(true);
   };
 

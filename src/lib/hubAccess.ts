@@ -2,6 +2,8 @@ import { z } from "zod";
 
 // Shared wording for the Hub sign-in, inbox and request-to-join screens.
 export const HUB_SUPPORT_EMAIL = "info@polsv.org";
+// Organizers emailed when someone submits a Request to join.
+export const HUB_JOIN_REQUEST_NOTIFY = ["info@polsv.org", "agata.braja@polsv.org", "kamila.krawiec@polsv.org"];
 export const HUB_LINK_LIFETIME = "1 hour";
 export const HUB_REVIEW_TIME = "24 hours";
 
