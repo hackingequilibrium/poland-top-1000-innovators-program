@@ -1,0 +1,1 @@
+ALTER TABLE public.hub_announcements ADD COLUMN pinned_until timestamptz;

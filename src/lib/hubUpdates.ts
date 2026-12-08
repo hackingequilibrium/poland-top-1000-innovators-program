@@ -45,6 +45,11 @@ export function updateHeadline(update: Pick<HubAnnouncement, "title" | "category
   return `${label}: ${update.title}`;
 }
 
+/** Updates an organizer pinned to the top of Home; each stays there, read or not, until its pin time passes. */
+export function pinnedUpdates<T extends Pick<HubAnnouncement, "pinned_until">>(updates: T[], now: number) {
+  return updates.filter((update) => update.pinned_until !== null && Date.parse(update.pinned_until) > now);
+}
+
 /** The update Home points to: the newest unread important one, otherwise the newest unread one. */
 export function bannerUpdate<T extends Pick<HubAnnouncement, "id" | "priority" | "category">>(updates: T[], readIds: Set<string>) {
   const unread = updates.filter((update) => !readIds.has(update.id));

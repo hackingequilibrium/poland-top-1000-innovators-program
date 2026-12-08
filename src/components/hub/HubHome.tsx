@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Bell, Bus, Check, ChevronRight, Layers, MapPin, Search, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, Bell, Bus, Check, ChevronRight, Layers, MapPin, Pin, Search, TriangleAlert, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { SummitLocation2026 } from "@/lib/locations2026";
 import {
@@ -11,7 +11,7 @@ import { personSlug, suggestPeople, titleLine } from "@/lib/hubContacts";
 import {
   agendaCalendar, dualTimeLabel, eventDateRange, getReadySteps, greeting, profileSteps, relativeDay, sessionStatus, shortDayLabel, showAllSetLine, summitPhase, type HubEventDates,
 } from "@/lib/hubHome";
-import { bannerUpdate, isImportantUpdate, updateCategory, updateHeadline } from "@/lib/hubUpdates";
+import { bannerUpdate, isImportantUpdate, pinnedUpdates, updateCategory, updateHeadline } from "@/lib/hubUpdates";
 import type { HubView } from "./HubShell";
 import { HubPhoto } from "./HubPhoto";
 import { Button } from "@/components/ui/button";
@@ -91,7 +91,9 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
   const nextLocation = next ? locations.find((candidate) => candidate.day_number === next.dayNumber) : undefined;
   const first = useMemo(() => items.filter((item) => item.dayNumber >= 1).sort((a, b) => (startOf(a) ?? 0) - (startOf(b) ?? 0))[0] ?? null, [items]);
   const workshop = items.find((item) => item.assignment && item.dayNumber === selectedDay) ?? items.find((item) => item.assignment);
-  const unreadUpdate = bannerUpdate(announcements, readIds);
+  const pinned = pinnedUpdates(announcements, now);
+  // A pinned update already has its own row, so the "new" banner points to something else.
+  const unreadUpdate = bannerUpdate(announcements.filter((update) => !pinned.includes(update)), readIds);
   const ready = getReadySteps(person, membership);
   const profileProgress = profileSteps(person);
   const profileIncomplete = profileProgress.done < profileProgress.total;
@@ -150,6 +152,17 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
       <h1 className="font-display text-[28px] font-extrabold leading-tight lg:mt-3 lg:text-3xl">{greeting(new Date(now).getHours())}, {person.first_name || "there"}</h1>
       <p className="mt-2 text-base text-hub-muted">{subtitle}</p>
     </section>
+
+    {pinned.map((update) => (
+      <button key={update.id} type="button" onClick={() => onNavigate("updates")} className="hub-focus mb-5 flex w-full items-center gap-3 rounded-2xl border border-hub-border bg-hub-surface px-4 py-3 text-left sm:px-5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-hub-raised text-[hsl(var(--hub-action))]"><Pin className="h-4 w-4" aria-hidden="true" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-bold text-hub-muted">Pinned{readIds.has(update.id) ? "" : " · New"}</span>
+          <span className="block truncate text-sm font-bold sm:text-base">{update.title}</span>
+        </span>
+        <span className="shrink-0 text-sm font-bold text-[hsl(var(--hub-action))]">View</span>
+      </button>
+    ))}
 
     {unreadUpdate && (
       <button type="button" onClick={() => onNavigate("updates")} className="mb-5 flex w-full items-center gap-3 rounded-2xl border border-[hsl(358_70%_88%)] bg-[hsl(var(--hub-soft-red))] px-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:px-5">

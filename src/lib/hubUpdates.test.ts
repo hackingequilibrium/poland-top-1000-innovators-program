@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sessionsWithSpeakers, speakerEmailRecipients, bannerUpdate, defaultPriority, HUB_UPDATE_CATEGORIES, groupUpdatesByDay, hubViewFromLink, messageParts, updateHeadline, updateKicker, updateTimeLabel } from "./hubUpdates";
+import { pinnedUpdates, sessionsWithSpeakers, speakerEmailRecipients, bannerUpdate, defaultPriority, HUB_UPDATE_CATEGORIES, groupUpdatesByDay, hubViewFromLink, messageParts, updateHeadline, updateKicker, updateTimeLabel } from "./hubUpdates";
 
 const timezone = "America/Los_Angeles";
 const now = new Date("2026-12-07T21:29:00-08:00").getTime();
@@ -69,4 +69,10 @@ test("a schedule change emails only the affected session's speakers who can be r
   const { recipients, unreachable } = speakerEmailRecipients(sessions[0].speakers, people);
   assert.deepEqual(recipients.map((person) => person.email), ["piotr@example.com"]);
   assert.deepEqual(unreachable, ["Paul Marca (tentative)", "Anna Nowak"]);
+});
+
+test("a pinned update stays on Home until its pin time, then drops off", () => {
+  const updates = [{ id: "badge", pinned_until: "2026-12-14T09:00:00-08:00" }, { id: "plain", pinned_until: null }];
+  assert.deepEqual(pinnedUpdates(updates, Date.parse("2026-12-14T08:59:00-08:00")).map((update) => update.id), ["badge"]);
+  assert.deepEqual(pinnedUpdates(updates, Date.parse("2026-12-14T09:00:00-08:00")), []);
 });

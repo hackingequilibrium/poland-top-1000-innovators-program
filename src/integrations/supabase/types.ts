@@ -357,6 +357,7 @@ export type Database = {
           link_label: string
           link_url: string
           message: string
+          pinned_until: string | null
           priority: string
           publish_at: string
           session_key: string
@@ -379,6 +380,7 @@ export type Database = {
           link_label?: string
           link_url?: string
           message: string
+          pinned_until?: string | null
           priority?: string
           publish_at?: string
           session_key?: string
@@ -400,6 +402,7 @@ export type Database = {
           link_label?: string
           link_url?: string
           message?: string
+          pinned_until?: string | null
           priority?: string
           publish_at?: string
           session_key?: string
