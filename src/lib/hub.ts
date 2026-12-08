@@ -19,6 +19,13 @@ export function onboardingPrivacy(membership: Pick<HubMembership, "directory_opt
 }
 
 export const HUB_ROLES = ["attendee", "speaker", "organizer", "investor", "mentor", "community guest", "partner"] as const;
+/** Adds or removes one participant type; returns null when nothing changes or the last type would be removed. */
+export function nextRoles(current: string[], role: string, add: boolean): string[] | null {
+  if (add) return current.includes(role) ? null : [...current, role];
+  if (!current.includes(role) || current.length === 1) return null;
+  return current.filter((item) => item !== role);
+}
+
 export const HUB_VERTICALS = ["Biomed & Life Sciences", "Energy & Sustainability", "Space & Aviation", "Dual-Use Technologies"] as const;
 export const HUB_OBJECTIVES = [
   "Find collaborators",

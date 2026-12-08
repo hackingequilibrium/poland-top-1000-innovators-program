@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
+import { nextRoles, buildMyAgenda, canAccessSession, currentOrNextDay, nextAgendaItem, onboardingPrivacy, profileCompleteness, sessionStartTimestamp, type HubAssignment, type HubProfile, type HubWorkshopBlock, type HubWorkshopGroup } from "./hub";
 import { assignmentCsvRows, participantCsvRows } from "./hubCsv";
 import { HUB_REVIEW_TIME } from "./hubAccess";
 
@@ -135,4 +135,12 @@ test("Speakers and workshop leaders get their role marked on their own sessions"
   piotr.person.first_name = "Piotr D."; piotr.person.last_name = "Moncarz";
   assert.equal(buildMyAgenda(piotr, [], [], []).find((item) => item.session.title === "Summit Opening")?.role, "speaking");
   assert.ok(buildMyAgenda(profile(["attendee"], [1]), [], [], []).every((item) => item.role === null));
+});
+
+test("participant types can be combined, and nobody is left without one", () => {
+  assert.deepEqual(nextRoles(["attendee"], "speaker", true), ["attendee", "speaker"]);
+  assert.equal(nextRoles(["attendee", "speaker"], "speaker", true), null);
+  assert.deepEqual(nextRoles(["attendee", "speaker"], "attendee", false), ["speaker"]);
+  assert.equal(nextRoles(["organizer"], "organizer", false), null);
+  assert.equal(nextRoles(["organizer"], "mentor", false), null);
 });
