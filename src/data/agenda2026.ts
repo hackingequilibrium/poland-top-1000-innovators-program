@@ -67,8 +67,10 @@ import tomaszZawistowskiPhoto from "@/assets/tomasz-zawistowski.png.asset.json";
 import alexMocarskiPhoto from "@/assets/alex-mocarski.png.asset.json";
 import johnRicciPhoto from "@/assets/john-ricci.png.asset.json";
 import cyrylKozaczewskiPhoto from "@/assets/cyryl-kozaczewski-agenda.png.asset.json";
+import mariaKaszynskaPhoto from "@/assets/maria-kaszynska.png.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
+  "Maria Kaszyńska": mariaKaszynskaPhoto.url,
   "John Ricci": johnRicciPhoto.url,
   "Cyryl Kozaczewski": cyrylKozaczewskiPhoto.url,
   "Alex Mocarski": alexMocarskiPhoto.url,
@@ -374,7 +376,8 @@ export const agendaDays: AgendaDay[] = [
         "title": "Collaboration Agreement Between Poland’s Foundation for Science, Innovation, and Entrepreneurship and PolSV",
         "details": [
           "Piotr D. Moncarz",
-          "Dariusz Rosati"
+          "Dariusz Rosati",
+          "Maria Kaszyńska"
         ]
       },
       {
