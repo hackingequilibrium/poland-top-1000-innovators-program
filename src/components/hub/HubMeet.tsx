@@ -25,10 +25,10 @@ export function MeetTabs({ tab, onChange, requests }: { tab: MeetTab; onChange: 
     { id: "contacts", label: "My contacts" },
   ];
   return (
-    <div role="tablist" aria-label="People views" className="mt-5 grid grid-cols-3 gap-1 rounded-2xl bg-hub p-1 lg:max-w-md lg:bg-hub-raised">
+    <div role="tablist" aria-label="People views" className="mt-4 grid grid-cols-3 gap-2 lg:max-w-md">
       {tabs.map(({ id, label }) => (
         <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => onChange(id)}
-          className={`hub-focus h-10 rounded-xl px-2 text-sm font-semibold text-hub-foreground transition-colors ${tab === id ? "bg-hub-surface shadow-sm" : "hover:bg-hub-surface/60"}`}>{label}</button>
+          className={`hub-focus h-10 truncate rounded-xl border px-2 text-sm font-bold transition-colors ${tab === id ? "border-hub-foreground bg-hub-foreground text-primary-foreground" : "border-hub-border bg-hub-surface text-hub-foreground hover:bg-hub-raised"}`}>{label}</button>
       ))}
     </div>
   );

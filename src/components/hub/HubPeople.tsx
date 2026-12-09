@@ -243,27 +243,27 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
       </div>
       <MeetTabs tab={tab} onChange={setTab} requests={incoming.length} />
       {tab === "requests" ? <MeetRequests incoming={incoming} sent={sent} busy={meetBusy} linkTo={(person) => `/hub/people/${slugOf(person)}${tabQuery}`} onAccept={(entry) => void respond(entry, "accept")} onNotNow={(entry) => void respond(entry, "not_now")} onWithdraw={(entry) => void withdraw(entry)} /> : <>
-      {tab === "everyone" && <section ref={controls} className="mt-5 scroll-mt-16" aria-label="Directory filters">
+      {tab === "everyone" && <section ref={controls} className="mt-3 scroll-mt-16 lg:mt-5" aria-label="Directory filters">
         <div className="flex gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-hub-muted" />
-            <Input ref={searchInput} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={known.current.size > 0 ? `Search ${known.current.size} people` : "Search people"} title="Search names, organizations, expertise" aria-label="Search participants" className="h-12 rounded-xl border-transparent bg-hub pl-12 text-base text-hub-foreground placeholder:text-hub-muted lg:border-hub-border lg:bg-hub-surface lg:text-sm" />
+            <Input ref={searchInput} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={known.current.size > 0 ? `Search ${known.current.size} people` : "Search people"} title="Search names, organizations, expertise" aria-label="Search participants" className="h-11 rounded-xl border-hub-border bg-hub-surface pl-12 text-base text-hub-foreground placeholder:text-hub-muted lg:h-12 lg:text-sm" />
           </div>
-          <Button variant="outline" aria-label={applied.length > 0 ? `Filters, ${applied.length} applied` : "Filters"} aria-haspopup="dialog" onClick={() => setShowFilters(true)} className={`hub-focus relative h-12 w-12 shrink-0 gap-2 rounded-xl px-0 text-sm font-semibold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground lg:w-auto lg:border-hub-border lg:px-4 ${applied.length > 0 ? "border-transparent bg-hub-raised text-[#1E2B6E]" : "border-transparent bg-hub lg:bg-hub-surface"}`}>
+          <Button variant="outline" aria-label={applied.length > 0 ? `Filters, ${applied.length} applied` : "Filters"} aria-haspopup="dialog" onClick={() => setShowFilters(true)} className={`hub-focus relative h-11 w-11 shrink-0 gap-2 rounded-xl px-0 text-sm font-semibold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground lg:h-12 lg:w-auto lg:px-4 ${applied.length > 0 ? "border-[#1E2B6E]/20 bg-hub-raised text-[#1E2B6E]" : "border-hub-border bg-hub-surface"}`}>
             <SlidersHorizontal className="!h-5 !w-5 lg:!h-4 lg:!w-4" /><span className="max-lg:sr-only">Filters</span>
             {applied.length > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-hub-accent px-1 text-[11px] font-bold leading-none text-white" aria-hidden="true">{applied.length}</span>}
           </Button>
         </div>
         {applied.length > 0 && <div className="mt-3 flex items-start gap-2">
           <ul className="flex flex-1 flex-wrap gap-2" aria-label="Applied filters">
-            {applied.map((item) => <li key={item.key}><button type="button" onClick={item.clear} aria-label={`Remove filter ${item.label}`} className="hub-focus inline-flex h-9 max-w-[16rem] items-center gap-1.5 rounded-full bg-hub-raised pl-3.5 pr-2.5 text-sm font-semibold text-[#1E2B6E]"><span className="truncate">{item.label}</span><X className="h-4 w-4 shrink-0" /></button></li>)}
+            {applied.map((item) => <li key={item.key}><button type="button" onClick={item.clear} aria-label={`Remove filter ${item.label}`} className="hub-focus inline-flex h-9 max-w-[16rem] items-center gap-1.5 rounded-full border border-[#1E2B6E]/15 bg-hub-raised pl-3.5 pr-2.5 text-sm font-semibold text-[#1E2B6E]"><span className="truncate">{item.label}</span><X className="h-4 w-4 shrink-0" /></button></li>)}
           </ul>
           <button type="button" onClick={clearFilters} className="hub-focus h-9 shrink-0 rounded-md px-2 text-sm font-bold text-[#1E2B6E] hover:underline">Clear</button>
         </div>}
       </section>}
 
       <div ref={controlsEnd} className="h-px" aria-hidden="true" />
-      <p className="hub-people-count mt-4 text-sm text-hub-muted max-lg:sr-only" role="status">{loading ? "Loading participants…" : <>{filtered.length} {filtered.length === 1 ? "person" : "people"}<span className="hidden lg:inline"> · sorted by last name</span></>}</p>
+      <p className="sr-only" role="status">{loading ? "Loading participants…" : `${filtered.length} ${filtered.length === 1 ? "person" : "people"}`}</p>
 
       {!loading && filtered.length === 0 ? (
         <div className="mt-5 rounded-3xl border border-dashed border-hub-border p-10 text-center">

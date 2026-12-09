@@ -396,9 +396,10 @@ All colors MUST be HSL.
 @media (max-width: 1023px) {
   .hub-people-main { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); padding-top: calc(1.5rem + env(safe-area-inset-top)); }
   .hub-people-page { --people-sticky-height: calc(56px + env(safe-area-inset-top)); }
-  .hub-people-compact { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; height: var(--people-sticky-height); padding: env(safe-area-inset-top) 20px 0; border-bottom: 1px solid hsl(var(--hub-border)); background: hsl(var(--hub-surface)); }
-  .hub-people-list { overflow: visible; border: 0; border-radius: 0; margin: 8px -20px 0; }
-  .hub-people-count { border-top: 1px solid hsl(var(--hub-border)); margin-left: -20px; margin-right: -20px; padding: 12px 20px 0; }
+  .hub-people-compact { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; height: var(--people-sticky-height); padding: env(safe-area-inset-top) 20px 0; border-bottom: 1px solid hsl(var(--hub-border)); background: hsl(var(--hub-background)); }
+  /* Grey page, white content: the list is the white part and meets the grey header with a thin line. */
+  .hub-people-list { overflow: visible; border: 0; border-top: 1px solid hsl(var(--hub-border)); border-bottom: 1px solid hsl(var(--hub-border)); border-radius: 0; margin: 16px -20px 0 !important; }
+  .hub-meet-card { margin: 0 -20px; padding: 16px 20px 4px; border-top: 1px solid hsl(var(--hub-border)); border-bottom: 1px solid hsl(var(--hub-border)); background: hsl(var(--hub-surface)); }
   .hub-people-group, .hub-people-group-rows { display: block; margin: 0; padding: 0; }
   .hub-people-letter { display: block; position: sticky; top: var(--people-sticky-height); z-index: 30; height: 28px; padding: 4px 20px; background: hsl(var(--hub-background)); color: hsl(var(--hub-muted)); font-size: 13px; font-weight: 700; line-height: 20px; }
   .hub-person-row { min-height: 80px; padding: 12px 8px 12px 20px; gap: 12px; }
@@ -408,9 +409,10 @@ All colors MUST be HSL.
   .hub-person-row .hub-person-link:focus-visible::after { border-radius: 0; }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  .hub-people-list, .hub-people-count { margin-left: -32px; margin-right: -32px; }
+  .hub-people-list { margin-left: -32px !important; margin-right: -32px !important; }
+  .hub-meet-card { margin-left: -32px; margin-right: -32px; padding-left: 32px; padding-right: 32px; }
   .hub-people-compact { padding-left: 32px; padding-right: 32px; }
-  .hub-people-count, .hub-people-letter { padding-left: 32px; }
+  .hub-people-letter { padding-left: 32px; }
   .hub-person-row { padding-left: 32px; padding-right: 20px; }
   .hub-person-row + .hub-person-row::before { left: 92px; }
 }
@@ -422,7 +424,6 @@ All colors MUST be HSL.
 @media (max-width: 639px) {
   .hub-meet-sheet, .hub-filter-sheet { inset: auto 0 0 0 !important; transform: none !important; animation: none !important; width: 100% !important; max-width: none !important; border: 0 !important; border-radius: 28px 28px 0 0 !important; }
   .hub-meet-sheet { padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important; }
-  .hub-people-list { border-top: 1px solid hsl(var(--hub-border)); margin-top: 16px !important; }
 }
 @media (min-width: 1024px) {
   .hub-meet-card { border: 1px solid hsl(var(--hub-border)); border-radius: 20px; background: hsl(var(--hub-surface)); padding: 20px 24px 8px; }

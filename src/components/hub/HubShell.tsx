@@ -21,7 +21,7 @@ export function HubShell({ active, onChange, unread, requests = 0, name, photoUr
   const badge = (id: HubView) => id === "updates" ? unread : id === "people" ? requests : 0;
   const badgeLabel = (id: HubView) => `${badge(id)} ${id === "people" ? "waiting meeting requests" : "unread"}`;
   const initials = name.trim().split(/\s+/).map((part) => part[0]).filter(Boolean).slice(0, 2).join("");
-  return <div className={`hub-light min-h-screen text-hub-foreground ${active === "people" ? "bg-hub-surface lg:bg-hub" : "bg-hub"}`}>
+  return <div className={`hub-light min-h-screen text-hub-foreground bg-hub`}>
     <header className={`z-40 border-hub-border lg:sticky lg:top-0 lg:border-b lg:bg-hub-surface ${active === "home" ? "bg-hub" : "hidden lg:block"}`}>
       <div className="mx-auto flex h-24 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 lg:h-16">
         <Link to="/hub" onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); onChange("home"); } }} className="flex shrink-0 items-center gap-2.5" aria-label="Top 1000 Hub homepage"><img src={polsvLogo.url} alt="PolSV" className="h-10 w-10 object-contain lg:h-8 lg:w-8" /><span className="font-display text-xl font-extrabold lg:text-base">Top 1000 <span className="text-hub-accent">Hub</span></span></Link>
