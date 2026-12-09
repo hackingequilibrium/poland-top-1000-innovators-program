@@ -530,7 +530,7 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "4:50–5:50 PM",
-        "title": "Workshop: AI for Research Admin",
+        "title": "Workshop: AI in Academia: From Experimentation to Application",
         "subtitle": "All participants · Parallel breakout groups",
         "details": [
           "Agata Braja",

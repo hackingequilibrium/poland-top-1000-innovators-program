@@ -51,7 +51,7 @@ test('Day 1 closes the 11:20 gap, ends lunch at 1:00 PM and shifts every remaini
 test('Stanford reception starts at 5:50 PM immediately after the AI workshop', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
-  const index = day.sessions.findIndex(session => session.title === 'Workshop: AI for Research Admin');
+  const index = day.sessions.findIndex(session => session.title === 'Workshop: AI in Academia: From Experimentation to Application');
   assert.ok(index >= 0);
   assert.equal(day.sessions[index].time, '4:50–5:50 PM');
   assert.equal(day.sessions[index + 1].title, 'Reception');

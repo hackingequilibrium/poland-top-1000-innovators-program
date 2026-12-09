@@ -80,3 +80,4 @@
 - [x] Verify six-digit validation, invalid-code rejection and desktop/mobile code-entry flow.
 - [x] Verify successful eight-digit code sign-in through real Auth with a hidden test participant and persistence on reload (test mailbox delivery is blocked).
 - [x] Fix email logo/button compatibility in all six authentication emails; match the Hub field to hosted eight-digit codes and verify desktop/mobile entry.
+- [x] Rename the Day 2 AI workshop across the agenda and Hub, preserving group assignments, and verify.

@@ -68,7 +68,7 @@ export const WORKSHOP_BLOCKS_BY_SESSION: Record<string, string> = {
   "1|Parallel Workshops – 1B": "D1-WORKSHOP-1B",
   "2|Parallel Workshops – 2A": "D2-WORKSHOP-2A",
   "2|Parallel Workshops – 2B": "D2-WORKSHOP-2B",
-  "2|Workshop: AI for Research Admin": "D2-AI-WORKSHOP",
+  "2|Workshop: AI in Academia: From Experimentation to Application": "D2-AI-WORKSHOP",
   "3|Parallel Workshops – 3A": "D3-WORKSHOP-3A",
   "3|Parallel Workshops – 3B": "D3-WORKSHOP-3B",
 };
