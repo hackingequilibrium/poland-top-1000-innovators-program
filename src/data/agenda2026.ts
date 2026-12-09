@@ -377,7 +377,8 @@ export const agendaDays: AgendaDay[] = [
         "details": [
           "Piotr D. Moncarz",
           "Dariusz Rosati",
-          "Maria Kaszyńska"
+          "Maria Kaszyńska",
+          "Jerzy Orkiszewski"
         ]
       },
       {

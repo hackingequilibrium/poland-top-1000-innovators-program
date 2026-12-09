@@ -3,13 +3,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { agendaDays, confirmedSpeakers, isHiddenSession } from './agenda2026';
 
-test('Maria Kaszyńska joins the Day 2 collaboration agreement and confirmed roster', () => {
+test('Maria Kaszyńska and Jerzy Orkiszewski join the Day 2 collaboration agreement and confirmed roster', () => {
   const title = 'Collaboration Agreement Between Poland’s Foundation for Science, Innovation, and Entrepreneurship and PolSV';
   const session = agendaDays.find(day => day.id === 'day-2')?.sessions.find(session => session.title === title);
   assert.ok(session);
-  assert.deepEqual(session.details, ['Piotr D. Moncarz', 'Dariusz Rosati', 'Maria Kaszyńska']);
+  assert.deepEqual(session.details, ['Piotr D. Moncarz', 'Dariusz Rosati', 'Maria Kaszyńska', 'Jerzy Orkiszewski']);
   const maria = confirmedSpeakers().find(speaker => speaker.name === 'Maria Kaszyńska');
   assert.ok(maria?.sessions.some(session => session.dayId === 'day-2' && session.title === title));
+  const jerzy = confirmedSpeakers().find(speaker => speaker.name === 'Jerzy Orkiszewski');
+  assert.ok(jerzy?.sessions.some(session => session.dayId === 'day-2' && session.title === title));
 });
 
 test('Agata Braja replaces Michał Wyrębkowski on the panel with Esther Wojcicki', () => {
