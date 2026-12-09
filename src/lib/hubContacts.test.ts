@@ -55,3 +55,8 @@ test("the match line appears only for goals both people chose", () => {
   assert.equal(sharedGoalsLine(["Find mentors"], ["Offer mentorship"]), null);
   assert.equal(sharedGoalsLine([], ["Professional networking"]), null);
 });
+
+test("compact profile matching uses only the first shared goal", () => {
+  assert.equal(sharedGoalsLine(["Find collaborators", "Find mentors"], ["Find mentors", "Find collaborators"], true), "You both want to find collaborators");
+  assert.equal(sharedGoalsLine(["Find mentors"], ["Offer mentorship"], true), null);
+});

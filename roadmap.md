@@ -86,3 +86,6 @@
 - [x] Verify the meeting flow as a signed-in test participant on phone and desktop (the other side simulated with test requests; test data removed).
 - [x] People filters: one filter button with count badge, filter sheet with chips, removable applied-filter chips; verify on phone and desktop.
 - [x] Hub privacy: two-step first sign-in with privacy notice + terms checkbox; Profile tab with Privacy rows and Your data; /hub/privacy and /hub/terms; "Accept meeting interest" setting; Download my data; Delete my account (request to organizers until answered). Email/phone stay visible to everyone (answered). Answered: data kept until someone deletes it; deletion = request to organizers; terms = my draft.
+- [x] Simplify participant profiles: top meeting/save actions, Contact section with readable email and Copy/Write, expandable four-line bio, concise shared-goal line.
+- [x] Verify updated profiles on phone and desktop, including email copy, bio expansion and vCard download.
+- [x] Keep existing contact-sharing choices, confirmed by Agata; no three-level privacy change.

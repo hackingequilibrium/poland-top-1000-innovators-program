@@ -58,9 +58,14 @@ const goalPhrase = (goal: string) => {
 };
 
 /** Rules-based match: goals both people selected. Returns null when nothing matches, so no line is shown. */
-export function sharedGoalsLine(mine: string[], theirs: string[]) {
+export function sharedGoalsLine(mine: string[], theirs: string[], compact = false) {
   const shared = mine.filter((goal) => theirs.includes(goal));
   if (shared.length === 0) return null;
+  if (compact) {
+    const goal = shared[0];
+    if (!goal) return null;
+    return /^(find|offer|discover)\b/i.test(goal) ? `You both want ${goalPhrase(goal)}` : `You both share an interest ${goalPhrase(goal)}`;
+  }
   const phrases = shared.map(goalPhrase);
   const list = phrases.length === 1 ? phrases[0] : `${phrases.slice(0, -1).join(", ")} and ${phrases.at(-1)}`;
   return `You’re both here ${list}`;
