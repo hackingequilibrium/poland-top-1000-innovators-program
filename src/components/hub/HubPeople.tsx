@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, Check, ChevronLeft, Eye, Globe, Linkedin, Mail, Phone, Plus, QrCode, Search, Share, SlidersHorizontal, UserRound, X } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,29 +11,10 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { HubPhoto } from "./HubPhoto";
+import { Avatar } from "./HubAvatar";
+import { MeetLabel, MeetMatchScreen, MeetNoteSheet, MeetPanel, MeetRequests, MeetTabs, type MeetEntry, type MeetTab } from "./HubMeet";
+import { agreedIds, incomingRequests, meetRequest, meetStatus, sentRequests, type MeetRow } from "@/lib/hubMeet";
 import { groupPeopleBySurname } from "@/lib/hubPeopleGroups";
-
-const initials = (person: HubDirectoryPerson) => `${person.first_name[0] ?? ""}${person.last_name[0] ?? ""}`.toUpperCase();
-const TINTS = [
-  { background: "#FBE0E2", color: "#B4232A" },
-  { background: "#EEDFF7", color: "#6B2A8C" },
-  { background: "#FCEFD2", color: "#8A5A00" },
-  { background: "#DFF1E4", color: "#1F6B3A" },
-  { background: "#DDEAFB", color: "#1E4E8C" },
-];
-const tint = (id: string) => TINTS[[...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % TINTS.length];
-
-function Avatar({ person, size = "row", own = false }: { person: HubDirectoryPerson; size?: "row" | "large"; own?: boolean }) {
-  return (
-    <div
-      style={own ? undefined : tint(person.id)}
-      className={`${size === "large" ? "h-24 w-24 text-3xl" : "h-12 w-12 text-sm sm:h-14 sm:w-14 sm:text-base"} ${own ? "hub-primary" : ""} flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold`}
-    >
-      <HubPhoto source={person.photo_url} className="h-full w-full object-cover" fallback={initials(person) || <UserRound className="h-5 w-5" />} />
-    </div>
-  );
-}
 
 function RoleChips({ roles }: { roles: string[] }) {
   if (roles.length === 0) return null;
@@ -57,10 +38,19 @@ function downloadVCard(person: HubDirectoryPerson, slug: string) {
 
 const secondary = "hub-focus h-12 rounded-xl border-hub-border bg-hub-surface px-4 text-sm font-bold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground max-sm:w-12 max-sm:px-0";
 
-export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
-  me: HubProfile; slug: string | null; onClose: () => void; onCompleteProfile: () => void;
+export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompleteProfile }: {
+  me: HubProfile; slug: string | null; meet: MeetRow[]; onMeetChange: () => Promise<void>; onClose: () => void; onCompleteProfile: () => void;
 }) {
   const myId = me.person.id;
+  const navigate = useNavigate();
+  const { search: tabQuery } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const tabParam = params.get("tab");
+  const tab: MeetTab = tabParam === "requests" || tabParam === "contacts" ? tabParam : "everyone";
+  const contactsOnly = tab === "contacts";
+  const setTab = (next: MeetTab) => setParams((current) => { const updated = new URLSearchParams(current); if (next === "everyone") updated.delete("tab"); else updated.set("tab", next); return updated; }, { replace: true });
+  const agreed = useMemo(() => agreedIds(meet), [meet]);
+  useEffect(() => { void onMeetChange(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [showFilters, setShowFilters] = useState(false);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -70,7 +60,6 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
   const [objective, setObjective] = useState("all");
   const [expertise, setExpertise] = useState("all");
   const [location, setLocation] = useState("");
-  const [contactsOnly, setContactsOnly] = useState(false);
   const [people, setPeople] = useState<HubDirectoryPerson[]>([]);
   const [loading, setLoading] = useState(true);
   const [visibleCount, setVisibleCount] = useState(48);
@@ -89,7 +78,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
     });
     observer.observe(marker);
     return () => observer.disconnect();
-  }, []);
+  }, [tab]);
 
   const revealControls = (filters: boolean) => {
     if (filters) setShowFilters(true);
@@ -142,19 +131,19 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
   };
 
   const expertiseOptions = useMemo(() => [...new Set(people.flatMap((person) => person.expertise_tags))].sort(), [people]);
-  const filtered = useMemo(() => people.filter((person) =>
-    (!contactsOnly || saved.has(person.id)) &&
+  // My contacts lists agreed meetings and bookmarks from everyone loaded, whatever the Everyone search currently shows.
+  const filtered = useMemo(() => contactsOnly ? [...known.current.values()].filter((person) => person.id !== myId && (agreed.has(person.id) || saved.has(person.id))) : people.filter((person) =>
     (vertical === "all" || person.verticals.includes(vertical)) &&
     (objective === "all" || person.objectives.includes(objective)) &&
     (expertise === "all" || person.expertise_tags.includes(expertise)) &&
     (!location.trim() || person.city_country.toLowerCase().includes(location.trim().toLowerCase()))
-  ), [people, contactsOnly, saved, vertical, objective, expertise, location]);
-  const groups = useMemo(() => groupPeopleBySurname(filtered).map((group, index, all) => {
+  ), [people, contactsOnly, saved, agreed, myId, vertical, objective, expertise, location]);
+  const groups = useMemo(() => (contactsOnly ? [{ letter: "Agreed to meet", people: filtered.filter((person) => agreed.has(person.id)) }, { letter: "Bookmarked", people: filtered.filter((person) => !agreed.has(person.id)) }] : groupPeopleBySurname(filtered)).map((group, index, all) => {
     const offset = all.slice(0, index).reduce((count, item) => count + item.people.length, 0);
     return { ...group, people: group.people.slice(0, Math.max(0, visibleCount - offset)) };
-  }).filter((group) => group.people.length > 0), [filtered, visibleCount]);
-  const hasFilters = Boolean(search || location || contactsOnly || role !== "all" || day !== "all" || vertical !== "all" || objective !== "all" || expertise !== "all");
-  const clear = () => { setSearch(""); setLocation(""); setContactsOnly(false); setRole("all"); setDay("all"); setVertical("all"); setObjective("all"); setExpertise("all"); setVisibleCount(48); };
+  }).filter((group) => group.people.length > 0), [filtered, visibleCount, contactsOnly, agreed]);
+  const hasFilters = Boolean(search || location || role !== "all" || day !== "all" || vertical !== "all" || objective !== "all" || expertise !== "all");
+  const clear = () => { setSearch(""); setLocation(""); setRole("all"); setDay("all"); setVertical("all"); setObjective("all"); setExpertise("all"); setVisibleCount(48); };
 
   const [ownMode, setOwnMode] = useState<"mine" | "preview" | "qr">("mine");
   // Home's "Show my QR card" link opens the own profile straight on the QR card.
@@ -175,6 +164,40 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
   const missing = Boolean(slug) && !selected && !loading;
   useEffect(() => { if (missing) { toast.error("That profile isn’t available."); onClose(); } }, [missing]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const selectedRequest = selected ? meetRequest(meet, selected.id) : null;
+  const entriesOf = (rows: MeetRow[]): MeetEntry[] => rows.flatMap((row) => { const person = known.current.get(row.person_id); return person ? [{ row, person }] : []; });
+  const incoming = entriesOf(incomingRequests(meet));
+  const sent = entriesOf(sentRequests(meet));
+  const [meetBusy, setMeetBusy] = useState(false);
+  const [noteFor, setNoteFor] = useState<HubDirectoryPerson | null>(null);
+  const [celebrate, setCelebrate] = useState<HubDirectoryPerson | null>(null);
+  const meetFailed = (message?: string) => toast.error(message || "That didn’t go through. Please try again.");
+  const sendRequest = async (person: HubDirectoryPerson, note: string) => {
+    setMeetBusy(true);
+    const { data, error } = await supabase.rpc("hub_meet_send", { p_event_slug: HUB_EVENT_SLUG, p_person_id: person.id, p_note: note });
+    setMeetBusy(false);
+    if (error) { meetFailed(error.message); return; }
+    setNoteFor(null);
+    await onMeetChange();
+    if (data === "matched") setCelebrate(person);
+  };
+  const respond = async ({ row, person }: MeetEntry, action: "accept" | "not_now" | "undo") => {
+    setMeetBusy(true);
+    const { error } = await supabase.rpc("hub_meet_respond", { p_request_id: row.request_id, p_action: action });
+    setMeetBusy(false);
+    if (error) { meetFailed(error.message); void onMeetChange(); return; }
+    await onMeetChange();
+    if (action === "accept") setCelebrate(person);
+    if (action === "not_now") toast(`Removed ${person.first_name} from your list`, { action: { label: "Undo", onClick: () => void respond({ row, person }, "undo") } });
+  };
+  const withdraw = async ({ row, person }: MeetEntry) => {
+    setMeetBusy(true);
+    const { error } = await supabase.rpc("hub_meet_withdraw", { p_request_id: row.request_id });
+    setMeetBusy(false);
+    if (error) meetFailed(error.message); else toast(`Request to ${person.first_name} withdrawn`);
+    await onMeetChange();
+  };
+
   const share = async (person: HubDirectoryPerson) => {
     const url = `${window.location.origin}/hub/people/${slugOf(person)}`;
     try {
@@ -190,7 +213,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
 
   return (
     <div className="hub-people-page">
-      {collapsed && <div className="hub-people-compact lg:hidden" aria-label="People toolbar">
+      {collapsed && tab === "everyone" && <div className="hub-people-compact lg:hidden" aria-label="People toolbar">
         <span className="font-display text-lg font-extrabold">People <span className="ml-2 text-sm font-medium text-hub-muted">· {filtered.length}</span></span>
         <div className="ml-auto flex gap-1">
           <Button variant="ghost" size="icon" title="Search participants" aria-label="Search participants" onClick={() => revealControls(false)} className="hub-focus h-11 w-11 text-hub-foreground hover:bg-hub-raised"><Search className="!h-5 !w-5" /></Button>
@@ -200,9 +223,10 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-display text-4xl font-extrabold">People</h1>
         <Button asChild variant="ghost" size="icon" title="My QR card" className="hub-focus h-11 w-11 text-hub-foreground hover:bg-hub-raised lg:hidden"><Link to={`/hub/people/${slugOf(mine)}`} state={{ qr: true, fromList: true }} aria-label="My QR card"><QrCode className="!h-6 !w-6" /></Link></Button>
-        <Button variant="ghost" onClick={() => setContactsOnly(!contactsOnly)} aria-pressed={contactsOnly} className={`hub-focus hidden rounded-full text-sm font-bold text-hub-foreground lg:inline-flex ${contactsOnly ? "bg-hub-raised" : "hover:bg-hub-raised"}`}>My contacts ({saved.size})</Button>
       </div>
-      <section ref={controls} className="mt-5 scroll-mt-16" aria-label="Directory filters">
+      <MeetTabs tab={tab} onChange={setTab} requests={incoming.length} />
+      {tab === "requests" ? <MeetRequests incoming={incoming} sent={sent} busy={meetBusy} linkTo={(person) => `/hub/people/${slugOf(person)}${tabQuery}`} onAccept={(entry) => void respond(entry, "accept")} onNotNow={(entry) => void respond(entry, "not_now")} onWithdraw={(entry) => void withdraw(entry)} /> : <>
+      {tab === "everyone" && <section ref={controls} className="mt-5 scroll-mt-16" aria-label="Directory filters">
         <div className="flex gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-hub-muted" />
@@ -218,7 +242,6 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
           ))}
         </div>
         <div className="mt-1 flex items-center gap-2 lg:hidden">
-          <Button variant="ghost" size="sm" aria-pressed={contactsOnly} onClick={() => setContactsOnly(!contactsOnly)} className={`hub-focus gap-2 text-xs text-hub-muted hover:bg-hub-raised hover:text-hub-foreground ${contactsOnly ? "bg-hub-raised" : ""}`}><Bookmark className="h-4 w-4" />My contacts ({saved.size})</Button>
           <Button variant="ghost" size="sm" aria-expanded={showFilters} aria-label="More filters" onClick={() => setShowFilters(!showFilters)} className="hub-focus ml-auto text-xs text-hub-muted hover:bg-hub-raised hover:text-hub-foreground"><SlidersHorizontal className="mr-1.5 h-4 w-4" />Filters</Button>
         </div>
         {showFilters && <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -229,7 +252,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
           <div><Label htmlFor="people-location" className="mb-2 text-xs text-hub-muted">City or country</Label><Input id="people-location" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Any location" className="border-hub-border bg-hub-surface text-hub-foreground placeholder:text-hub-muted" /></div>
         </div>}
         {hasFilters && <Button type="button" variant="ghost" size="sm" onClick={clear} className="mt-3 text-hub-muted hover:bg-hub-raised hover:text-hub-foreground"><X className="mr-2 h-4 w-4" /> Clear all filters</Button>}
-      </section>
+      </section>}
 
       <div ref={controlsEnd} className="h-px" aria-hidden="true" />
       <p className="hub-people-count mt-4 text-sm text-hub-muted" role="status">{loading ? "Loading participants…" : <>{filtered.length} {filtered.length === 1 ? "person" : "people"}<span className="hidden lg:inline"> · sorted by last name</span></>}</p>
@@ -237,8 +260,8 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
       {!loading && filtered.length === 0 ? (
         <div className="mt-5 rounded-3xl border border-dashed border-hub-border p-10 text-center">
           <UserRound className="mx-auto h-8 w-8 text-hub-muted" />
-          <h2 className="mt-4 font-display text-xl">{contactsOnly && saved.size === 0 ? "No saved contacts yet" : "No matching profiles"}</h2>
-          <p className="mt-2 text-sm text-hub-muted">{contactsOnly && saved.size === 0 ? "Tap the bookmark next to someone to keep them here." : "Try a broader search or clear the filters."}</p>
+          <h2 className="mt-4 font-display text-xl">{contactsOnly ? "No contacts yet" : "No matching profiles"}</h2>
+          <p className="mt-2 text-sm text-hub-muted">{contactsOnly ? "People you agree to meet and people you bookmark appear here." : "Try a broader search or clear the filters."}</p>
         </div>
       ) : (
         <ul className="hub-people-list mt-4 border border-hub-border bg-hub-surface">
@@ -254,7 +277,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
               <li key={person.id} className="hub-person-row">
                 <Avatar person={person} own={own} />
                 <div className="min-w-0 flex-1">
-                  <Link to={`/hub/people/${slugOf(person)}`} state={{ fromList: true }} className="hub-person-link block text-base font-bold leading-snug text-hub-foreground">
+                  <Link to={`/hub/people/${slugOf(person)}${tabQuery}`} state={{ fromList: true }} className="hub-person-link block text-base font-bold leading-snug text-hub-foreground">
                     {person.first_name} {person.last_name}{own && <span className="font-normal text-hub-muted"> (you)</span>}
                   </Link>
                   <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-hub-muted lg:hidden" title={[person.roles.map(roleLabel).join(", "), line].filter(Boolean).join(" · ")}>
@@ -264,6 +287,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
                     {line ? <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-hub-muted" title={line}>{line}</p> : own ? <p className="mt-0.5 text-sm font-medium leading-snug text-hub-accent">Add your title and organization</p> : null}
                     <div className="mt-1.5 flex flex-wrap gap-1.5"><RoleChips roles={person.roles} /></div>
                   </div>
+                  {!own && <MeetLabel status={meetStatus(meet, person.id)} contacts={contactsOnly} />}
                 </div>
                 <div className="relative z-10 flex shrink-0 items-center gap-1">
                   {person.expertise_tags.slice(0, 2).map((tag) => <span key={tag} className="mr-2 hidden rounded-full bg-hub px-3 py-1 text-xs text-hub-muted lg:inline">{tag}</span>)}
@@ -281,6 +305,7 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
       )}
 
       {visibleCount < filtered.length && <div className="mt-7 text-center"><Button variant="outline" onClick={() => setVisibleCount((count) => count + 48)} className="border-hub-border bg-transparent text-hub-foreground hover:bg-hub-surface hover:text-hub-foreground">Show more people</Button></div>}
+      </>}
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) onClose(); }}>
         <DialogContent aria-describedby={undefined} onOpenAutoFocus={(event) => { event.preventDefault(); (event.currentTarget as HTMLElement).focus(); }} className="hub-light hub-profile-sheet flex focus:outline-none max-h-[90vh] flex-col gap-0 overflow-y-auto border-hub-border bg-hub-surface p-0 text-hub-foreground sm:max-w-2xl sm:rounded-3xl [&>button]:hidden">
@@ -350,8 +375,13 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
                   <Button variant="outline" onClick={() => setOwnMode("qr")} className="hub-focus h-12 gap-2 rounded-xl border-hub-border bg-hub-surface px-4 text-sm font-bold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><QrCode className="h-4 w-4" />My QR card</Button>
                   <button type="button" onClick={() => setOwnMode("preview")} className="hub-focus rounded-md px-1 py-2 text-sm font-bold text-[#1E2B6E] hover:underline max-sm:w-full sm:ml-auto"><Eye className="mr-1.5 inline h-4 w-4 sm:hidden" />Preview as others see me</button>
                 </div> : <>
+                <MeetPanel person={selected} status={meetStatus(meet, selected.id)} note={selectedRequest?.direction === "incoming" ? selectedRequest.note : ""} canSend={listed} busy={meetBusy}
+                  onStart={() => setNoteFor(selected)} onShowMe={onCompleteProfile}
+                  onWithdraw={() => { if (selectedRequest) void withdraw({ row: selectedRequest, person: selected }); }}
+                  onAccept={() => { if (selectedRequest) void respond({ row: selectedRequest, person: selected }, "accept"); }}
+                  onNotNow={() => { if (selectedRequest) void respond({ row: selectedRequest, person: selected }, "not_now"); }} />
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <Button onClick={() => void toggleSaved(selected)} disabled={selectedIsMe} aria-pressed={saved.has(selected.id)} className="hub-primary hub-focus h-12 gap-2 rounded-xl px-5 text-sm font-bold max-sm:flex-1"><Bookmark className="h-4 w-4" fill={saved.has(selected.id) ? "currentColor" : "none"} />{saved.has(selected.id) ? "Saved to contacts" : "Save contact"}</Button>
+                  <Button variant="outline" onClick={() => void toggleSaved(selected)} disabled={selectedIsMe} aria-pressed={saved.has(selected.id)} className="hub-focus h-12 gap-2 rounded-xl border-hub-border bg-hub-surface px-5 text-sm font-bold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground max-sm:flex-1"><Bookmark className="h-4 w-4" fill={saved.has(selected.id) ? "currentColor" : "none"} />{saved.has(selected.id) ? "Saved to contacts" : "Save contact"}</Button>
                   {selected.email && <Button asChild variant="outline" className={secondary}><a href={`mailto:${selected.email}`} aria-label="Email"><Mail className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">Email</span></a></Button>}
                   {selected.phone && <Button asChild variant="outline" className={secondary}><a href={`tel:${selected.phone}`} aria-label="Call"><Phone className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">Call</span></a></Button>}
                   {selectedLinkedin && <Button asChild variant="outline" className={secondary}><a href={selectedLinkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin className="h-4 w-4 sm:mr-2" /><span className="max-sm:hidden">LinkedIn</span></a></Button>}
@@ -368,6 +398,8 @@ export function HubPeople({ me, slug, onClose, onCompleteProfile }: {
           </>}
         </DialogContent>
       </Dialog>
+      <MeetNoteSheet person={noteFor} busy={meetBusy} onCancel={() => setNoteFor(null)} onSend={(note) => { if (noteFor) void sendRequest(noteFor, note); }} />
+      <MeetMatchScreen me={mine} person={celebrate} onContacts={() => { setCelebrate(null); navigate("/hub/people?tab=contacts", { replace: Boolean(slug) }); }} onRequests={() => { setCelebrate(null); navigate("/hub/people?tab=requests", { replace: Boolean(slug) }); }} />
     </div>
   );
 }

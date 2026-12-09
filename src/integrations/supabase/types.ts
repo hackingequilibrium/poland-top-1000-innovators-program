@@ -655,6 +655,62 @@ export type Database = {
           },
         ]
       }
+      hub_meet_requests: {
+        Row: {
+          created_at: string
+          event_id: string
+          from_person_id: string
+          id: string
+          note: string
+          responded_at: string | null
+          status: string
+          to_person_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          from_person_id: string
+          id?: string
+          note?: string
+          responded_at?: string | null
+          status?: string
+          to_person_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          from_person_id?: string
+          id?: string
+          note?: string
+          responded_at?: string | null
+          status?: string
+          to_person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_meet_requests_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_meet_requests_from_person_id_fkey"
+            columns: ["from_person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_meet_requests_to_person_id_fkey"
+            columns: ["to_person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hub_memberships: {
         Row: {
           access_days: number[]
@@ -1571,6 +1627,34 @@ export type Database = {
         Args: { p_announcement_id: string }
         Returns: undefined
       }
+      hub_meet_listed: {
+        Args: { p_event_id: string; p_person_id: string }
+        Returns: boolean
+      }
+      hub_meet_mark_matched: {
+        Args: { p_request_id: string }
+        Returns: undefined
+      }
+      hub_meet_overview: {
+        Args: { p_event_slug: string }
+        Returns: {
+          created_at: string
+          direction: string
+          note: string
+          person_id: string
+          request_id: string
+          state: string
+        }[]
+      }
+      hub_meet_respond: {
+        Args: { p_action: string; p_request_id: string }
+        Returns: string
+      }
+      hub_meet_send: {
+        Args: { p_event_slug: string; p_note?: string; p_person_id: string }
+        Returns: string
+      }
+      hub_meet_withdraw: { Args: { p_request_id: string }; Returns: undefined }
       hub_remove_assignment: {
         Args: { p_assignment_id: string }
         Returns: undefined

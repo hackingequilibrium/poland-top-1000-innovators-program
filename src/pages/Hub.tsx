@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import polsvLogo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
 import { useHubUnsavedChanges } from "@/hooks/useHubUnsavedChanges";
 import { hubPhotoCache } from "@/lib/hubPhotoCache";
+import { incomingRequests, type MeetRow } from "@/lib/hubMeet";
 
 export default function Hub() {
   const [status, setStatus] = useState<"loading" | "login" | "ready" | "error">("loading");
@@ -29,6 +30,11 @@ export default function Hub() {
   const [blocks, setBlocks] = useState<HubWorkshopBlock[]>([]);
   const [groups, setGroups] = useState<HubWorkshopGroup[]>([]);
   const [announcements, setAnnouncements] = useState<HubAnnouncement[]>([]);
+  const [meet, setMeet] = useState<MeetRow[]>([]);
+  const loadMeet = useCallback(async () => {
+    const { data, error } = await supabase.rpc("hub_meet_overview", { p_event_slug: HUB_EVENT_SLUG });
+    if (!error) setMeet(data ?? []);
+  }, []);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   // Fallback only until the event record has loaded; the record is the source of truth.
   const [eventDates, setEventDates] = useState<HubEventDates>({ start_date: "2026-12-14", end_date: "2026-12-17", timezone: HUB_TIMEZONE });
@@ -85,12 +91,13 @@ export default function Hub() {
       setReadIds(new Set((readsResult.data ?? []).map((row) => row.announcement_id)));
       if (eventResult.data) setEventDates(eventResult.data);
       setStatus("ready");
+      void loadMeet();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The Hub could not be loaded. Please try again.");
       setStatus("error");
     }
     try { setLocations(await loadLocations2026()); } catch { /* Venue fallbacks are supplied by the shared agenda. */ }
-  }, []);
+  }, [loadMeet]);
 
   useEffect(() => {
     void load();
@@ -122,10 +129,10 @@ export default function Hub() {
   return (
     <>
       {!online && <div className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-hub-accent-deep px-4 py-2 text-xs font-medium text-hub-foreground" role="status"><WifiOff className="h-4 w-4" /> You’re offline. Reconnect to refresh your Hub.</div>}
-      <HubShell active={activeView} onChange={changeView} unread={unread} name={`${profile.person.first_name} ${profile.person.last_name}`} photoUrl={profile.person.photo_url} onSignOut={() => void signOut()}>
+      <HubShell active={activeView} onChange={changeView} unread={unread} requests={incomingRequests(meet).length} name={`${profile.person.first_name} ${profile.person.last_name}`} photoUrl={profile.person.photo_url} onSignOut={() => void signOut()}>
         {activeView === "home" && <HubHome profile={profile} items={myItems} announcements={announcements} readIds={readIds} locations={locations} event={eventDates} onNavigate={changeView} />}
         {activeView === "agenda" && <HubAgenda profile={profile} myItems={myItems} />}
-        {activeView === "people" && <HubPeople me={profile} slug={profileSlug} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile")} />}
+        {activeView === "people" && <HubPeople me={profile} slug={profileSlug} meet={meet} onMeetChange={loadMeet} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile")} />}
         {activeView === "updates" && <HubUpdates announcements={announcements} readIds={readIds} event={eventDates} onNavigate={changeView} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
         {activeView === "profile" && <HubProfile profile={profile} onSaved={() => load(false)} onDirtyChange={setProfileDirty} />}
       </HubShell>

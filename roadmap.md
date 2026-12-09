@@ -82,3 +82,5 @@
 - [x] Fix email logo/button compatibility in all six authentication emails; match the Hub field to hosted eight-digit codes and verify desktop/mobile entry.
 - [x] Rename the Day 2 AI workshop across the agenda and Hub, preserving group assignments, and verify.
 - [x] Update the pre-summit reception hotel name in the Hub agenda and badge announcement, preserving room and floor.
+- [x] Hub meeting requests: Everyone/Requests/My contacts tabs, status labels and People badge, send with optional note, withdraw, "I'd like to meet too"/"Not now" with Undo, match screen and notices. No request limit; shared email/phone stay visible to all; bookmarks kept.
+- [x] Verify the meeting flow as a signed-in test participant on phone and desktop (the other side simulated with test requests; test data removed).

@@ -417,3 +417,11 @@ All colors MUST be HSL.
 @media (max-width: 639px) {
   .hub-profile-sheet { inset: 0 !important; transform: none !important; animation: none !important; width: 100% !important; max-width: none !important; height: 100dvh; max-height: none !important; border-radius: 0 !important; border: 0 !important; }
 }
+
+/* Hub meeting requests: note sheet rises from the bottom on phones; request sections are cards on desktop. */
+@media (max-width: 639px) {
+  .hub-meet-sheet { inset: auto 0 0 0 !important; transform: none !important; animation: none !important; width: 100% !important; max-width: none !important; border: 0 !important; border-radius: 28px 28px 0 0 !important; padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important; }
+}
+@media (min-width: 1024px) {
+  .hub-meet-card { border: 1px solid hsl(var(--hub-border)); border-radius: 20px; background: hsl(var(--hub-surface)); padding: 20px 24px 8px; }
+}
