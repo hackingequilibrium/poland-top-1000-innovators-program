@@ -129,7 +129,7 @@ export const PRE_SUMMIT_DAY: AgendaDay = {
   id: "day-0",
   day: "Pre-Summit",
   date: "Sunday, December 13",
-  venue: "Marriott Hotel, San Ramon Conference Room, second floor",
+  venue: "San Francisco Airport Marriott Waterfront, San Ramon Conference Room, second floor",
   theme: "Pre-Summit Welcome Reception",
   sessions: [{
     time: "5:30–7:00 PM",
