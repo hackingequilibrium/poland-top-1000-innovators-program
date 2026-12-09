@@ -84,3 +84,4 @@
 - [x] Update the pre-summit reception hotel name in the Hub agenda and badge announcement, preserving room and floor.
 - [x] Hub meeting requests: Everyone/Requests/My contacts tabs, status labels and People badge, send with optional note, withdraw, "I'd like to meet too"/"Not now" with Undo, match screen and notices. No request limit; shared email/phone stay visible to all; bookmarks kept.
 - [x] Verify the meeting flow as a signed-in test participant on phone and desktop (the other side simulated with test requests; test data removed).
+- [x] People filters: one filter button with count badge, filter sheet with chips, removable applied-filter chips; verify on phone and desktop.
