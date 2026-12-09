@@ -86,17 +86,29 @@ function roleLine(roles: string[]) {
   return roles.includes("speaker") && main.length > 0 ? `${lead} · speaking at the summit` : lead;
 }
 
-export type PersonSuggestion<T> = { person: T; reason: string; matched: boolean };
+type MatchSignals = Pick<HubDirectoryPerson, "objectives"> & Partial<Pick<HubDirectoryPerson, "expertise_tags" | "verticals" | "city_country" | "access_days">>;
+export type SuggestionViewer = { id: string } & MatchSignals;
+/** tier 0: their goal or role answers one of yours; tier 1: you have something in common. */
+export type PersonSuggestion<T> = { person: T; reason: string; matched: boolean; score: number; tier: 0 | 1 };
+
+const fold = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+const inCommon = (mine: string[] = [], theirs: string[] = []) => {
+  const set = new Set(theirs.map(fold));
+  return mine.filter((value) => fold(value) !== "" && set.has(fold(value)));
+};
+const places = (value = "") => value.split(",").map((part) => part.trim()).filter(Boolean);
 
 /**
- * Suggested people for Home: goals that answer each other first, then goals both people selected.
- * Only those get a match line; remaining places go to other listed people (speakers first), described by their role.
+ * Everyone the viewer could be pointed to on Home, strongest first, each with the single strongest reason.
+ * A person is a match only through goals, an innovation vertical or expertise; a shared place or shared
+ * summit days add weight but never qualify anyone alone. Which matches are shown is `pickSuggestions`' job.
  */
-export function suggestPeople<T extends Pick<HubDirectoryPerson, "id" | "first_name" | "last_name" | "objectives" | "photo_url" | "roles">>(
-  myId: string, myGoals: string[], people: T[], limit = 3,
+export function suggestPeople<T extends Pick<HubDirectoryPerson, "id" | "first_name" | "last_name" | "objectives" | "roles"> & Partial<MatchSignals>>(
+  viewer: SuggestionViewer, people: T[],
 ): PersonSuggestion<T>[] {
+  const myGoals = viewer.objectives;
   return people
-    .filter((person) => person.id !== myId)
+    .filter((person) => person.id !== viewer.id)
     .map((person) => {
       const answers = ANSWERS.map((answer) => ({
         answer,
@@ -104,17 +116,52 @@ export function suggestPeople<T extends Pick<HubDirectoryPerson, "id" | "first_n
         goal: person.objectives.includes(answer.theirGoal),
       })).filter((entry) => myGoals.includes(entry.answer.goal) && (entry.role || entry.goal))
         .sort((x, y) => Number(y.role) - Number(x.role));
-      const shared = myGoals.filter((goal) => person.objectives.includes(goal));
+      const goals = myGoals.filter((goal) => person.objectives.includes(goal));
+      const verticals = inCommon(viewer.verticals, person.verticals);
+      const expertise = inCommon(viewer.expertise_tags, person.expertise_tags);
       const top = answers[0];
-      const match = top ? `${top.role ? top.answer.byRole : top.answer.byGoal} · ${top.answer.because}` : sharedGoalsLine(myGoals, person.objectives);
+      const reason = top ? `${top.role ? top.answer.byRole : top.answer.byGoal} · ${top.answer.because}`
+        : sharedGoalsLine(myGoals, person.objectives, true)
+          ?? (verticals[0] ? `Also in ${verticals[0]}` : expertise[0] ? `Shares your expertise in ${expertise[0]}` : null);
+      const samePlace = inCommon(places(viewer.city_country), places(person.city_country)).length > 0;
+      const sameDays = (viewer.access_days ?? []).some((day) => (person.access_days ?? []).includes(day));
       // Someone listed in the matching role outranks someone who only selected the matching goal.
-      const score = answers.reduce((total, entry) => total + (entry.role ? 20 : 10), 0) + shared.length;
-      return { person, reason: match ?? roleLine(person.roles), matched: match !== null, score };
+      const score = reason === null ? 0
+        : answers.reduce((total, entry) => total + (entry.role ? 20 : 10), 0)
+          + 4 * (goals.length + verticals.length + expertise.length) + (samePlace ? 2 : 0) + (sameDays ? 1 : 0);
+      return { person, reason: reason ?? roleLine(person.roles), matched: reason !== null, score, tier: (top ? 0 : 1) as 0 | 1 };
     })
     .sort((a, b) => b.score - a.score
-      || Number(b.person.roles.includes("speaker")) - Number(a.person.roles.includes("speaker"))
-      || Number(Boolean(b.person.photo_url)) - Number(Boolean(a.person.photo_url))
-      || `${a.person.last_name} ${a.person.first_name}`.localeCompare(`${b.person.last_name} ${b.person.first_name}`))
-    .slice(0, limit)
-    .map(({ person, reason, matched }) => ({ person, reason, matched }));
+      || `${a.person.last_name} ${a.person.first_name}`.localeCompare(`${b.person.last_name} ${b.person.first_name}`));
+}
+
+// FNV-1a: a stable pseudo-random position per person for a given seed, so removing one person never reshuffles the rest.
+function seededRank(text: string) {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193);
+  return hash >>> 0;
+}
+
+/**
+ * Which matches Home shows. The seed (viewer + venue date) keeps the set stable for a day and different the next;
+ * `offset` is how many times the viewer asked for different people, cycling through every match before repeating.
+ * Answering matches fill the row first; when they exactly fill it and never could rotate, the last place goes to a common-ground match.
+ */
+export function pickSuggestions<T extends { id: string }>(
+  pool: PersonSuggestion<T>[], { seed, offset = 0, limit = 3, excludeIds }: { seed: string; offset?: number; limit?: number; excludeIds?: ReadonlySet<string> },
+): { picks: PersonSuggestion<T>[]; pages: number } {
+  const open = pool.filter((entry) => entry.matched && !excludeIds?.has(entry.person.id));
+  const drawn = (tier: 0 | 1) => open.filter((entry) => entry.tier === tier)
+    .map((entry) => ({ entry, rank: seededRank(`${seed}:${entry.person.id}`) }))
+    .sort((a, b) => a.rank - b.rank || b.entry.score - a.entry.score || a.entry.person.id.localeCompare(b.entry.person.id))
+    .map(({ entry }) => entry);
+  const strong = drawn(0), common = drawn(1);
+  const lead = strong.length === limit && common.length > 0 ? limit - 1 : Math.min(strong.length, limit);
+  const sequence = [...strong.slice(0, lead), ...common.slice(0, limit - lead), ...strong.slice(lead), ...common.slice(limit - lead)];
+  const pages = Math.max(1, Math.ceil(sequence.length / limit));
+  const page = ((offset % pages) + pages) % pages;
+  const picks = sequence.slice(page * limit, page * limit + limit);
+  // A short last page is topped up from the start rather than leaving a gap.
+  for (const entry of sequence) { if (picks.length >= limit) break; if (!picks.includes(entry)) picks.push(entry); }
+  return { picks, pages };
 }

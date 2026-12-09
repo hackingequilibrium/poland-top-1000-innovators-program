@@ -555,6 +555,53 @@ export type Database = {
         }
         Relationships: []
       }
+      hub_hidden_suggestions: {
+        Row: {
+          created_at: string
+          event_id: string
+          hidden_person_id: string
+          id: string
+          owner_person_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          hidden_person_id: string
+          id?: string
+          owner_person_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          hidden_person_id?: string
+          id?: string
+          owner_person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_hidden_suggestions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_hidden_suggestions_hidden_person_id_fkey"
+            columns: ["hidden_person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_hidden_suggestions_owner_person_id_fkey"
+            columns: ["owner_person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hub_invitations: {
         Row: {
           created_at: string

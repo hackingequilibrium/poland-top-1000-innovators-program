@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Bell, Bus, Check, ChevronRight, Layers, MapPin, Pin, Search, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, Bell, Bus, Check, ChevronRight, Layers, MapPin, Pin, RefreshCw, Search, TriangleAlert, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { SummitLocation2026 } from "@/lib/locations2026";
 import {
   currentOrNextDay, DAY_DATES, HUB_EVENT_ID, HUB_EVENT_SLUG, nextAgendaItem, sessionEndTimestamp, sessionStartTimestamp,
   type HubAgendaItem, type HubAnnouncement, type HubDirectoryPerson, type HubProfile,
 } from "@/lib/hub";
-import { personSlug, suggestPeople, titleLine } from "@/lib/hubContacts";
+import { toast } from "sonner";
+import { personSlug, pickSuggestions, suggestPeople, titleLine } from "@/lib/hubContacts";
+import type { MeetRow } from "@/lib/hubMeet";
 import {
-  agendaCalendar, dualTimeLabel, eventDateRange, getReadySteps, greeting, profileSteps, relativeDay, sessionStatus, shortDayLabel, showAllSetLine, summitPhase, type HubEventDates,
+  agendaCalendar, dualTimeLabel, eventDateRange, getReadySteps, greeting, profileSteps, relativeDay, sessionStatus, shortDayLabel, showAllSetLine, summitPhase, venueDate, type HubEventDates,
 } from "@/lib/hubHome";
 import { bannerUpdate, isImportantUpdate, pinnedUpdates, updateCategory, updateHeadline } from "@/lib/hubUpdates";
 import type { HubView } from "./HubShell";
@@ -39,14 +41,16 @@ function Row({ icon, title, detail, done = false, onClick }: { icon?: React.Reac
   );
 }
 
-export function HubHome({ profile, items, announcements, readIds, locations, event, onNavigate, onEditProfile }: {
-  profile: HubProfile; items: HubAgendaItem[]; announcements: HubAnnouncement[]; readIds: Set<string>;
+export function HubHome({ profile, items, announcements, readIds, meet, locations, event, onNavigate, onEditProfile }: {
+  profile: HubProfile; items: HubAgendaItem[]; announcements: HubAnnouncement[]; readIds: Set<string>; meet: MeetRow[];
   locations: SummitLocation2026[]; event: HubEventDates; onNavigate: (view: HubView) => void; onEditProfile: () => void;
 }) {
   const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
   const [people, setPeople] = useState<HubDirectoryPerson[]>([]);
-  const [savedCount, setSavedCount] = useState(0);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
+  const [shuffles, setShuffles] = useState(0);
   const { person, membership } = profile;
   const allSetKey = `hub-all-set:${person.id}`;
   const [allSetOpen, setAllSetOpen] = useState(() => {
@@ -68,8 +72,15 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
         all.push(...(data ?? []));
         if (!data || data.length < 100) break;
       }
-      const { count } = await supabase.from("hub_saved_contacts").select("id", { count: "exact", head: true }).eq("event_id", HUB_EVENT_ID).eq("owner_person_id", person.id);
-      if (active) { setPeople(all); setSavedCount(count ?? 0); }
+      const [saved, hidden] = await Promise.all([
+        supabase.from("hub_saved_contacts").select("contact_person_id").eq("event_id", HUB_EVENT_ID).eq("owner_person_id", person.id),
+        supabase.from("hub_hidden_suggestions").select("hidden_person_id").eq("event_id", HUB_EVENT_ID).eq("owner_person_id", person.id),
+      ]);
+      if (active) {
+        setPeople(all);
+        setSavedIds(new Set((saved.data ?? []).map((row) => row.contact_person_id)));
+        setHiddenIds(new Set((hidden.data ?? []).map((row) => row.hidden_person_id)));
+      }
     })();
     return () => { active = false; };
   }, [person.id]);
@@ -97,10 +108,39 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
   const ready = getReadySteps(person, membership);
   const profileProgress = profileSteps(person);
   const profileIncomplete = profileProgress.done < profileProgress.total;
-  // Only real matches with the viewer's goals are suggested; the rest of the row invites browsing.
-  const matches = useMemo(() => suggestPeople(person.id, person.objectives, people).filter((suggestion) => suggestion.matched).slice(0, phase === "during" ? 2 : 3), [person.id, person.objectives, people, phase]);
+  const savedCount = savedIds.size;
+  // Only real matches with the viewer's profile are suggested; the rest of the row invites browsing.
+  const pool = useMemo(() => suggestPeople({
+    id: person.id, objectives: person.objectives, expertise_tags: person.expertise_tags, verticals: person.verticals,
+    city_country: person.city_country, access_days: membership.access_days,
+  }, people), [person, membership.access_days, people]);
+  // People already saved, asked or matched, and those the viewer hid, give their place to new faces.
+  const skipIds = useMemo(() => new Set([...hiddenIds, ...savedIds, ...meet.filter((row) => row.direction === "outgoing" || row.state === "matched").map((row) => row.person_id)]), [hiddenIds, savedIds, meet]);
+  const today = venueDate(now, event.timezone);
+  const shuffleKey = `hub-suggestions:${person.id}:${today}`;
+  useEffect(() => {
+    try { setShuffles(Number(sessionStorage.getItem(shuffleKey)) || 0); } catch { setShuffles(0); }
+  }, [shuffleKey]);
+  const { picks: matches, pages: matchPages } = useMemo(
+    () => pickSuggestions(pool, { seed: `${person.id}:${today}`, offset: shuffles, limit: phase === "during" ? 2 : 3, excludeIds: skipIds }),
+    [pool, person.id, today, shuffles, phase, skipIds],
+  );
+  const showDifferentPeople = () => {
+    const next = shuffles + 1;
+    setShuffles(next);
+    try { sessionStorage.setItem(shuffleKey, String(next)); } catch { /* The next set still shows; it just won't survive a reload. */ }
+  };
+  const setHidden = async (other: HubDirectoryPerson, hide: boolean) => {
+    const apply = (hidden: boolean) => setHiddenIds((current) => { const next = new Set(current); if (hidden) next.add(other.id); else next.delete(other.id); return next; });
+    apply(hide);
+    const { error } = hide
+      ? await supabase.from("hub_hidden_suggestions").upsert({ event_id: HUB_EVENT_ID, owner_person_id: person.id, hidden_person_id: other.id }, { onConflict: "event_id,owner_person_id,hidden_person_id", ignoreDuplicates: true })
+      : await supabase.from("hub_hidden_suggestions").delete().eq("event_id", HUB_EVENT_ID).eq("owner_person_id", person.id).eq("hidden_person_id", other.id);
+    if (error) { apply(!hide); toast.error("Couldn’t update your suggestions. Please try again."); return; }
+    if (hide) toast(`${other.first_name} won’t be suggested again`, { action: { label: "Undo", onClick: () => void setHidden(other, false) } });
+  };
   const others = useMemo(() => people.filter((other) => other.id !== person.id && !matches.some((match) => match.person.id === other.id)).slice(0, 3), [people, person.id, matches]);
-  const hasGoals = person.objectives.length > 0;
+  const hasGoals = person.objectives.length + person.expertise_tags.length + person.verticals.length > 0;
   const browseLabel = people.length > 0 ? `all ${people.length} people` : "people";
 
   const allSet = phase === "before" && ready.open.length === 0;
@@ -256,9 +296,12 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
         </section>}
 
         <section className={CARD} aria-labelledby="hub-suggested-title">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <h2 id="hub-suggested-title" className="text-lg font-bold">People to meet</h2>
-            {hasGoals && matches.length > 0 && <p className="text-sm text-hub-muted">Based on what you’re looking for</p>}
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div>
+              <h2 id="hub-suggested-title" className="text-lg font-bold">People to meet</h2>
+              {hasGoals && matches.length > 0 && <p className="mt-0.5 text-sm text-hub-muted">Based on your profile</p>}
+            </div>
+            {hasGoals && matchPages > 1 && <button type="button" onClick={showDifferentPeople} className={`${TEXT_LINK} inline-flex min-h-11 items-center gap-1.5`}><RefreshCw className="h-4 w-4" aria-hidden="true" />Show different people</button>}
           </div>
           {!hasGoals ? <>
             <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl bg-hub p-4 sm:p-5">
@@ -272,8 +315,9 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
             <button type="button" onClick={() => onNavigate("people")} className={`${TEXT_LINK} mt-4`}>Or browse {browseLabel} <ArrowRight className="inline h-4 w-4 align-[-3px]" aria-hidden="true" /></button>
           </> : <>
             <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-              {matches.map(({ person: match, reason }) => <li key={match.id} className="min-w-0">
-                <button type="button" onClick={() => navigate(`/hub/people/${personSlug(match, slugSource)}`, { state: { fromList: true } })} className="flex h-full w-full items-center gap-3 rounded-xl border border-hub-border p-4 text-left transition-colors hover:bg-[#F6F7FB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:flex-col sm:items-start sm:gap-0">
+              {matches.map(({ person: match, reason }) => <li key={match.id} className="relative min-w-0">
+                <button type="button" onClick={() => void setHidden(match, true)} aria-label={`Hide ${match.first_name} ${match.last_name} from suggestions`} title="Hide from suggestions" className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-xl text-hub-muted hover:text-hub-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-[hsl(var(--hub-action))]"><X className="h-4 w-4" aria-hidden="true" /></button>
+                <button type="button" onClick={() => navigate(`/hub/people/${personSlug(match, slugSource)}`, { state: { fromList: true } })} className="flex h-full w-full items-center gap-3 rounded-xl border border-hub-border p-4 pr-11 text-left transition-colors hover:bg-[#F6F7FB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))] sm:flex-col sm:items-start sm:gap-0">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hub-raised text-sm font-bold sm:h-14 sm:w-14">
                     <HubPhoto source={match.photo_url} className="h-full w-full object-cover" fallback={`${match.first_name[0] ?? ""}${match.last_name[0] ?? ""}`} />
                   </span>

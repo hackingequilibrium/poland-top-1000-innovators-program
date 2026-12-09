@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { countdownLabel, dualTimeLabel, eventDateRange, agendaCalendar, getReadySteps, greeting, profileSteps, relativeDay, sessionStatus, showAllSetLine, summitPhase } from "./hubHome";
-import { suggestPeople } from "./hubContacts";
+import { pickSuggestions, suggestPeople } from "./hubContacts";
 
 const event = { start_date: "2026-12-14", end_date: "2026-12-17", timezone: "America/Los_Angeles" };
 const at = (iso: string) => new Date(iso).getTime();
@@ -51,24 +51,86 @@ test("profile prompt counts the five recommended fields", () => {
   assert.equal(`${progress.done} of ${progress.total}`, "2 of 5");
 });
 
-test("suggested people: answering goals first, then shared goals; only real matches get a match line", () => {
-  const someone = (id: string, objectives: string[], roles: string[] = ["attendee"]) => ({ id, first_name: id, last_name: "X", objectives, photo_url: "", roles });
+const someone = (id: string, objectives: string[], roles: string[] = ["attendee"], extra: { expertise_tags?: string[]; verticals?: string[]; city_country?: string; access_days?: number[] } = {}) =>
+  ({ id, first_name: id, last_name: "X", objectives, roles, ...extra });
+
+test("suggested people: answering goals outrank things in common; only real links count as a match", () => {
   const people = [
     someone("shared", ["Professional networking"]),
     someone("offers", ["Offer mentorship"]),
     someone("mentor", ["Offer mentorship"], ["mentor"]),
     someone("investor", ["Discover investment opportunities"], ["investor", "speaker"]),
-    someone("none", ["US market entry"]),
     someone("me", ["Find mentors", "Professional networking"]),
   ];
-  const result = suggestPeople("me", ["Find mentors", "Professional networking"], people, 5);
-  assert.deepEqual(result.map((entry) => entry.person.id), ["mentor", "offers", "shared", "investor", "none"]);
-  assert.deepEqual(result.map((entry) => entry.matched), [true, true, true, false, false]);
+  const result = suggestPeople({ id: "me", objectives: ["Find mentors", "Professional networking"] }, people);
+  assert.deepEqual(result.map((entry) => entry.person.id), ["mentor", "offers", "shared", "investor"]);
+  assert.deepEqual(result.map((entry) => entry.matched), [true, true, true, false]);
+  assert.deepEqual(result.map((entry) => entry.tier), [0, 0, 1, 1]);
   assert.equal(result[0].reason, "Mentor · you’re looking for mentors");
   assert.equal(result[1].reason, "Offers mentorship · you’re looking for mentors");
-  assert.equal(result[2].reason, "You’re both here for professional networking");
-  assert.equal(result[3].reason, "Investor · speaking at the summit");
-  assert.ok(suggestPeople("me", [], people).every((entry) => !entry.matched));
+  assert.equal(result[2].reason, "You both share an interest for professional networking");
+  assert.ok(suggestPeople({ id: "me", objectives: [] }, people).every((entry) => !entry.matched));
+});
+
+test("suggested people: a shared vertical or expertise is a match; a shared city or shared days alone is not", () => {
+  const me = { id: "me", objectives: ["Find collaborators"], verticals: ["Space & Aviation"], expertise_tags: ["Strategic management"], city_country: "Warsaw, Poland", access_days: [1, 2] };
+  const result = suggestPeople(me, [
+    someone("goal", ["Find collaborators"]),
+    someone("vertical", [], ["attendee"], { verticals: ["Space & Aviation"] }),
+    someone("expert", [], ["attendee"], { expertise_tags: ["  strategic  MANAGEMENT "] }),
+    someone("neighbour", [], ["attendee"], { city_country: "Kraków, Poland", access_days: [1, 2] }),
+    someone("near-vertical", [], ["attendee"], { verticals: ["Space & Aviation"], city_country: "warsaw", access_days: [2] }),
+  ]);
+  const by = (id: string) => result.find((entry) => entry.person.id === id)!;
+  assert.equal(by("goal").reason, "You both want to find collaborators");
+  assert.equal(by("vertical").reason, "Also in Space & Aviation");
+  assert.equal(by("expert").reason, "Shares your expertise in Strategic management");
+  assert.equal(by("neighbour").matched, false);
+  assert.ok(by("near-vertical").score > by("vertical").score);
+});
+
+const pool = (strong: number, common: number) => suggestPeople({ id: "me", objectives: ["Find mentors", "Professional networking"] }, [
+  ...Array.from({ length: strong }, (_, index) => someone(`mentor-${index}`, ["Offer mentorship"])),
+  ...Array.from({ length: common }, (_, index) => someone(`peer-${index}`, ["Professional networking"])),
+]);
+const ids = (entries: { person: { id: string } }[]) => entries.map((entry) => entry.person.id);
+
+test("the same day shows the same people; another day shows different ones", () => {
+  const all = pool(8, 6);
+  const today = ids(pickSuggestions(all, { seed: "me:2026-12-10" }).picks);
+  assert.deepEqual(ids(pickSuggestions(all, { seed: "me:2026-12-10" }).picks), today);
+  assert.notDeepEqual(ids(pickSuggestions(all, { seed: "me:2026-12-11" }).picks), today);
+  assert.equal(today.length, 3);
+});
+
+test("answering matches fill the row before common-ground ones", () => {
+  for (const seed of ["a", "b", "c", "d"]) assert.ok(ids(pickSuggestions(pool(5, 9), { seed }).picks).every((id) => id.startsWith("mentor")));
+  assert.deepEqual(ids(pickSuggestions(pool(1, 9), { seed: "a" }).picks).filter((id) => id.startsWith("mentor")), ["mentor-0"]);
+});
+
+test("exactly three answering matches leave one place for someone new, so the row can still change", () => {
+  const picks = ids(pickSuggestions(pool(3, 9), { seed: "a" }).picks);
+  assert.equal(picks.filter((id) => id.startsWith("mentor")).length, 2);
+  assert.equal(picks.filter((id) => id.startsWith("peer")).length, 1);
+});
+
+test("“Show different people” goes through every match before repeating", () => {
+  const all = pool(4, 4);
+  const { pages } = pickSuggestions(all, { seed: "s" });
+  assert.equal(pages, 3);
+  const seen = new Set<string>();
+  for (let offset = 0; offset < pages; offset += 1) ids(pickSuggestions(all, { seed: "s", offset }).picks).forEach((id) => seen.add(id));
+  assert.equal(seen.size, 8);
+  assert.deepEqual(ids(pickSuggestions(all, { seed: "s", offset: pages }).picks), ids(pickSuggestions(all, { seed: "s" }).picks));
+  assert.equal(pickSuggestions(pool(2, 1), { seed: "s" }).pages, 1);
+});
+
+test("hidden, saved and already contacted people are never suggested, and unmatched people never fill a place", () => {
+  const all = pool(4, 4);
+  const excludeIds = new Set(["mentor-0", "peer-1"]);
+  for (let offset = 0; offset < 4; offset += 1) assert.ok(ids(pickSuggestions(all, { seed: "s", offset, excludeIds }).picks).every((id) => !excludeIds.has(id)));
+  const none = suggestPeople({ id: "me", objectives: ["Find mentors"] }, [someone("stranger", ["US market entry"])]);
+  assert.deepEqual(pickSuggestions(none, { seed: "s" }).picks, []);
 });
 
 test("Get ready: open steps first, finished ones last, visibility open until the participant confirms it", () => {
