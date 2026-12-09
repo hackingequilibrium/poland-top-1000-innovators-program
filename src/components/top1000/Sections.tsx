@@ -9,6 +9,7 @@ import bilingersAsset from "@/assets/bilingers.png.asset.json";
 import katowiceAsset from "@/assets/katowice-logo.png.asset.json";
 import katowiceShaftAsset from "@/assets/katowice-shaft-logo.png.asset.json";
 import volkswagenAsset from "@/assets/volkswagen-logo-white.png.asset.json";
+import pillsburyLawAsset from "@/assets/pillsbury-law.png.asset.json";
 import venueStanford from "@/assets/venue-stanford.jpg";
 import venueUcsf from "@/assets/venue-ucsf.jpg";
 import venueBerkeley from "@/assets/venue-berkeley.jpg";
@@ -1478,6 +1479,12 @@ const sponsorsAndPartners: Partner[] = [
     href: "https://sfstartuplabs.com/",
     img: sfStartupLabs,
     imgClass: "h-14 md:h-20 w-auto object-contain",
+  },
+  {
+    name: "Pillsbury Law",
+    href: "https://www.pillsburylaw.com/",
+    img: pillsburyLawAsset.url,
+    imgClass: "h-10 md:h-12 w-auto object-contain",
   },
 ];
 
