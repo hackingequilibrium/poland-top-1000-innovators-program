@@ -7,6 +7,7 @@ import { HubParticipants, type AdminParticipant } from "@/components/admin/HubPa
 import { HubAssignments } from "@/components/admin/HubAssignments";
 import { HubAnnouncements } from "@/components/admin/HubAnnouncements";
 import { HubJoinRequests, type HubJoinRequest } from "@/components/admin/HubJoinRequests";
+import { HubMeetLog } from "@/components/admin/HubMeetLog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function HubAdmin() {
@@ -47,5 +48,5 @@ export function HubAdmin() {
   });
 
   if (loading) return <div className="flex justify-center py-16"><Loader2 className="animate-spin" /></div>;
-  return <Tabs defaultValue="participants"><TabsList><TabsTrigger value="participants">Participants &amp; invitations</TabsTrigger><TabsTrigger value="requests">Requests to join{requests.some((request) => request.status === "pending") ? ` (${requests.filter((request) => request.status === "pending").length})` : ""}</TabsTrigger><TabsTrigger value="workshops">Workshop assignments</TabsTrigger><TabsTrigger value="announcements">Announcements</TabsTrigger></TabsList><TabsContent value="participants"><HubParticipants rows={participants} onRefresh={load} /></TabsContent><TabsContent value="requests"><HubJoinRequests requests={requests} onRefresh={load} /></TabsContent><TabsContent value="workshops"><HubAssignments participants={participants} blocks={blocks} groups={groups} assignments={assignments} onRefresh={load} /></TabsContent><TabsContent value="announcements"><HubAnnouncements announcements={announcements} participants={participants} groups={groups} readCounts={readCounts} onRefresh={load} /></TabsContent></Tabs>;
+  return <Tabs defaultValue="participants"><TabsList><TabsTrigger value="participants">Participants &amp; invitations</TabsTrigger><TabsTrigger value="requests">Requests to join{requests.some((request) => request.status === "pending") ? ` (${requests.filter((request) => request.status === "pending").length})` : ""}</TabsTrigger><TabsTrigger value="workshops">Workshop assignments</TabsTrigger><TabsTrigger value="announcements">Announcements</TabsTrigger><TabsTrigger value="meetings">Meetings</TabsTrigger></TabsList><TabsContent value="participants"><HubParticipants rows={participants} onRefresh={load} /></TabsContent><TabsContent value="requests"><HubJoinRequests requests={requests} onRefresh={load} /></TabsContent><TabsContent value="workshops"><HubAssignments participants={participants} blocks={blocks} groups={groups} assignments={assignments} onRefresh={load} /></TabsContent><TabsContent value="announcements"><HubAnnouncements announcements={announcements} participants={participants} groups={groups} readCounts={readCounts} onRefresh={load} /></TabsContent><TabsContent value="meetings"><HubMeetLog /></TabsContent></Tabs>;
 }

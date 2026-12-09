@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Loader2, RefreshCw, WifiOff } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { updatesForParticipant } from "@/lib/hubUpdates";
 import { buildMyAgenda, HUB_EVENT_ID, HUB_EVENT_SLUG, HUB_TIMEZONE, type HubAnnouncement, type HubAssignment, type HubMembership, type HubPerson, type HubProfile as HubProfileData, type HubWorkshopBlock, type HubWorkshopGroup } from "@/lib/hub";
 import type { HubEventDates } from "@/lib/hubHome";
 import { loadLocations2026, type SummitLocation2026 } from "@/lib/locations2026";
@@ -92,7 +93,11 @@ export default function Hub() {
       setAssignments((assignmentResult.data ?? []) as HubAssignment[]);
       setBlocks((blockResult.data ?? []) as HubWorkshopBlock[]);
       setGroups((groupResult.data ?? []) as HubWorkshopGroup[]);
-      setAnnouncements((announcementResult.data ?? []) as HubAnnouncement[]);
+      // Organizers can read every update; their own Hub still shows only what is addressed to them.
+      setAnnouncements(updatesForParticipant((announcementResult.data ?? []) as HubAnnouncement[], {
+        personId, roles: membershipResult.data.roles, accessDays: membershipResult.data.access_days,
+        groupIds: (assignmentResult.data ?? []).filter((assignment) => assignment.person_id === personId).map((assignment) => assignment.group_id),
+      }));
       setReadIds(new Set((readsResult.data ?? []).map((row) => row.announcement_id)));
       if (eventResult.data) setEventDates(eventResult.data);
       setStatus("ready");

@@ -76,3 +76,15 @@ test("a pinned update stays on Home until its pin time, then drops off", () => {
   assert.deepEqual(pinnedUpdates(updates, Date.parse("2026-12-14T08:59:00-08:00")).map((update) => update.id), ["badge"]);
   assert.deepEqual(pinnedUpdates(updates, Date.parse("2026-12-14T09:00:00-08:00")), []);
 });
+
+test("an organizer's own Updates hold only what is addressed to them", async () => {
+  const { updatesForParticipant } = await import("./hubUpdates");
+  const update = (id: string, target_type: string, target_value = "") => ({ id, target_type, target_value });
+  const all = [
+    update("everyone", "everyone"), update("my-role", "role", "speaker"), update("other-role", "role", "investor"),
+    update("my-day", "day", "2"), update("other-day", "day", "4"), update("my-group", "group", "g1"), update("other-group", "group", "g2"),
+    update("my-match", "person", "me"), update("their-match", "person", "lukasz"),
+  ];
+  const mine = updatesForParticipant(all, { personId: "me", roles: ["speaker", "team"], accessDays: [1, 2], groupIds: ["g1"] });
+  assert.deepEqual(mine.map((item) => item.id), ["everyone", "my-role", "my-day", "my-group", "my-match"]);
+});

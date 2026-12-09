@@ -211,6 +211,13 @@
       "when": 1796797515034,
       "tag": "0029_hub_meet_match_emailed",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796839510947,
+      "tag": "0030_hub_admin_meet_log",
+      "breakpoints": true
     }
   ]
 }

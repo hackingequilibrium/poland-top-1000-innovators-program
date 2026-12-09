@@ -1556,6 +1556,23 @@ export type Database = {
         Args: { p_event_slug?: string }
         Returns: string
       }
+      hub_admin_meet_log: {
+        Args: { p_event_slug: string }
+        Returns: {
+          created_at: string
+          from_email_status: string
+          from_name: string
+          from_notice_read: boolean
+          from_person_id: string
+          matched_at: string
+          request_id: string
+          state: string
+          to_email_status: string
+          to_name: string
+          to_notice_read: boolean
+          to_person_id: string
+        }[]
+      }
       hub_approve_join_request: {
         Args: { p_request_id: string }
         Returns: string

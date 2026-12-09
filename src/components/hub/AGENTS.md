@@ -6,3 +6,4 @@
 - `accept_meet` on memberships gates new meeting requests in `hub_meet_send` and is returned by `hub_directory` as `accepts_meet`; answering an existing request still works.
 - Match emails go through the `hub-meet-match-email` function, called unawaited after a match; it checks the recorded match and claims `match_emailed_at` before sending, so both people are emailed once and a failed email never blocks the match.
 - HubShell sets the browser theme colour from its computed page background and restores it on unmount, so the light workspace does not change public access screens.
+- A participant's own Hub Updates go through `updatesForParticipant` in `src/lib/hubUpdates.ts` after loading, because admin read access returns every update; organizer oversight of meeting requests is the admin-only `hub_admin_meet_log` RPC (no note, "Not now" reads as waiting), shown in the admin Meetings tab.
