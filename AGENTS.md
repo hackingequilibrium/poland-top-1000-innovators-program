@@ -41,4 +41,3 @@
 - Which Hub agenda rows are logistics (buses, breaks, lunch) and their short wording come from `logisticsRow` in `src/lib/hub.ts`; HubAgenda renders those as slim rows, and the public agenda is unaffected.
 - Website links to the Hub are plain links to `/hub`; the phone menu is a Radix dialog inside TopNav, shared by homepage and Agenda, so sign-in rules stay in the Hub.
 - Hub meeting requests: no direct table access, only `hub_meet_*` RPCs, so "Not now" never reaches the sender.
-- Home suggestions: `suggestPeople` scores and `pickSuggestions` rotates (seed = viewer + venue date, offset = refreshes), both pure in `src/lib/hubContacts.ts`; hidden people are owner-only rows in `hub_hidden_suggestions`, so nobody learns they were hidden.
