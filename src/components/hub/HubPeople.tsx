@@ -233,13 +233,13 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
       {collapsed && tab === "everyone" && <div className="hub-people-compact lg:hidden" aria-label="People toolbar">
         <span className="font-display text-lg font-extrabold">People <span className="ml-2 text-sm font-medium text-hub-muted">· {filtered.length}</span></span>
         <div className="ml-auto flex gap-1">
-          <Button variant="ghost" size="icon" title="Search participants" aria-label="Search participants" onClick={() => revealControls(false)} className="hub-focus h-11 w-11 text-hub-foreground hover:bg-hub-raised"><Search className="!h-5 !w-5" /></Button>
-          <Button variant="ghost" size="icon" title="Filter participants" aria-label="Filter participants" onClick={() => revealControls(true)} className="hub-focus h-11 w-11 text-hub-foreground hover:bg-hub-raised"><SlidersHorizontal className="!h-5 !w-5" /></Button>
+          <Button variant="ghost" size="icon" title="Search participants" aria-label="Search participants" onClick={() => revealControls(false)} className="hub-focus h-11 w-11 text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><Search className="!h-5 !w-5" /></Button>
+          <Button variant="ghost" size="icon" title="Filter participants" aria-label="Filter participants" onClick={() => revealControls(true)} className="hub-focus h-11 w-11 text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><SlidersHorizontal className="!h-5 !w-5" /></Button>
         </div>
       </div>}
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-display text-4xl font-extrabold">People</h1>
-        <Button asChild variant="ghost" size="icon" title="My QR card" className="hub-focus h-11 w-11 text-hub-foreground hover:bg-hub-raised lg:hidden"><Link to={`/hub/people/${slugOf(mine)}`} state={{ qr: true, fromList: true }} aria-label="My QR card"><QrCode className="!h-6 !w-6" /></Link></Button>
+        <Button asChild variant="ghost" size="icon" title="My QR card" className="hub-focus h-11 w-11 text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground lg:hidden"><Link to={`/hub/people/${slugOf(mine)}`} state={{ qr: true, fromList: true }} aria-label="My QR card"><QrCode className="!h-6 !w-6" /></Link></Button>
       </div>
       <MeetTabs tab={tab} onChange={setTab} requests={incoming.length} />
       {tab === "requests" ? <MeetRequests incoming={incoming} sent={sent} busy={meetBusy} linkTo={(person) => `/hub/people/${slugOf(person)}${tabQuery}`} onAccept={(entry) => void respond(entry, "accept")} onNotNow={(entry) => void respond(entry, "not_now")} onWithdraw={(entry) => void withdraw(entry)} /> : <>
