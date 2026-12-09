@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check, UserRoundPlus } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { HubDirectoryPerson } from "@/lib/hub";
 import { roleLabel, titleLine } from "@/lib/hubContacts";
@@ -34,15 +34,13 @@ export function MeetTabs({ tab, onChange, requests }: { tab: MeetTab; onChange: 
   );
 }
 
-/** Small status under a person's row. In My contacts the agreed line is spelled out. */
-export function MeetLabel({ status, contacts = false }: { status: MeetStatus; contacts?: boolean }) {
+/** Inline on the mobile role line; a quiet right-aligned indicator on desktop. */
+export function MeetLabel({ status }: { status: MeetStatus }) {
   if (status === "none") return null;
-  if (status === "matched") return contacts
-    ? <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#1F6B3A]"><Check className="h-4 w-4 shrink-0" />Both keen · contact details shared</p>
-    : <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-[#E8F4EC] px-2 py-0.5 text-xs font-bold text-[#1F6B3A]"><Check className="h-3 w-3" />Both keen</span>;
+  if (status === "matched") return <span className="hub-meet-label hub-meet-label-matched"><Check aria-hidden="true" />You're both keen</span>;
   return status === "incoming"
-    ? <span className="mt-1.5 inline-block rounded-md bg-[#FCEBEC] px-2 py-0.5 text-xs font-bold text-[#A61C24]">Wants to meet you</span>
-    : <span className="mt-1.5 inline-block rounded-md bg-hub px-2 py-0.5 text-xs font-bold text-hub-muted lg:bg-hub-raised">Sent</span>;
+    ? <span className="hub-meet-label hub-meet-label-incoming"><UserRoundPlus aria-hidden="true" />Wants to meet you</span>
+    : <span className="hub-meet-label hub-meet-label-sent"><Check aria-hidden="true" />Request sent</span>;
 }
 
 /** The meeting block at the top of someone else's profile. */

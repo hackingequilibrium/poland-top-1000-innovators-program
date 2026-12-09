@@ -283,6 +283,7 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
             const line = titleLine(person);
             const linkedin = safeHubUrl(person.linkedin_url);
             const isSaved = saved.has(person.id);
+            const status = own ? "none" : meetStatus(meet, person.id);
             return (
               <li key={person.id} className="hub-person-row">
                 <Avatar person={person} own={own} />
@@ -290,17 +291,20 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
                   <Link to={`/hub/people/${slugOf(person)}${tabQuery}`} state={{ fromList: true }} className="hub-person-link block text-base font-bold leading-snug text-hub-foreground">
                     {person.first_name} {person.last_name}{own && <span className="font-normal text-hub-muted"> (you)</span>}
                   </Link>
-                  <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-hub-muted lg:hidden" title={[person.roles.map(roleLabel).join(", "), line].filter(Boolean).join(" · ")}>
-                    <span className="font-semibold text-[#1E2B6E]">{person.roles.map(roleLabel).join(", ")}</span>{person.roles.length > 0 && line ? " · " : ""}{line}
-                  </p>
+                  <div className="lg:hidden">
+                    {line && <p className="mt-0.5 truncate text-sm leading-snug text-hub-muted" title={line}>{line}</p>}
+                    <div className="hub-person-role-line mt-0.5 text-sm leading-snug">
+                      <span className="hub-person-role font-semibold">{person.roles.map(roleLabel).join(", ")}</span>
+                      {status !== "none" && <><span aria-hidden="true" className="text-hub-muted">·</span><MeetLabel status={status} /></>}
+                    </div>
+                  </div>
                   <div className="hidden lg:block">
                     {line ? <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-hub-muted" title={line}>{line}</p> : own ? <p className="mt-0.5 text-sm font-medium leading-snug text-hub-accent">Add your title and organization</p> : null}
                     <div className="mt-1.5 flex flex-wrap gap-1.5"><RoleChips roles={person.roles} /></div>
                   </div>
-                  {!own && <MeetLabel status={meetStatus(meet, person.id)} contacts={contactsOnly} />}
                 </div>
                 <div className="relative z-10 flex shrink-0 items-center gap-1">
-                  {person.expertise_tags.slice(0, 2).map((tag) => <span key={tag} className="mr-2 hidden rounded-full bg-hub px-3 py-1 text-xs text-hub-muted lg:inline">{tag}</span>)}
+                  {status !== "none" ? <div className="mr-2 hidden lg:block"><MeetLabel status={status} /></div> : person.expertise_tags.slice(0, 2).map((tag) => <span key={tag} className="mr-2 hidden rounded-full bg-hub px-3 py-1 text-xs text-hub-muted lg:inline">{tag}</span>)}
                   {own ? (profileCompleteness(me.person) < 100 && <button type="button" onClick={onCompleteProfile} className="hub-focus hidden rounded-md px-2 py-2 text-sm font-bold text-hub-foreground hover:underline lg:inline-flex">Complete profile</button>) : <>
                     {linkedin && <a href={linkedin} target="_blank" rel="noreferrer" aria-label={`${person.first_name} ${person.last_name} on LinkedIn`} className="hub-focus hidden h-10 w-10 items-center justify-center rounded-full text-hub-muted hover:bg-hub-raised hover:text-hub-foreground sm:flex"><Linkedin className="h-[18px] w-[18px]" /></a>}
                     <Button variant="ghost" type="button" onClick={() => void toggleSaved(person)} aria-pressed={isSaved} aria-label={isSaved ? `Remove ${person.first_name} ${person.last_name} from my contacts` : `Save ${person.first_name} ${person.last_name} to my contacts`} className={`hub-focus flex h-11 w-11 items-center justify-center rounded-full p-0 hover:bg-hub-raised ${isSaved ? "text-hub-accent hover:text-hub-accent" : "text-hub-muted hover:text-hub-foreground"}`}><Bookmark className="!h-5 !w-5" fill={isSaved ? "currentColor" : "none"} /></Button>
