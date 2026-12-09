@@ -4,3 +4,4 @@
 - The Profile tab is `HubProfileHome` (privacy switches saved one at a time via `hub_set_privacy`, data rows, sign out); the form is `HubProfileEdit`, opened from it, so privacy choices never depend on saving the form.
 - "Delete my account" only flags `hub_memberships.deletion_requested_at` via `hub_request_deletion` (hides at once, emails the privacy contact); only an admin deletes the `hub_people` row, so nothing is erased without an organizer.
 - `accept_meet` on memberships gates new meeting requests in `hub_meet_send` and is returned by `hub_directory` as `accepts_meet`; answering an existing request still works.
+- Match emails go through the `hub-meet-match-email` function, called unawaited after a match; it checks the recorded match and claims `match_emailed_at` before sending, so both people are emailed once and a failed email never blocks the match.

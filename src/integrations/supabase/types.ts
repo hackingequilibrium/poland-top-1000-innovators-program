@@ -661,6 +661,7 @@ export type Database = {
           event_id: string
           from_person_id: string
           id: string
+          match_emailed_at: string | null
           note: string
           responded_at: string | null
           status: string
@@ -672,6 +673,7 @@ export type Database = {
           event_id: string
           from_person_id: string
           id?: string
+          match_emailed_at?: string | null
           note?: string
           responded_at?: string | null
           status?: string
@@ -682,6 +684,7 @@ export type Database = {
           event_id?: string
           from_person_id?: string
           id?: string
+          match_emailed_at?: string | null
           note?: string
           responded_at?: string | null
           status?: string

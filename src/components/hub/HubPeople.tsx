@@ -171,6 +171,8 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
   const [noteFor, setNoteFor] = useState<HubDirectoryPerson | null>(null);
   const [celebrate, setCelebrate] = useState<HubDirectoryPerson | null>(null);
   const meetFailed = (message?: string) => toast.error(message || "That didn’t go through. Please try again.");
+  // Unawaited: a failed email never blocks the match, and the function emails each match only once.
+  const matchEmail = (person: HubDirectoryPerson) => { void supabase.functions.invoke("hub-meet-match-email", { body: { personId: person.id } }).catch(() => undefined); };
   const sendRequest = async (person: HubDirectoryPerson, note: string) => {
     setMeetBusy(true);
     const { data, error } = await supabase.rpc("hub_meet_send", { p_event_slug: HUB_EVENT_SLUG, p_person_id: person.id, p_note: note });
@@ -178,7 +180,7 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
     if (error) { meetFailed(error.message); return; }
     setNoteFor(null);
     await onMeetChange();
-    if (data === "matched") setCelebrate(person);
+    if (data === "matched") { setCelebrate(person); matchEmail(person); }
   };
   const respond = async ({ row, person }: MeetEntry, action: "accept" | "not_now" | "undo") => {
     setMeetBusy(true);
@@ -186,7 +188,7 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
     setMeetBusy(false);
     if (error) { meetFailed(error.message); void onMeetChange(); return; }
     await onMeetChange();
-    if (action === "accept") setCelebrate(person);
+    if (action === "accept") { setCelebrate(person); matchEmail(person); }
     if (action === "not_now") toast(`Removed ${person.first_name} from your list`, { action: { label: "Undo", onClick: () => void respond({ row, person }, "undo") } });
   };
   const withdraw = async ({ row, person }: MeetEntry) => {
