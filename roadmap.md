@@ -89,3 +89,4 @@
 - [x] Simplify participant profiles: top meeting/save actions, Contact section with readable email and Copy/Write, expandable four-line bio, concise shared-goal line.
 - [x] Verify updated profiles on phone and desktop, including email copy, bio expansion and vCard download.
 - [x] Keep existing contact-sharing choices, confirmed by Agata; no three-level privacy change.
+- [x] Add Bogdan Klich's 6:45–7:05 PM keynote as a nested subpoint at the start of the Gala Dinner on public and Hub agendas.

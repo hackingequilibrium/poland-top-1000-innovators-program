@@ -376,6 +376,22 @@ test('Day 2: no gap after the 9:25 signing, lunch runs 55 minutes and the Gala D
   assert.equal(day.sessions.find(session => session.title === 'Networking Lunch')?.time, '12:10–1:05 PM');
 });
 
+test('Day 2: Bogdan Klich opens the unchanged Gala Dinner with a nested 20-minute keynote', () => {
+  const day = agendaDays.find(day => day.id === 'day-2');
+  const gala = day?.sessions.find(session => session.title === 'Gala Dinner');
+  assert.ok(gala);
+  assert.equal(gala.time, '6:45–8:45 PM');
+  assert.equal(day.sessions.filter(session => session.title.startsWith('Gala Dinner')).length, 1);
+  assert.deepEqual(gala.subSessions, [{
+    time: '6:45–7:05 PM',
+    title: 'Keynote: Science and Technology Cooperation Between Poland and the United States for a Stronger NATO',
+    details: ['Bogdan Klich'],
+    sessionType: 'keynote',
+  }]);
+  const bogdan = confirmedSpeakers().find(speaker => speaker.name === 'Bogdan Klich');
+  assert.ok(bogdan?.sessions.some(session => session.dayId === 'day-2' && session.time === '6:45–7:05 PM' && session.sessionType === 'keynote'));
+});
+
 test('Day 2: Semiconductors Sovereignty runs 30 minutes', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.equal(day?.sessions.find(session => session.title === 'Semiconductors Sovereignty')?.time, '11:05–11:35 AM');

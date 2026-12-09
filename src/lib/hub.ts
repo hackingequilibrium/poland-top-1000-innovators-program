@@ -209,7 +209,8 @@ export function buildMyAgenda(
       const key = `${day.id}-${session.time}-${session.title}`;
       const ledTracks = (session.tracks ?? []).filter((track) => track.details?.includes(name));
       if (!blockKey && !session.tracks?.length) {
-        items.push({ ...base, key, role: session.details.includes(name) ? "speaking" : null });
+        const speaking = session.details.includes(name) || (session.subSessions ?? []).some(subSession => subSession.details.includes(name));
+        items.push({ ...base, key, role: speaking ? "speaking" : null });
         continue;
       }
       if (ledTracks.length > 0 || session.details.includes(name)) {

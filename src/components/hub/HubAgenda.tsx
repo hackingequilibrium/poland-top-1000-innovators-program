@@ -63,6 +63,13 @@ export function HubAgenda({ profile, myItems }: { profile: HubProfile; myItems: 
                     <div className="flex gap-2"><dt className="font-bold text-hub-foreground">Facilitator</dt><dd>{item.group.facilitator || "To be announced"}</dd></div>
                   </dl>}
                   {names.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-sm leading-relaxed text-hub-muted">{names.filter((name) => agendaPhotos[name]).slice(0, 3).map((name) => <img key={name} src={agendaPhotos[name]} alt="" className="h-7 w-7 rounded-full object-cover" />)}{names.length > 1 ? `${names[0]} and ${names.length - 1} ${names.length === 2 ? "other" : "others"}` : names[0]}</p>}
+                  {item.session.subSessions && item.session.subSessions.length > 0 && <div className="mt-4 space-y-4 border-t border-hub-border pt-4">
+                    {item.session.subSessions.map(subSession => <div key={`${subSession.time}-${subSession.title}`} className="border-l-2 border-hub-border pl-3">
+                      <p className="text-xs font-bold text-hub-accent">{subSession.time}</p>
+                      <h3 className="mt-1 text-sm font-semibold leading-snug">{subSession.title}</h3>
+                      {subSession.details.length > 0 && <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-hub-muted">{subSession.details.filter(name => agendaPhotos[name]).map(name => <img key={name} src={agendaPhotos[name]} alt="" className="h-7 w-7 rounded-full object-cover" />)}{subSession.details.join(", ")}</p>}
+                    </div>)}
+                  </div>}
                   {item.group?.resources_url && <a href={item.group.resources_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">Preparation materials</a>}
                 </div>
               )}

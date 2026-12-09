@@ -68,8 +68,10 @@ import alexMocarskiPhoto from "@/assets/alex-mocarski.png.asset.json";
 import johnRicciPhoto from "@/assets/john-ricci.png.asset.json";
 import cyrylKozaczewskiPhoto from "@/assets/cyryl-kozaczewski-agenda.png.asset.json";
 import mariaKaszynskaPhoto from "@/assets/maria-kaszynska.png.asset.json";
+import bogdanKlichPhoto from "@/assets/bogdan-klich.jpg.asset.json";
 
 export const agendaPhotos: Record<string, string> = {
+  "Bogdan Klich": bogdanKlichPhoto.url,
   "Maria Kaszyńska": mariaKaszynskaPhoto.url,
   "John Ricci": johnRicciPhoto.url,
   "Cyryl Kozaczewski": cyrylKozaczewskiPhoto.url,
@@ -147,6 +149,7 @@ export const agendaPhotoClasses: Record<string, string> = {
   "Mark Chandler": "object-[center_25%]",
   "Wojciech Balczun": "object-[42%_center]",
   "Leah Walker": "object-center",
+  "Bogdan Klich": "object-top",
   "Christina Harvey": "object-center",
   "Dariusz Rosati": "object-top",
   "Michael Lepech": "object-top",
@@ -156,12 +159,15 @@ export const agendaPhotoClasses: Record<string, string> = {
 
 export type AgendaTrack = { title: string; details?: string[]; note?: string };
 export type AgendaSessionType = "opening" | "keynote" | "presentation" | "panel" | "fireside" | "workshop";
+export type AgendaSubSession = { time: string; title: string; details: string[]; sessionType?: AgendaSessionType };
 export type AgendaSession = {
   time: string;
   title: string;
   details: string[];
   subtitle?: string;
   tracks?: AgendaTrack[];
+  // A timed item within the parent session, rather than a separate agenda row or workshop track.
+  subSessions?: AgendaSubSession[];
   sessionType?: AgendaSessionType;
   // Keeps planned speakers in the data (admin roster, email drafts) while showing none of them on the public agenda.
   hideSpeakers?: boolean;
@@ -548,7 +554,17 @@ export const agendaDays: AgendaDay[] = [
       {
         "time": "6:45–8:45 PM",
         "title": "Gala Dinner",
-        "details": []
+        "details": [],
+        "subSessions": [
+          {
+            "time": "6:45–7:05 PM",
+            "title": "Keynote: Science and Technology Cooperation Between Poland and the United States for a Stronger NATO",
+            "details": [
+              "Bogdan Klich"
+            ],
+            "sessionType": "keynote"
+          }
+        ]
       },
       {
         "time": "8:30 PM",
@@ -846,7 +862,7 @@ export type ConfirmedSpeaker = { name: string; sessions: ConfirmedSpeakerSession
 // Every person named in a visible agenda row (incl. workshop tracks), A→Z by surname.
 export function confirmedSpeakers(days: AgendaDay[] = agendaDays): ConfirmedSpeaker[] {
   const map = new Map<string, ConfirmedSpeaker>();
-  const add = (name: string, day: AgendaDay, s: AgendaSession, title: string, participants: string[]) => {
+  const add = (name: string, day: AgendaDay, s: Pick<AgendaSession, "time" | "sessionType">, title: string, participants: string[]) => {
     if (!(name in agendaPhotos)) return;
     const entry = map.get(name) ?? { name, sessions: [] };
     if (!entry.sessions.some(x => x.day === day.day && x.time === s.time && x.title === title)) {
@@ -865,6 +881,7 @@ export function confirmedSpeakers(days: AgendaDay[] = agendaDays): ConfirmedSpea
   for (const day of days) for (const s of day.sessions) {
     if (isHiddenSession(day.id, s)) continue;
     s.details.forEach(n => add(n, day, s, s.title, s.details));
+    s.subSessions?.forEach(subSession => subSession.details.forEach(n => add(n, day, subSession, subSession.title, subSession.details)));
     s.tracks?.forEach(t => t.details?.forEach(n => add(n, day, s, `${s.title} — ${t.title}`, t.details ?? [])));
   }
   const surname = (n: string) => n.trim().split(/\s+/).pop() ?? n;

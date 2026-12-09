@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { speakerBios } from "@/components/top1000/Sections";
 import privacyPolicy from "@/assets/Privacy_Policy.pdf.asset.json";
 
-import { agendaDays, agendaPhotos, agendaPhotoClasses, isHiddenSession, type AgendaSession, type AgendaTrack } from "@/data/agenda2026";
+import { agendaDays, agendaPhotos, agendaPhotoClasses, isHiddenSession, type AgendaSession, type AgendaSubSession, type AgendaTrack } from "@/data/agenda2026";
 import { loadLocations2026, locationsByDay, safeExternalUrl, type SummitLocation2026 } from "@/lib/locations2026";
 
 const cleanName = (name: string) => name.replace(/\s*\((proposed|tentative)\)$/, ""), photoFor = (name: string) => agendaPhotos[cleanName(name)];
@@ -107,6 +107,20 @@ const Track = ({ track }: { track: AgendaTrack }) => {
   );
 };
 
+const SubSession = ({ subSession }: { subSession: AgendaSubSession }) => {
+  const people = subSession.details.filter((detail) => photoFor(detail));
+  const notes = subSession.details.filter((detail) => !photoFor(detail));
+
+  return (
+    <div>
+      <p className="text-xs font-light leading-relaxed text-summit-accent">{subSession.time}</p>
+      <h4 className="mt-1 text-sm font-medium leading-snug text-summit-foreground md:text-base">{subSession.title}</h4>
+      {people.length > 0 && <People names={people} />}
+      {notes.length > 0 && <div className="mt-2.5 space-y-1 text-sm font-light leading-relaxed text-summit-muted">{notes.map(note => <p key={note}>{cleanName(note)}</p>)}</div>}
+    </div>
+  );
+};
+
 const Session = ({ session }: { session: AgendaSession }) => {
   // A TBC session keeps its planned speakers in the data for admin tracking while showing none of them publicly.
   const people = session.hideSpeakers ? [] : session.details.filter((detail) => photoFor(detail));
@@ -123,6 +137,11 @@ const Session = ({ session }: { session: AgendaSession }) => {
         {notes.length > 0 && (
           <div className="mt-2.5 space-y-1 text-sm font-light leading-relaxed text-summit-muted">
             {notes.map((note) => <p key={note}>{cleanName(note)}</p>)}
+          </div>
+        )}
+        {session.subSessions && session.subSessions.length > 0 && (
+          <div className="mt-4 space-y-4 border-l border-summit-foreground/15 pl-4 md:pl-5">
+            {session.subSessions.map(subSession => <SubSession key={`${subSession.time}-${subSession.title}`} subSession={subSession} />)}
           </div>
         )}
         {session.tracks && session.tracks.length > 0 && (
