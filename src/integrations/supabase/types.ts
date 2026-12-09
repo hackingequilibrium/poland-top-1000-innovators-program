@@ -713,10 +713,12 @@ export type Database = {
       }
       hub_memberships: {
         Row: {
+          accept_meet: boolean
           access_days: number[]
           account_status: string
           activated_at: string | null
           created_at: string
+          deletion_requested_at: string | null
           directory_opt_out: boolean
           directory_visible: boolean
           event_id: string
@@ -733,10 +735,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accept_meet?: boolean
           access_days?: number[]
           account_status?: string
           activated_at?: string | null
           created_at?: string
+          deletion_requested_at?: string | null
           directory_opt_out?: boolean
           directory_visible?: boolean
           event_id: string
@@ -752,10 +756,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          accept_meet?: boolean
           access_days?: number[]
           account_status?: string
           activated_at?: string | null
           created_at?: string
+          deletion_requested_at?: string | null
           directory_opt_out?: boolean
           directory_visible?: boolean
           event_id?: string
@@ -1602,6 +1608,7 @@ export type Database = {
           p_search?: string
         }
         Returns: {
+          accepts_meet: boolean
           access_days: number[]
           affiliation: string
           bio: string
@@ -1657,6 +1664,20 @@ export type Database = {
       hub_meet_withdraw: { Args: { p_request_id: string }; Returns: undefined }
       hub_remove_assignment: {
         Args: { p_assignment_id: string }
+        Returns: undefined
+      }
+      hub_request_deletion: {
+        Args: { p_cancel?: boolean; p_event_slug: string }
+        Returns: undefined
+      }
+      hub_set_privacy: {
+        Args: {
+          p_accept_meet: boolean
+          p_directory_visible: boolean
+          p_event_slug: string
+          p_share_email: boolean
+          p_share_phone: boolean
+        }
         Returns: undefined
       }
       hub_submit_join_request: {

@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ExternalLink, ShieldCheck, Upload, UserRound, X } from "lucide-react";
+import { Check, ChevronLeft, ExternalLink, Upload, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { HUB_EVENT_SLUG, HUB_OBJECTIVES, HUB_VERTICALS, profileCompleteness, safeHubUrl, type HubProfile as HubProfileData } from "@/lib/hub";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { HUB_PHOTO_BUCKET, hubPhotoPath, validateHubPhoto } from "@/lib/hubPhotoRules";
 import { HubPhoto } from "./HubPhoto";
 import { hasUnsavedProfileChanges } from "@/lib/hubProfileChanges";
 
-export function HubProfile({ profile, onSaved, onDirtyChange }: { profile: HubProfileData; onSaved: () => Promise<void>; onDirtyChange: (dirty: boolean) => void }) {
+/** The profile form. Privacy switches live on the Profile tab itself and are passed through unchanged here. */
+export function HubProfileEdit({ profile, onSaved, onDirtyChange, onBack }: { profile: HubProfileData; onSaved: () => Promise<void>; onDirtyChange: (dirty: boolean) => void; onBack: () => void }) {
   const { person, membership } = profile;
   const [form, setForm] = useState({
     firstName: person.first_name, lastName: person.last_name, title: person.title, affiliation: person.affiliation,
@@ -77,8 +77,6 @@ export function HubProfile({ profile, onSaved, onDirtyChange }: { profile: HubPr
       p_share_email: form.shareEmail, p_share_phone: form.sharePhone,
     });
     if (error) throw error;
-    // Saving here is the participant confirming what others can see; Home stops showing "Not set yet".
-    await supabase.rpc("hub_confirm_privacy", { p_event_slug: HUB_EVENT_SLUG });
     uploadedPath = null;
     const oldPath = hubPhotoPath(person.photo_url);
     if (oldPath && photoUrl !== person.photo_url) await supabase.storage.from(HUB_PHOTO_BUCKET).remove([oldPath]);
@@ -86,7 +84,7 @@ export function HubProfile({ profile, onSaved, onDirtyChange }: { profile: HubPr
     setPhotoFile(null);
     setSavedForm({ ...form, photoUrl });
     await onSaved();
-    toast.success("Profile and privacy choices saved.");
+    toast.success("Profile saved.");
     } catch (error) {
       if (uploadedPath) await supabase.storage.from(HUB_PHOTO_BUCKET).remove([uploadedPath]);
       toast.error(error instanceof Error ? error.message : "Your profile could not be saved. Please try again.");
@@ -98,8 +96,9 @@ export function HubProfile({ profile, onSaved, onDirtyChange }: { profile: HubPr
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Profile &amp; privacy</h1>
-      <p className="mt-3 max-w-2xl leading-relaxed text-hub-muted">Add what would help others know you. Your verified login email and phone stay private unless you explicitly share them.</p>
+      <button type="button" onClick={onBack} className="hub-focus -ml-2 mb-2 flex h-11 items-center gap-1 rounded-full pl-1 pr-3 text-sm font-bold text-hub-foreground hover:bg-hub-raised"><ChevronLeft className="h-5 w-5" />Profile</button>
+      <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Edit profile</h1>
+      <p className="mt-3 max-w-2xl leading-relaxed text-hub-muted">Add what would help others know you. Your email and phone stay private unless you switch sharing on in Profile.</p>
       <div className="mt-7 flex items-center gap-4 rounded-2xl border border-hub-border bg-hub-surface p-5"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-hub-raised"><UserRound className="h-5 w-5 text-hub-accent" /></div><div className="flex-1"><div className="flex items-center justify-between gap-4"><p className="text-sm font-medium">Recommended profile details</p><span className="text-sm text-hub-muted">{completeness}%</span></div><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-hub-raised"><div className="h-full rounded-full bg-hub-accent" style={{ width: `${completeness}%` }} /></div></div></div>
 
       <form onSubmit={save} className="mt-6">
@@ -119,12 +118,6 @@ export function HubProfile({ profile, onSaved, onDirtyChange }: { profile: HubPr
         </div></section>
 
         <section className="rounded-3xl border border-hub-border bg-hub-surface p-6 sm:p-7"><h2 className="font-display text-xl font-semibold">Innovation verticals</h2><div className="mt-5 grid gap-3 sm:grid-cols-2">{HUB_VERTICALS.map((vertical) => <label key={vertical} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-hub-border px-4 text-sm"><input type="checkbox" checked={form.verticals.includes(vertical)} onChange={() => toggleList("verticals", vertical)} className="h-4 w-4 accent-[hsl(var(--hub-accent))]" />{vertical}</label>)}</div><h2 className="mt-7 font-display text-xl font-semibold">Networking objectives</h2><div className="mt-5 grid gap-3 sm:grid-cols-2">{HUB_OBJECTIVES.map((objective) => <label key={objective} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-hub-border px-4 text-sm"><input type="checkbox" checked={form.objectives.includes(objective)} onChange={() => toggleList("objectives", objective)} className="h-4 w-4 accent-[hsl(var(--hub-accent))]" />{objective}</label>)}</div></section>
-
-        <section className="rounded-3xl border border-hub-border bg-hub-surface p-6 sm:p-7"><div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-hub-success" /><h2 className="font-display text-xl font-semibold">Visibility &amp; contact sharing</h2></div><div className="mt-6 space-y-5">
-          <div className="flex items-start justify-between gap-5"><div><Label htmlFor="profile-visible">Appear in the participant directory</Label><p className="mt-1 max-w-xl text-sm leading-relaxed text-hub-muted">Turn this off at any time to hide your profile, including a published speaker profile, from the Hub directory.</p></div><Switch id="profile-visible" checked={form.directoryVisible} onCheckedChange={(checked) => set("directoryVisible", checked)} className="data-[state=checked]:bg-hub-accent data-[state=unchecked]:bg-hub-border" /></div>
-          <div className="flex items-start justify-between gap-5 border-t border-hub-border pt-5"><div><Label htmlFor="profile-share-email">Share my email</Label><p className="mt-1 text-sm text-hub-muted">{person.email}</p></div><Switch id="profile-share-email" checked={form.shareEmail} onCheckedChange={(checked) => set("shareEmail", checked)} className="data-[state=checked]:bg-hub-accent data-[state=unchecked]:bg-hub-border" /></div>
-          <div className="flex items-start justify-between gap-5 border-t border-hub-border pt-5"><div><Label htmlFor="profile-share-phone">Share my phone number</Label><p className="mt-1 text-sm text-hub-muted">Only visible participants will see it.</p></div><Switch id="profile-share-phone" checked={form.sharePhone} onCheckedChange={(checked) => set("sharePhone", checked)} className="data-[state=checked]:bg-hub-accent data-[state=unchecked]:bg-hub-border" /></div>
-        </div></section>
 
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"><div className="text-sm text-hub-muted"><p>Attendance: {membership.access_days.map((day) => `Day ${day}`).join(" · ")}</p><p className="mt-1">Roles: {membership.roles.join(" · ")}</p><p className="mt-2 text-xs">Roles, access days and workshop assignments are managed by the organizers.</p></div><Button type="submit" disabled={saving} className="h-12 rounded-xl bg-hub-accent px-7 text-hub-foreground hover:bg-hub-accent-deep">{saving ? "Saving…" : <><Check className="mr-2 h-4 w-4" /> Save changes</>}</Button></div>
         </fieldset>

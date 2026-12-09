@@ -234,7 +234,7 @@ export function HubLogin() {
                 {error && <p className="text-sm text-hub-accent" role="alert">{error}</p>}
                 <Button type="submit" disabled={submitting} className={primaryButton}>{submitting ? "Sending…" : "Send request"}</Button>
               </form>
-              <p className="mt-5 leading-relaxed text-hub-muted">We’ll email you within {HUB_REVIEW_TIME} either way. If you’re approved, that email has your sign-in link. Sending a request doesn’t create a public profile.</p>
+              <p className="mt-5 leading-relaxed text-hub-muted">We’ll email you within {HUB_REVIEW_TIME} either way. If you’re approved, that email has your sign-in link. Sending a request doesn’t create a public profile. See the <a href="/hub/privacy" target="_blank" rel="noreferrer" className={linkClass}>Hub privacy notice</a>.</p>
               <p className="mt-auto pt-8 text-sm text-hub-muted lg:mt-10 lg:pt-0">Already invited? <button type="button" className={linkClass} onClick={() => setRequesting(false)}>Sign in</button> · Need help? <HelpLink /></p>
             </>}
 

@@ -46,8 +46,8 @@ export function MeetLabel({ status, contacts = false }: { status: MeetStatus; co
 }
 
 /** The meeting block at the top of someone else's profile. */
-export function MeetPanel({ person, status, note, canSend, busy, onStart, onWithdraw, onAccept, onNotNow, onShowMe }: {
-  person: HubDirectoryPerson; status: MeetStatus; note: string; canSend: boolean; busy: boolean;
+export function MeetPanel({ person, status, note, canSend, accepts, busy, onStart, onWithdraw, onAccept, onNotNow, onShowMe }: {
+  person: HubDirectoryPerson; status: MeetStatus; note: string; canSend: boolean; accepts: boolean; busy: boolean;
   onStart: () => void; onWithdraw: () => void; onAccept: () => void; onNotNow: () => void; onShowMe: () => void;
 }) {
   const name = person.first_name;
@@ -74,6 +74,7 @@ export function MeetPanel({ person, status, note, canSend, busy, onStart, onWith
       </div>
     </div>
   );
+  if (!accepts) return <p className="mb-4 rounded-2xl bg-hub px-5 py-3 text-sm text-hub-muted">{name} isn’t taking meeting requests right now.</p>;
   return canSend
     ? <Button onClick={onStart} disabled={busy} className={`${primary} mb-4 w-full sm:w-auto sm:min-w-56`}>I’d like to meet</Button>
     : <p className="mb-4 rounded-2xl bg-hub px-5 py-3 text-sm text-hub-muted">You’re hidden from the directory, so you can’t send meeting requests yet. <button type="button" onClick={onShowMe} className={textAction}>Change</button></p>;

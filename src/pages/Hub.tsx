@@ -12,7 +12,8 @@ import { HubHome } from "@/components/hub/HubHome";
 import { HubAgenda } from "@/components/hub/HubAgenda";
 import { HubPeople } from "@/components/hub/HubPeople";
 import { HubUpdates } from "@/components/hub/HubUpdates";
-import { HubProfile } from "@/components/hub/HubProfile";
+import { HubProfile } from "@/components/hub/HubProfileHome";
+import { HubLegal } from "@/components/hub/HubLegal";
 import { Button } from "@/components/ui/button";
 import polsvLogo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
 import { useHubUnsavedChanges } from "@/hooks/useHubUnsavedChanges";
@@ -25,6 +26,7 @@ export default function Hub() {
   const [profile, setProfile] = useState<HubProfileData | null>(null);
   const [view, setView] = useState<HubView>("home");
   const [profileDirty, setProfileDirty] = useState(false);
+  const [profileEditing, setProfileEditing] = useState(false);
   const confirmLeave = useHubUnsavedChanges(profileDirty);
   const [assignments, setAssignments] = useState<HubAssignment[]>([]);
   const [blocks, setBlocks] = useState<HubWorkshopBlock[]>([]);
@@ -52,10 +54,13 @@ export default function Hub() {
     setView(linkedView);
     navigate("/hub", { replace: true });
   }, [linkedView, navigate]);
-  const changeView = (next: HubView) => {
-    if (next === activeView) return;
+  // /hub/privacy and /hub/terms are readable without signing in, so sign-in and request screens can link to them.
+  const legalDoc = location.pathname.match(/^\/hub\/(privacy|terms)\/?$/)?.[1] as "privacy" | "terms" | undefined;
+  const changeView = (next: HubView, editProfile = false) => {
+    if (next === activeView && !(next === "profile" && editProfile !== profileEditing)) return;
     if (!confirmLeave()) return;
     setProfileDirty(false);
+    setProfileEditing(next === "profile" && editProfile);
     if (next === "people") { navigate("/hub/people"); return; }
     setView(next);
     if (peopleMatch) navigate("/hub");
@@ -120,6 +125,7 @@ export default function Hub() {
   const unread = announcements.filter((announcement) => !readIds.has(announcement.id)).length;
   const signOut = async () => { if (!confirmLeave()) return; await supabase.auth.signOut(); setProfileDirty(false); setProfile(null); setStatus("login"); };
 
+  if (legalDoc) return <HubLegal doc={legalDoc} onBack={() => navigate("/hub")} onOpen={(doc) => navigate(`/hub/${doc}`)} />;
   if (status === "loading") return <main className="flex min-h-screen items-center justify-center bg-hub text-hub-foreground"><div className="text-center" role="status"><img src={polsvLogo.url} alt="PolSV" className="mx-auto h-20 w-20" /><Loader2 className="mx-auto mt-6 h-6 w-6 animate-spin text-hub-accent" /><p className="mt-3 text-sm text-hub-muted">Preparing your Hub…</p></div></main>;
   if (status === "login") return <HubLogin />;
   if (status === "error") return <main className="flex min-h-screen items-center justify-center bg-hub px-5 text-hub-foreground"><div className="w-full max-w-md rounded-3xl border border-hub-border bg-hub-surface p-8 text-center"><AlertCircle className="mx-auto h-8 w-8 text-hub-accent" /><h1 className="mt-5 font-display text-2xl font-semibold">Hub access unavailable</h1><p className="mt-3 text-sm leading-relaxed text-hub-muted">{error}</p><div className="mt-6 flex flex-col gap-3"><Button onClick={() => void load()} className="bg-hub-accent text-hub-foreground hover:bg-hub-accent-deep"><RefreshCw className="mr-2 h-4 w-4" /> Try again</Button><Button variant="outline" onClick={() => void signOut()} className="border-hub-border bg-transparent text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground">Sign out</Button><Link to="/contact" className="mt-2 text-sm text-hub-muted underline underline-offset-4">Contact the organizers</Link></div></div></main>;
@@ -130,11 +136,11 @@ export default function Hub() {
     <>
       {!online && <div className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-hub-accent-deep px-4 py-2 text-xs font-medium text-hub-foreground" role="status"><WifiOff className="h-4 w-4" /> You’re offline. Reconnect to refresh your Hub.</div>}
       <HubShell active={activeView} onChange={changeView} unread={unread} requests={incomingRequests(meet).length} name={`${profile.person.first_name} ${profile.person.last_name}`} photoUrl={profile.person.photo_url} onSignOut={() => void signOut()}>
-        {activeView === "home" && <HubHome profile={profile} items={myItems} announcements={announcements} readIds={readIds} locations={locations} event={eventDates} onNavigate={changeView} />}
+        {activeView === "home" && <HubHome profile={profile} items={myItems} announcements={announcements} readIds={readIds} locations={locations} event={eventDates} onNavigate={changeView} onEditProfile={() => changeView("profile", true)} />}
         {activeView === "agenda" && <HubAgenda profile={profile} myItems={myItems} />}
-        {activeView === "people" && <HubPeople me={profile} slug={profileSlug} meet={meet} onMeetChange={loadMeet} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile")} />}
+        {activeView === "people" && <HubPeople me={profile} slug={profileSlug} meet={meet} onMeetChange={loadMeet} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile", true)} onOpenPrivacy={() => changeView("profile")} />}
         {activeView === "updates" && <HubUpdates announcements={announcements} readIds={readIds} event={eventDates} onNavigate={changeView} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
-        {activeView === "profile" && <HubProfile profile={profile} onSaved={() => load(false)} onDirtyChange={setProfileDirty} />}
+        {activeView === "profile" && <HubProfile profile={profile} editing={profileEditing} onEditingChange={setProfileEditing} onSaved={() => load(false)} onDirtyChange={setProfileDirty} onSignOut={() => void signOut()} />}
       </HubShell>
     </>
   );

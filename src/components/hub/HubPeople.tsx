@@ -37,8 +37,8 @@ function downloadVCard(person: HubDirectoryPerson, slug: string) {
 
 const secondary = "hub-focus h-12 rounded-xl border-hub-border bg-hub-surface px-4 text-sm font-bold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground max-sm:w-12 max-sm:px-0";
 
-export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompleteProfile }: {
-  me: HubProfile; slug: string | null; meet: MeetRow[]; onMeetChange: () => Promise<void>; onClose: () => void; onCompleteProfile: () => void;
+export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompleteProfile, onOpenPrivacy }: {
+  me: HubProfile; slug: string | null; meet: MeetRow[]; onMeetChange: () => Promise<void>; onClose: () => void; onCompleteProfile: () => void; onOpenPrivacy: () => void;
 }) {
   const myId = me.person.id;
   const navigate = useNavigate();
@@ -153,7 +153,7 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
     id: me.person.id, first_name: me.person.first_name, last_name: me.person.last_name, title: me.person.title, affiliation: me.person.affiliation,
     photo_url: me.person.photo_url, bio: me.person.bio, linkedin_url: me.person.linkedin_url, website: me.person.website, city_country: me.person.city_country,
     expertise_tags: me.person.expertise_tags, verticals: me.person.verticals, objectives: me.person.objectives, roles: me.membership.roles, access_days: me.membership.access_days,
-    email: me.membership.share_email ? me.person.email : null, phone: me.membership.share_phone && me.person.phone ? me.person.phone : null, public_speaker: me.person.public_speaker,
+    email: me.membership.share_email ? me.person.email : null, phone: me.membership.share_phone && me.person.phone ? me.person.phone : null, public_speaker: me.person.public_speaker, accepts_meet: me.membership.accept_meet,
   };
   const everyone = [...[...known.current.values()].filter((person) => person.id !== myId), mine];
   const slugOf = (person: HubDirectoryPerson) => personSlug(person, everyone);
@@ -373,7 +373,7 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
                   <span className={listed ? "" : "text-hub-muted"}>{listed ? "Listed in the directory" : "Hidden from the directory"}</span>
                   <span className={me.membership.share_email ? "" : "text-hub-muted"}>{me.membership.share_email ? "Email shared" : "Email hidden"}</span>
                   <span className={me.membership.share_phone ? "" : "text-hub-muted"}>{me.membership.share_phone ? "Phone shared" : "Phone hidden"}</span>
-                  <button type="button" onClick={onCompleteProfile} className="hub-focus ml-auto rounded-md font-bold text-[#1E2B6E] hover:underline">Change</button>
+                  <button type="button" onClick={onOpenPrivacy} className="hub-focus ml-auto rounded-md font-bold text-[#1E2B6E] hover:underline">Change</button>
                 </div>
               </div>}
 
@@ -383,8 +383,8 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
                   <Button variant="outline" onClick={() => setOwnMode("qr")} className="hub-focus h-12 gap-2 rounded-xl border-hub-border bg-hub-surface px-4 text-sm font-bold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><QrCode className="h-4 w-4" />My QR card</Button>
                   <button type="button" onClick={() => setOwnMode("preview")} className="hub-focus rounded-md px-1 py-2 text-sm font-bold text-[#1E2B6E] hover:underline max-sm:w-full sm:ml-auto"><Eye className="mr-1.5 inline h-4 w-4 sm:hidden" />Preview as others see me</button>
                 </div> : <>
-                <MeetPanel person={selected} status={meetStatus(meet, selected.id)} note={selectedRequest?.direction === "incoming" ? selectedRequest.note : ""} canSend={listed} busy={meetBusy}
-                  onStart={() => setNoteFor(selected)} onShowMe={onCompleteProfile}
+                <MeetPanel person={selected} status={meetStatus(meet, selected.id)} note={selectedRequest?.direction === "incoming" ? selectedRequest.note : ""} canSend={listed} accepts={selected.accepts_meet !== false} busy={meetBusy}
+                  onStart={() => setNoteFor(selected)} onShowMe={onOpenPrivacy}
                   onWithdraw={() => { if (selectedRequest) void withdraw({ row: selectedRequest, person: selected }); }}
                   onAccept={() => { if (selectedRequest) void respond({ row: selectedRequest, person: selected }, "accept"); }}
                   onNotNow={() => { if (selectedRequest) void respond({ row: selectedRequest, person: selected }, "not_now"); }} />

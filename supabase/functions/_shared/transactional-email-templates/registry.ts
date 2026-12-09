@@ -19,6 +19,7 @@ import { template as consentSubmissionAdmin } from './consent-submission-admin.t
 import { template as hubInvitation } from './hub-invitation.tsx'
 import { template as hubRequestDeclined } from './hub-request-declined.tsx'
 import { template as hubJoinRequestAdmin } from './hub-join-request-admin.tsx'
+import { template as hubDeletionRequestAdmin } from './hub-deletion-request-admin.tsx'
 import { template as hubScheduleChange } from './hub-schedule-change.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
@@ -33,4 +34,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'hub-request-declined': hubRequestDeclined,
   'hub-join-request-admin': hubJoinRequestAdmin,
   'hub-schedule-change': hubScheduleChange,
+  'hub-deletion-request-admin': hubDeletionRequestAdmin,
 }

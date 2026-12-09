@@ -39,9 +39,9 @@ function Row({ icon, title, detail, done = false, onClick }: { icon?: React.Reac
   );
 }
 
-export function HubHome({ profile, items, announcements, readIds, locations, event, onNavigate }: {
+export function HubHome({ profile, items, announcements, readIds, locations, event, onNavigate, onEditProfile }: {
   profile: HubProfile; items: HubAgendaItem[]; announcements: HubAnnouncement[]; readIds: Set<string>;
-  locations: SummitLocation2026[]; event: HubEventDates; onNavigate: (view: HubView) => void;
+  locations: SummitLocation2026[]; event: HubEventDates; onNavigate: (view: HubView) => void; onEditProfile: () => void;
 }) {
   const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
@@ -202,7 +202,7 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
           </div>
           {ready.open.length > 0 && <ul className="mt-2">
             {ready.open.map((step) => <li key={step.id}>
-              <button type="button" onClick={() => onNavigate("profile")} className="flex w-full items-center gap-4 py-3.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))]">
+              <button type="button" onClick={() => step.id === "visibility" ? onNavigate("profile") : onEditProfile()} className="flex w-full items-center gap-4 py-3.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--hub-action))]">
                 <span className="h-7 w-7 shrink-0 rounded-full border-2 border-[hsl(230_20%_82%)]" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-bold">{step.title}</span>
@@ -252,7 +252,7 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
         </section>}
 
         {phase !== "before" && profileIncomplete && <section className="rounded-2xl border border-hub-border bg-hub-surface px-5 sm:px-6">
-          <Row icon={<span className="text-[10px] font-bold">{profileProgress.done}/{profileProgress.total}</span>} title={`Complete your profile (${profileProgress.done} of ${profileProgress.total})`} detail={`Missing ${profileProgress.steps.filter((step) => !step.done).map((step) => step.label.toLowerCase()).join(", ")}`} onClick={() => onNavigate("profile")} />
+          <Row icon={<span className="text-[10px] font-bold">{profileProgress.done}/{profileProgress.total}</span>} title={`Complete your profile (${profileProgress.done} of ${profileProgress.total})`} detail={`Missing ${profileProgress.steps.filter((step) => !step.done).map((step) => step.label.toLowerCase()).join(", ")}`} onClick={onEditProfile} />
         </section>}
 
         <section className={CARD} aria-labelledby="hub-suggested-title">
@@ -267,7 +267,7 @@ export function HubHome({ profile, items, announcements, readIds, locations, eve
                 <h3 className="text-base font-bold">Tell us what you’re looking for</h3>
                 <p className="mt-0.5 text-sm text-hub-muted">Add your goals and expertise, and we’ll suggest people worth meeting.</p>
               </div>
-              <Button onClick={() => onNavigate("profile")} className="hub-primary h-11 rounded-lg px-4 font-bold">Add goals</Button>
+              <Button onClick={onEditProfile} className="hub-primary h-11 rounded-lg px-4 font-bold">Add goals</Button>
             </div>
             <button type="button" onClick={() => onNavigate("people")} className={`${TEXT_LINK} mt-4`}>Or browse {browseLabel} <ArrowRight className="inline h-4 w-4 align-[-3px]" aria-hidden="true" /></button>
           </> : <>

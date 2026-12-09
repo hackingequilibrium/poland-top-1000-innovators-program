@@ -39,5 +39,5 @@
 - A Hub update is pinned on Home through `hub_announcements.pinned_until`; `pinnedUpdates` in `src/lib/hubUpdates.ts` decides what is still pinned, and Home excludes pinned ones from the "new update" banner so nothing shows twice.
 - Bus departures are single-time rows flagged `transport` in `agendaDays`, shared by the public agenda and the Hub; `sessionStartTimestamp`/`sessionEndTimestamp` accept a single time, and Home's "Your first day" skips transport rows, so shuttle times never replace the opening session.
 - Which Hub agenda rows are logistics (buses, breaks, lunch) and their short wording come from `logisticsRow` in `src/lib/hub.ts`; HubAgenda renders those as slim rows, and the public agenda is unaffected.
-- Website entry points to the Hub (nav link, phone menu card, Agenda banner, footers) are plain links to `/hub`; the phone menu is a Radix dialog inside TopNav, so the homepage and Agenda share one menu and Hub sign-in rules stay in the Hub.
+- Website links to the Hub are plain links to `/hub`; the phone menu is a Radix dialog inside TopNav, shared by homepage and Agenda, so sign-in rules stay in the Hub.
 - Hub meeting requests: no direct table access, only `hub_meet_*` RPCs, so "Not now" never reaches the sender.
