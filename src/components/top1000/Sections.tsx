@@ -93,6 +93,7 @@ import alexMocarskiAsset from "@/assets/alex-mocarski.png.asset.json";
 import tomaszZawistowskiAsset from "@/assets/tomasz-zawistowski.png.asset.json";
 import johnRicciAsset from "@/assets/john-ricci.png.asset.json";
 import cyrylKozaczewskiAsset from "@/assets/cyryl-kozaczewski-portrait.png.asset.json";
+import bogdanKlichAsset from "@/assets/bogdan-klich.jpg.asset.json";
 
 
 
@@ -999,6 +1000,18 @@ const speakers = [
       "John Ricci is a Silicon Valley investor, startup advisor, and mentor with expertise in venture financing, business strategy, and international market expansion. As Managing Director of US ANGELS, he leads an angel investor group connecting early-stage companies with investment opportunities across technology, life sciences, and cleantech.",
       "John is also part of the K2X Capital investment team and serves as an advisor and mentor at Alchemist Accelerator and Plug and Play. He supports entrepreneurs in fundraising, go-to-market strategy, business development, sales, and growth, with a particular focus on helping international companies enter and scale in the US market.",
       "Through his involvement with VENTURE Forum, he brings together founders and investors from around the world, facilitating investment opportunities and strategic partnerships.",
+    ],
+  },
+  {
+    id: "bogdan-klich",
+    name: "Bogdan Klich",
+    role: "Head of Mission, Embassy of the Republic of Poland",
+    image: bogdanKlichAsset.url,
+    imageClass: "object-top",
+    bio: [
+      "Bogdan Klich is the Head of Mission in the Embassy of the Republic of Poland as of November 18, 2024. He was a Senator in the Polish Parliament between 2011 and 2024, serving as Minority Leader of the Polish Senate from 2015 to 2019. He also served as Poland’s Minister of Defence from 2007 to 2011 and was a Member of the European Parliament.",
+      "Earlier in his career, he managed the Information Department at the State TV Centre in Krakow (1990–1992), led the International Centre for Development of Democracy in Krakow (1993–1999), and headed the Institute for Strategic Studies (1999–2003). In 1998 and 1999, he served as an Adviser to the government plenipotentiary for Poland’s accession negotiations with the EU.",
+      "He graduated from the Faculty of Medicine at the Krakow Medical Academy and the Faculty of Philosophy and History at the Jagiellonian University, where he also lectured at the Institute of European Studies. He has authored numerous publications on foreign policy and international security, and in the late 1970s and 1980s was active in the democratic opposition movement.",
     ],
   },
 ];
