@@ -58,6 +58,12 @@ test('Stanford reception starts at 5:50 PM immediately after the AI workshop', (
   assert.equal(day.sessions[index + 1].time, '5:50–6:45 PM');
 });
 
+test('Agata Braja is the sole speaker assigned to the Day 2 AI workshop', () => {
+  const session = agendaDays.find(day => day.id === 'day-2')?.sessions.find(session => session.title === 'Workshop: AI in Academia: From Experimentation to Application');
+  assert.ok(session);
+  assert.deepEqual(session.details, ['Agata Braja']);
+});
+
 test('Lamia Youseff joins the Day 4 VC funding panel', () => {
   const day = agendaDays.find(day => day.id === 'day-4');
   assert.ok(day);
