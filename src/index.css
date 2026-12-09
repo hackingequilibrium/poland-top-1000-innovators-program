@@ -375,6 +375,25 @@ All colors MUST be HSL.
 .hub-light .bg-hub-accent, .hub-light .bg-hub-accent-deep { color: hsl(var(--hub-on-action)); }
 .hub-light button, .hub-light a { -webkit-tap-highlight-color: transparent; }
 
+/* Bottom tabs have colour-only selection; touch hover must never fill a cell. */
+.hub-tabbar button,
+.hub-tabbar button:hover,
+.hub-tabbar button:focus {
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+  color: hsl(var(--hub-muted));
+}
+.hub-tabbar button[aria-current="page"] { color: hsl(var(--hub-accent)); }
+.hub-tabbar button:focus-visible {
+  outline: 2px solid hsl(var(--hub-action));
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hub-tabbar button:not([aria-current="page"]):hover { color: hsl(var(--hub-foreground)); }
+}
+
 /* Hub People list: padding lives on the rows so the hover reaches the card edges. */
 .hub-people-list { padding: 0; overflow: hidden; border-radius: 20px; }
 .hub-person-row { display: flex; gap: 16px; align-items: center; padding: 16px 24px; position: relative; cursor: pointer; }
