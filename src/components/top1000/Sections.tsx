@@ -1490,6 +1490,24 @@ const sponsorsAndPartners: Partner[] = [
 
 const honoraryPatronage: Partner[] = [
   {
+    name: "Minister of Foreign Affairs, Republic of Poland",
+    href: "https://www.gov.pl/web/diplomacy",
+    img: ministerForeign,
+    imgClass: "h-14 md:h-20 w-auto object-contain",
+  },
+  {
+    name: "Minister of Digital Affairs, Republic of Poland",
+    href: "https://www.gov.pl/web/cyfryzacja",
+    img: ministerDigital,
+    imgClass: "h-14 md:h-20 w-auto object-contain",
+  },
+  {
+    name: "Minister of Science and Higher Education, Republic of Poland",
+    href: "https://www.gov.pl/web/science/",
+    img: ministerScience,
+    imgClass: "h-12 md:h-20 w-auto object-contain",
+  },
+  {
     name: "Ministry of Economic Development and Technology, Republic of Poland",
     href: "https://www.gov.pl/web/development-technology/",
     img: ministry,
@@ -1502,21 +1520,27 @@ const honoraryPatronage: Partner[] = [
     imgClass: "h-14 md:h-20 w-auto object-contain",
   },
   {
-    name: "Minister of Science and Higher Education, Republic of Poland",
-    href: "https://www.gov.pl/web/science/",
-    img: ministerScience,
-    imgClass: "h-12 md:h-20 w-auto object-contain",
+    name: "Polish Academy of Sciences",
+    href: "https://pan.pl/en/",
+    img: pan,
+    imgClass: "h-24 md:h-28 w-auto object-contain",
   },
   {
-    name: "Minister of Foreign Affairs, Republic of Poland",
-    href: "https://www.gov.pl/web/diplomacy",
-    img: ministerForeign,
-    imgClass: "h-14 md:h-20 w-auto object-contain",
+    name: "President of the Central Office of Measures (GUM)",
+    href: "https://www.gum.gov.pl/en/",
+    img: gum,
+    imgClass: "h-16 md:h-24 w-auto object-contain",
   },
   {
-    name: "Minister of Digital Affairs, Republic of Poland",
-    href: "https://www.gov.pl/web/cyfryzacja",
-    img: ministerDigital,
+    name: "Honorary Consulate of the Republic of Poland in San Francisco",
+    href: "https://sanfrancisco.consulate.gov.pl/",
+    img: honoraryConsulate,
+    imgClass: "h-16 md:h-24 w-auto object-contain",
+  },
+  {
+    name: "National Centre for Research and Development",
+    href: "https://www.gov.pl/web/ncbr-en",
+    img: ncbr,
     imgClass: "h-14 md:h-20 w-auto object-contain",
   },
   {
@@ -1532,40 +1556,16 @@ const honoraryPatronage: Partner[] = [
     imgClass: "h-14 md:h-20 w-auto object-contain",
   },
   {
-    name: "Związek Banków Polskich",
-    href: "https://www.zbp.pl/",
-    img: zbp,
-    imgClass: "h-14 md:h-24 w-auto object-contain",
-  },
-  {
-    name: "National Centre for Research and Development",
-    href: "https://www.gov.pl/web/ncbr-en",
-    img: ncbr,
-    imgClass: "h-14 md:h-20 w-auto object-contain",
-  },
-  {
-    name: "Polish Academy of Sciences",
-    href: "https://pan.pl/en/",
-    img: pan,
-    imgClass: "h-24 md:h-28 w-auto object-contain",
-  },
-  {
     name: "Łukasiewicz Research Network",
     href: "https://lukasiewicz.gov.pl/en/",
     img: lukasiewicz,
     imgClass: "h-24 md:h-28 w-auto object-contain",
   },
   {
-    name: "Honorary Consulate of the Republic of Poland in San Francisco",
-    href: "https://sanfrancisco.consulate.gov.pl/",
-    img: honoraryConsulate,
-    imgClass: "h-16 md:h-24 w-auto object-contain",
-  },
-  {
-    name: "President of the Central Office of Measures (GUM)",
-    href: "https://www.gum.gov.pl/en/",
-    img: gum,
-    imgClass: "h-16 md:h-24 w-auto object-contain",
+    name: "Związek Banków Polskich",
+    href: "https://www.zbp.pl/",
+    img: zbp,
+    imgClass: "h-14 md:h-24 w-auto object-contain",
   },
 ];
 
