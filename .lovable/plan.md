@@ -8,20 +8,24 @@ Prepare an in-app Hub update for **Everyone**, with a private preview before pub
 
 **Message:**
 
-```text
 Hi everyone,
-The Top 1000 Innovators of Poland in Silicon Valley Summit II kicks off in just 4 days!
+
+The Top 1000 Innovators of Poland in Silicon Valley Summit II kicks off in just 4 days!  
 Before we meet, let your network know you'll be there. We made a quick tool to create your own Summit card:
-👉 top1000.polsv.org/my-card
+
+👉 [top1000.polsv.org/my-card](https://top1000.polsv.org/my-card)
+
 It takes about a minute:
-Add your name and organization
-Upload your photo (it stays on your device and is never uploaded to us)
-Pick a headline, like "Meet me at" or "I'm speaking at"
-Download the PNG and share it on LinkedIn
-When you post, please tag Poland in Silicon Valley (PolSV) so we can share it too.
+
+1. Add your name and organization
+2. Upload your photo (it stays on your device and is never uploaded to us)
+3. Pick a headline, like "Meet me at" or "I'm speaking at"
+4. Download the PNG and share it on LinkedIn
+
+When you post, please tag Poland in Silicon Valley (PolSV) so we can share it too.  
 See you on December 14!
+
 The PolSV team
-```
 
 **Clickable link:** https://top1000.polsv.org/my-card  
 **Link label:** Make your Summit card
@@ -31,7 +35,7 @@ The PolSV team
 - Prepare this announcement as a saved draft, categorized as **General**, normal priority, audience **Everyone in the Hub**. No pinning, expiry or scheduled publication unless requested.
 - Preview is private and does not publish the announcement or mark it as read.
 - Keep the existing explicit Publish action as the only way to make this update visible to participants.
-- Preserve the latest supplied wording exactly, with single line breaks, no blank lines and no numbered steps. Make the URL within the message clickable as well as the separate link below it.
+- Match the latest uploaded reference: normal proportional text, modest spacing between paragraph groups, and four tightly spaced numbered steps with hanging indents. Use the existing Hub font, not a code block or monospace font. Make the URL within the message clickable as well as the separate link below it.
 
 ## Technical details
 - Reuse the existing `hub_announcements` draft and audience fields; no new tables or email integration.
@@ -40,5 +44,5 @@ The PolSV team
 
 ## Verification
 - Check the draft while signed in as an organizer and confirm it remains unpublished.
-- Verify the preview on desktop and phone, including full text, compact single-line-break spacing and both links to `/my-card`.
+- Verify the preview on desktop and phone, including full text, normal Hub typography, compact numbered steps and paragraph spacing matching the uploaded reference, and both links to `/my-card`.
 - Test safe link handling and confirm previewing does not write read records or send emails.
