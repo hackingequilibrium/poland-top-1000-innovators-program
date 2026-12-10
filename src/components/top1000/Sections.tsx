@@ -998,9 +998,9 @@ const speakers = [
     image: johnRicciAsset.url,
     imageClass: "object-center",
     bio: [
-      "John Ricci is a Silicon Valley investor, startup advisor, and mentor with expertise in venture financing, business strategy, and international market expansion. As Managing Director of US ANGELS, he leads an angel investor group connecting early-stage companies with investment opportunities across technology, life sciences, and cleantech.",
-      "John is also part of the K2X Capital investment team and serves as an advisor and mentor at Alchemist Accelerator and Plug and Play. He supports entrepreneurs in fundraising, go-to-market strategy, business development, sales, and growth, with a particular focus on helping international companies enter and scale in the US market.",
-      "Through his involvement with VENTURE Forum, he brings together founders and investors from around the world, facilitating investment opportunities and strategic partnerships.",
+      "John Ricci is founder and Managing Director of US Angels, Director of Portfolio Management at K2X Capital, a member of Keiretsu Forum and HBS Alumni Angels, a mentor at Alchemist, and an investor in or advisor to a number of early-stage companies.",
+      "Earlier in his career, John was co-founder of JMC Telecom, a prepaid telephone card company, and co-founder and CEO of SupplyMasters Systems, a business software startup. He was also COO at Trader Media, a roll-up in classified media that went public, VP Marketing and Sales at Zenith/Bull Computers in Europe, VP Marketing and Business Development at GE Supply, and a manager at Boston Consulting Group.",
+      "John holds an MBA from Harvard Business School, where he was an Arthur Sachs Fellow, and a Master in Engineering from Mines Paris - PSL in France.",
     ],
   },
   {
