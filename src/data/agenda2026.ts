@@ -274,8 +274,7 @@ export const agendaDays: AgendaDay[] = [
           {
             "title": "Commercialization: From Technology to Market Opportunity",
             "details": [
-              "Nico Fara",
-              "Agata Braja"
+              "Nico Fara"
             ]
           },
           {
@@ -305,8 +304,7 @@ export const agendaDays: AgendaDay[] = [
           {
             "title": "Commercialization: From Technology to Market Opportunity",
             "details": [
-              "Nico Fara",
-              "Agata Braja"
+              "Nico Fara"
             ]
           }
         ]
@@ -495,8 +493,7 @@ export const agendaDays: AgendaDay[] = [
           {
             "title": "Commercialization: From Technology to Market Opportunity",
             "details": [
-              "Nico Fara",
-              "Agata Braja"
+              "Nico Fara"
             ]
           },
           {
@@ -521,8 +518,7 @@ export const agendaDays: AgendaDay[] = [
           {
             "title": "Commercialization: From Technology to Market Opportunity",
             "details": [
-              "Nico Fara",
-              "Agata Braja"
+              "Nico Fara"
             ]
           },
           {
