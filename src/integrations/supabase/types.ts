@@ -1618,6 +1618,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_users: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          user_id: string
+        }[]
+      }
+      admin_remove_user: { Args: { p_user_id: string }; Returns: undefined }
       check_gala_shared_link_2026: {
         Args: { p_token: string }
         Returns: boolean

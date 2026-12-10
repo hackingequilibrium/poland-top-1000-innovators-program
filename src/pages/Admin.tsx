@@ -773,49 +773,15 @@ const Admin = () => {
 
   const fetchAdminUsers = async () => {
     try {
-      // First fetch user_roles for admins
-      const { data: rolesData, error: rolesError } = await supabase
-        .from('user_roles')
-        .select('user_id, created_at')
-        .eq('role', 'admin')
-        .order('created_at', { ascending: false });
+      const { data, error } = await supabase.rpc('admin_list_users');
 
-      if (rolesError) {
-        console.error('Error fetching admin roles:', rolesError);
+      if (error) {
+        console.error('Error fetching admin users:', error);
         toast.error("Failed to load admin users");
         return;
       }
 
-      if (!rolesData || rolesData.length === 0) {
-        setAdminUsers([]);
-        return;
-      }
-
-      // Then fetch profiles for these user IDs
-      const userIds = rolesData.map(role => role.user_id);
-      const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
-        .select('id, email, full_name')
-        .in('id', userIds);
-
-      if (profilesError) {
-        console.error('Error fetching profiles:', profilesError);
-        toast.error("Failed to load admin user details");
-        return;
-      }
-
-      // Combine the data
-      const formattedData = rolesData.map(role => {
-        const profile = profilesData?.find(p => p.id === role.user_id);
-        return {
-          user_id: role.user_id,
-          email: profile?.email || 'No email',
-          full_name: profile?.full_name || null,
-          created_at: role.created_at
-        };
-      });
-      
-      setAdminUsers(formattedData);
+      setAdminUsers(data ?? []);
     } catch (error) {
       console.error('Unexpected error:', error);
       toast.error("An unexpected error occurred");
@@ -839,18 +805,14 @@ const Admin = () => {
     }
 
     try {
-      const { error } = await supabase
-        .from('user_roles')
-        .delete()
-        .eq('user_id', userId)
-        .eq('role', 'admin');
+      const { error } = await supabase.rpc('admin_remove_user', { p_user_id: userId });
 
       if (error) throw error;
 
       toast.success("Admin access removed successfully");
       fetchAdminUsers();
     } catch (error) {
-      toast.error("Failed to remove admin access");
+      toast.error(error instanceof Error ? error.message : "Failed to remove admin access");
     }
   };
 
