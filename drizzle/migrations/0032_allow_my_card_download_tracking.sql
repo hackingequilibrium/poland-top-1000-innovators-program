@@ -1,0 +1,2 @@
+ALTER TABLE public.speaker_card_downloads DROP CONSTRAINT speaker_card_downloads_page_check;
+ALTER TABLE public.speaker_card_downloads ADD CONSTRAINT speaker_card_downloads_page_check CHECK (page IN ('/speaker-card', '/speaker-card-2', '/my-card'));

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { spreadsheetCell } from "@/lib/ticketInvoices";
+import { cardDownloadStats } from "@/lib/cardDownloadStats";
 
 type Row = {
   id: string;
@@ -20,6 +21,7 @@ type Row = {
 const PAGE_LABELS: Record<string, string> = {
   "/speaker-card": "With speaker list",
   "/speaker-card-2": "Without speaker list",
+  "/my-card": "My Summit card",
 };
 
 const when = (iso: string) => new Date(iso).toLocaleString();
@@ -51,7 +53,7 @@ export function SpeakerCardDownloads() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const people = useMemo(() => new Set(rows.map((r) => r.name.trim().toLowerCase())).size, [rows]);
+  const stats = useMemo(() => cardDownloadStats(rows), [rows]);
 
   const remove = async (id: string) => {
     if (!window.confirm("Delete this entry?")) return;
@@ -76,7 +78,10 @@ export function SpeakerCardDownloads() {
         <div>
           <CardTitle>Speaker Image Downloads</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            {rows.length} {rows.length === 1 ? "download" : "downloads"} · {people} {people === 1 ? "person" : "people"}. Shows the name typed on the image each time someone downloads it.
+            {stats.downloads} recorded downloads · {stats.names} distinct entered names across all card pages.
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            My Summit card (/my-card): {stats.myCardDownloads} recorded downloads · {stats.myCardNames} distinct entered names.
           </p>
         </div>
         <div className="flex gap-2">
