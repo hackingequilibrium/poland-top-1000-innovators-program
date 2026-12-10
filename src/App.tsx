@@ -68,6 +68,7 @@ const App = () => (
           <Route path="/business-ticket-registration" element={<Navigate to="/tickets-2?type=business" replace />} />
           <Route path="/speaker-card" element={<SpeakerCard />} />
           <Route path="/speaker-card-2" element={<SpeakerCard showSpeakerDropdown={false} />} />
+          <Route path="/my-card" element={<SpeakerCard showSpeakerDropdown={false} title="Make your Summit card" />} />
           <Route path="/hotels" element={<Hotels />} />
           <Route path="/agenda" element={<Agenda />} />
           <Route path="/suggest-speaker" element={<SuggestSpeaker />} />

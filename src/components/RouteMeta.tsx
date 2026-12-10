@@ -18,6 +18,10 @@ const ROUTE_META: Record<string, Meta> = {
     title: "Speaker Image Generator | TOP 1000 Summit II",
     description: "Personalized speaker graphics for TOP 1000 Summit II.",
   },
+  "/my-card": {
+    title: "Make your Summit card | TOP 1000 Summit II",
+    description: "Create your personalized TOP 1000 Summit II card as a speaker, participant, volunteer or organizer.",
+  },
   "/": {
     title: `${SITE} — Summit II, 14–17 December 2026`,
     description:
@@ -172,7 +176,7 @@ const RouteMeta = () => {
     setMeta('meta[property="og:description"]', "property", "og:description", meta.description);
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", meta.title);
     setMeta('meta[name="twitter:description"]', "name", "twitter:description", meta.description);
-    if (isHub || path === "/gala-rsvp" || path === "/speaker-card" || path === "/speaker-card-2") {
+    if (isHub || path === "/gala-rsvp" || path === "/speaker-card" || path === "/speaker-card-2" || path === "/my-card") {
       setMeta('meta[name="robots"]', "name", "robots", "noindex, nofollow");
     } else {
       const robots = document.head.querySelector('meta[name="robots"]');

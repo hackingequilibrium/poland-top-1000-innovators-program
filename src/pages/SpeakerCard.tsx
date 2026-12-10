@@ -8,10 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useLocation } from "react-router-dom";
 
 const HEADLINES = ["Meet me at", "I'm speaking at", "Official speaker", "Organizer", "Volunteer"];
 
-const SpeakerCard = ({ showSpeakerDropdown = true }: { showSpeakerDropdown?: boolean }) => {
+const SpeakerCard = ({ showSpeakerDropdown = true, title = "Speaker image generator" }: { showSpeakerDropdown?: boolean; title?: string }) => {
+  const { pathname } = useLocation();
   const [accent, setAccent] = useState<AccentId>("red");
   const [speakerId, setSpeakerId] = useState("");
   const [person, setPerson] = useState<Person>({ name: "Your Name", org: "", image: "" });
@@ -27,9 +29,9 @@ const SpeakerCard = ({ showSpeakerDropdown = true }: { showSpeakerDropdown?: boo
     if (!meta) { meta = document.createElement("meta"); meta.name = "robots"; document.head.appendChild(meta); }
     const prev = meta.content;
     meta.content = "noindex, nofollow";
-    document.title = "Speaker Image Generator | TOP 1000 Summit II";
+    document.title = `${title === "Speaker image generator" ? "Speaker Image Generator" : title} | TOP 1000 Summit II`;
     return () => { if (created) meta?.remove(); else if (meta) meta.content = prev; };
-  }, []);
+  }, [title]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -92,7 +94,7 @@ const SpeakerCard = ({ showSpeakerDropdown = true }: { showSpeakerDropdown?: boo
         name: person.name.trim().slice(0, 200) || "(no name)",
         organization: person.org.trim().slice(0, 200),
         headline: headline.trim().slice(0, 200),
-        page: showSpeakerDropdown ? "/speaker-card" : "/speaker-card-2",
+        page: pathname,
         from_speaker_list: !!picked && picked.name === person.name,
       }).then(({ error }) => { if (error) console.error("Download log failed:", error); });
     } catch (e) {
@@ -111,7 +113,7 @@ const SpeakerCard = ({ showSpeakerDropdown = true }: { showSpeakerDropdown?: boo
     <div className="min-h-screen bg-summit text-summit-foreground">
       <div className="mx-auto max-w-7xl px-6 py-12">
         <p className="text-xs uppercase tracking-[0.2em] text-summit-accent">TOP 1000 Summit II</p>
-        <h1 className="mt-2 text-3xl font-bold md:text-4xl">Speaker image generator</h1>
+        <h1 className="mt-2 text-3xl font-bold md:text-4xl">{title}</h1>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[380px_1fr]">
           <div className="space-y-7">
