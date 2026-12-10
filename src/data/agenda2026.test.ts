@@ -3,6 +3,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { agendaDays, confirmedSpeakers, isHiddenSession } from './agenda2026';
 
+test('Patrick Consorti joins every Innovation and Technology Readiness track alongside Hamid Farzaneh', () => {
+  const tracks = agendaDays.flatMap(day => day.sessions.flatMap(session =>
+    (session.tracks ?? []).filter(track => track.title === 'Innovation and Technology Readiness')
+  ));
+  assert.equal(tracks.length, 2);
+  for (const track of tracks) {
+    assert.deepEqual(track.details, ['Hamid Farzaneh', 'Patrick Consorti']);
+  }
+  const patrick = confirmedSpeakers().find(speaker => speaker.name === 'Patrick Consorti');
+  assert.equal(patrick?.sessions.filter(session => session.title.endsWith(' — Innovation and Technology Readiness')).length, 2);
+});
+
 test('Maria Kaszyńska and Jerzy Orkiszewski join the Day 2 collaboration agreement and confirmed roster', () => {
   const title = 'Collaboration Agreement Between Poland’s Foundation for Science, Innovation, and Entrepreneurship and PolSV';
   const session = agendaDays.find(day => day.id === 'day-2')?.sessions.find(session => session.title === title);

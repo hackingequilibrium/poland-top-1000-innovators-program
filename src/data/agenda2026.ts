@@ -268,7 +268,8 @@ export const agendaDays: AgendaDay[] = [
           {
             "title": "Innovation and Technology Readiness",
             "details": [
-              "Hamid Farzaneh"
+              "Hamid Farzaneh",
+              "Patrick Consorti"
             ]
           },
           {
@@ -298,7 +299,8 @@ export const agendaDays: AgendaDay[] = [
           {
             "title": "Innovation and Technology Readiness",
             "details": [
-              "Hamid Farzaneh"
+              "Hamid Farzaneh",
+              "Patrick Consorti"
             ]
           },
           {
