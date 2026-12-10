@@ -10,3 +10,5 @@
 - Home suggestions: `suggestPeople` scores and `pickSuggestions` rotates (seed = viewer + venue date, offset = refreshes), both pure in `src/lib/hubContacts.ts`; hidden people are owner-only rows in `hub_hidden_suggestions`, so nobody learns they were hidden.
 
 - Admin previews and participant Updates share HubUpdateCard; hubUpdateMessage parses safe web links and numbered lists, and previews omit read callbacks so viewing a draft has no participant side effects.
+
+- Hub session panels use only the selected personal agenda item and the shared public speaker bios; never load other workshop groups or bypass participant discovery privacy to show a speaker.

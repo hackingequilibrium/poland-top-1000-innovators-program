@@ -36,6 +36,7 @@ export default {
           DEFAULT: "hsl(var(--hub-background))",
           surface: "hsl(var(--hub-surface))",
           raised: "hsl(var(--hub-surface-raised))",
+          action: "hsl(var(--hub-action))",
           foreground: "hsl(var(--hub-foreground))",
           muted: "hsl(var(--hub-muted))",
           border: "hsl(var(--hub-border))",

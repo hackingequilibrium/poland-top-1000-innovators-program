@@ -93,3 +93,6 @@
 
 - [x] Add a private Hub update preview and safe clickable message links with compact numbered steps.
 - [x] Save the Summit card announcement as a draft for all Hub participants and verify the signed-in preview.
+
+- [x] Make Hub agenda cards tappable with speaker previews and mobile/desktop session panels.
+- [x] Verify session → speaker → back, calendar download and responsive layouts signed in.
