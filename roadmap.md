@@ -90,3 +90,6 @@
 - [x] Verify updated profiles on phone and desktop, including email copy, bio expansion and vCard download.
 - [x] Keep existing contact-sharing choices, confirmed by Agata; no three-level privacy change.
 - [x] Add Bogdan Klich's 6:45–7:05 PM keynote as a nested subpoint at the start of the Gala Dinner on public and Hub agendas.
+
+- [x] Add a private Hub update preview and safe clickable message links with compact numbered steps.
+- [x] Save the Summit card announcement as a draft for all Hub participants and verify the signed-in preview.

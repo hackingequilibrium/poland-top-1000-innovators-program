@@ -8,3 +8,5 @@
 - HubShell sets the browser theme colour from its computed page background and restores it on unmount, so the light workspace does not change public access screens.
 - A participant's own Hub Updates go through `updatesForParticipant` in `src/lib/hubUpdates.ts` after loading, because admin read access returns every update; organizer oversight of meeting requests is the admin-only `hub_admin_meet_log` RPC (no note, "Not now" reads as waiting), shown in the admin Meetings tab.
 - Home suggestions: `suggestPeople` scores and `pickSuggestions` rotates (seed = viewer + venue date, offset = refreshes), both pure in `src/lib/hubContacts.ts`; hidden people are owner-only rows in `hub_hidden_suggestions`, so nobody learns they were hidden.
+
+- Admin previews and participant Updates share HubUpdateCard; hubUpdateMessage parses safe web links and numbered lists, and previews omit read callbacks so viewing a draft has no participant side effects.
