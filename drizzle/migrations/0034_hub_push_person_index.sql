@@ -1,0 +1,1 @@
+CREATE INDEX hub_push_subscriptions_person_id_idx ON public.hub_push_subscriptions (person_id);

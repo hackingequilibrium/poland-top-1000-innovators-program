@@ -12,3 +12,6 @@
 - Admin previews and participant Updates share HubUpdateCard; hubUpdateMessage parses safe web links and numbered lists, and previews omit read callbacks so viewing a draft has no participant side effects.
 
 - Hub session panels use only the selected personal agenda item and the shared public speaker bios; never load other workshop groups or bypass participant discovery privacy to show a speaker.
+
+- Hub notifications are standard browser push: `public/hub-push-sw.js` is registered on its own `/hub-push/` scope (controls no page, caches nothing), device rules are pure in `src/lib/hubPush.ts`, browser calls in `src/lib/hubPushDevice.ts`, and all sending goes through the `hub-push` function, which claims `pushed_at` / `request_pushed_at` / `match_pushed_at` before sending so nothing notifies twice; subscriptions have no table access, only `hub_push_*` RPCs, and sign-out unlinks the device.
+- The home-screen manifest and touch icon are added by Hub.tsx while the Hub is open, not in index.html, so the public site is not installable as the Hub.

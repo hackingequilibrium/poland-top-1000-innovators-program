@@ -360,6 +360,7 @@ export type Database = {
           pinned_until: string | null
           priority: string
           publish_at: string
+          pushed_at: string | null
           session_key: string
           speakers_emailed_at: string | null
           target_type: string
@@ -383,6 +384,7 @@ export type Database = {
           pinned_until?: string | null
           priority?: string
           publish_at?: string
+          pushed_at?: string | null
           session_key?: string
           speakers_emailed_at?: string | null
           target_type?: string
@@ -405,6 +407,7 @@ export type Database = {
           pinned_until?: string | null
           priority?: string
           publish_at?: string
+          pushed_at?: string | null
           session_key?: string
           speakers_emailed_at?: string | null
           target_type?: string
@@ -709,7 +712,9 @@ export type Database = {
           from_person_id: string
           id: string
           match_emailed_at: string | null
+          match_pushed_at: string | null
           note: string
+          request_pushed_at: string | null
           responded_at: string | null
           status: string
           to_person_id: string
@@ -721,7 +726,9 @@ export type Database = {
           from_person_id: string
           id?: string
           match_emailed_at?: string | null
+          match_pushed_at?: string | null
           note?: string
+          request_pushed_at?: string | null
           responded_at?: string | null
           status?: string
           to_person_id: string
@@ -732,7 +739,9 @@ export type Database = {
           from_person_id?: string
           id?: string
           match_emailed_at?: string | null
+          match_pushed_at?: string | null
           note?: string
+          request_pushed_at?: string | null
           responded_at?: string | null
           status?: string
           to_person_id?: string
@@ -920,6 +929,61 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          event_id: string
+          id: string
+          last_sent_at: string | null
+          p256dh: string
+          person_id: string
+          updated_at: string
+          user_agent: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          event_id: string
+          id?: string
+          last_sent_at?: string | null
+          p256dh: string
+          person_id: string
+          updated_at?: string
+          user_agent?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          event_id?: string
+          id?: string
+          last_sent_at?: string | null
+          p256dh?: string
+          person_id?: string
+          updated_at?: string
+          user_agent?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_push_subscriptions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_push_subscriptions_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
             referencedColumns: ["id"]
           },
         ]
@@ -1620,6 +1684,7 @@ export type Database = {
           to_person_id: string
         }[]
       }
+      hub_admin_push_count: { Args: { p_event_slug: string }; Returns: number }
       hub_approve_join_request: {
         Args: { p_request_id: string }
         Returns: string
@@ -1729,6 +1794,26 @@ export type Database = {
         Returns: string
       }
       hub_meet_withdraw: { Args: { p_request_id: string }; Returns: undefined }
+      hub_push_subscribe: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_event_slug: string
+          p_p256dh: string
+          p_user_agent?: string
+        }
+        Returns: undefined
+      }
+      hub_push_targets: {
+        Args: { p_announcement_id: string }
+        Returns: {
+          auth: string
+          endpoint: string
+          id: string
+          p256dh: string
+        }[]
+      }
+      hub_push_unsubscribe: { Args: { p_endpoint: string }; Returns: undefined }
       hub_remove_assignment: {
         Args: { p_assignment_id: string }
         Returns: undefined

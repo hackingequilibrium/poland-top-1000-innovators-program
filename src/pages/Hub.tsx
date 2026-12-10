@@ -20,6 +20,7 @@ import polsvLogo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
 import { useHubUnsavedChanges } from "@/hooks/useHubUnsavedChanges";
 import { hubPhotoCache } from "@/lib/hubPhotoCache";
 import { incomingRequests, type MeetRow } from "@/lib/hubMeet";
+import { disablePush, startPushByDefault } from "@/lib/hubPushDevice";
 
 export default function Hub() {
   const [status, setStatus] = useState<"loading" | "login" | "ready" | "error">("loading");
@@ -126,9 +127,40 @@ export default function Hub() {
     return () => { window.removeEventListener("online", becameOnline); window.removeEventListener("offline", becameOffline); };
   }, [load]);
 
+  // Home-screen details belong to the Hub only, so adding the public site to a phone is unchanged.
+  useEffect(() => {
+    const added = [["manifest", "/hub.webmanifest"], ["apple-touch-icon", "/hub-icon-180.png"]].map(([rel, href]) => {
+      const link = document.createElement("link");
+      link.rel = rel; link.href = href;
+      document.head.appendChild(link);
+      return link;
+    });
+    return () => added.forEach((link) => link.remove());
+  }, []);
+  // Notifications are on by default once someone is inside the Hub; Profile re-reads the switch when this changes.
+  const [pushVersion, setPushVersion] = useState(0);
+  const insideHub = status === "ready" && Boolean(profile?.membership.terms_accepted_at);
+  useEffect(() => {
+    if (!insideHub) return;
+    let cancelled = false;
+    let stop = () => {};
+    void startPushByDefault(() => setPushVersion((version) => version + 1)).then((cleanup) => { if (cancelled) cleanup(); else stop = cleanup; }).catch(() => undefined);
+    return () => { cancelled = true; stop(); };
+  }, [insideHub]);
+  // A tapped notification asks the open Hub to show its screen.
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const onMessage = (event: MessageEvent) => {
+      const path = event.data?.type === "hub-push-open" ? event.data.path : null;
+      if (typeof path === "string" && path.startsWith("/hub")) navigate(path);
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+  }, [navigate]);
+
   const myItems = useMemo(() => profile ? buildMyAgenda(profile, assignments, groups, blocks) : [], [profile, assignments, groups, blocks]);
   const unread = announcements.filter((announcement) => !readIds.has(announcement.id)).length;
-  const signOut = async () => { if (!confirmLeave()) return; await supabase.auth.signOut(); setProfileDirty(false); setProfile(null); setStatus("login"); };
+  const signOut = async () => { if (!confirmLeave()) return; await disablePush(false).catch(() => undefined); await supabase.auth.signOut(); setProfileDirty(false); setProfile(null); setStatus("login"); };
 
   if (legalDoc) return <HubLegal doc={legalDoc} onBack={() => navigate("/hub")} onOpen={(doc) => navigate(`/hub/${doc}`)} />;
   if (status === "loading") return <main className="flex min-h-screen items-center justify-center bg-hub text-hub-foreground"><div className="text-center" role="status"><img src={polsvLogo.url} alt="PolSV" className="mx-auto h-20 w-20" /><Loader2 className="mx-auto mt-6 h-6 w-6 animate-spin text-hub-accent" /><p className="mt-3 text-sm text-hub-muted">Preparing your Hub…</p></div></main>;
@@ -145,7 +177,7 @@ export default function Hub() {
         {activeView === "agenda" && <HubAgenda profile={profile} myItems={myItems} locations={locations} />}
         {activeView === "people" && <HubPeople me={profile} slug={profileSlug} meet={meet} onMeetChange={loadMeet} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile", true)} onOpenPrivacy={() => changeView("profile")} />}
         {activeView === "updates" && <HubUpdates announcements={announcements} readIds={readIds} event={eventDates} onNavigate={changeView} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
-        {activeView === "profile" && <HubProfile profile={profile} editing={profileEditing} onEditingChange={setProfileEditing} onSaved={() => load(false)} onDirtyChange={setProfileDirty} onSignOut={() => void signOut()} />}
+        {activeView === "profile" && <HubProfile profile={profile} editing={profileEditing} onEditingChange={setProfileEditing} onSaved={() => load(false)} onDirtyChange={setProfileDirty} onSignOut={() => void signOut()} pushVersion={pushVersion} />}
       </HubShell>
     </>
   );

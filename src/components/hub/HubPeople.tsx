@@ -13,6 +13,7 @@ import { Avatar } from "./HubAvatar";
 import { HUB_DAY_NAMES, PeopleFilterSheet, type PeopleFilters } from "./HubPeopleFilters";
 import { MeetLabel, MeetMatchScreen, MeetNoteSheet, MeetPanel, MeetRequests, MeetTabs, type MeetEntry, type MeetTab } from "./HubMeet";
 import { agreedIds, incomingRequests, meetRequest, meetStatus, sentRequests, type MeetRow } from "@/lib/hubMeet";
+import { pushMeetStep } from "@/lib/hubPushDevice";
 import { groupPeopleBySurname } from "@/lib/hubPeopleGroups";
 import { ProfileBio, ProfileContact } from "./HubProfileDetails";
 
@@ -178,6 +179,8 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
     setMeetBusy(false);
     if (error) { meetFailed(error.message); return; }
     setNoteFor(null);
+    // Unawaited, like the email: the other person's phone is told once per request and once per match.
+    pushMeetStep(person.id);
     await onMeetChange();
     if (data === "matched") { setCelebrate(person); matchEmail(person); }
   };
@@ -187,7 +190,7 @@ export function HubPeople({ me, slug, meet, onMeetChange, onClose, onCompletePro
     setMeetBusy(false);
     if (error) { meetFailed(error.message); void onMeetChange(); return; }
     await onMeetChange();
-    if (action === "accept") { setCelebrate(person); matchEmail(person); }
+    if (action === "accept") { setCelebrate(person); matchEmail(person); pushMeetStep(person.id); }
     if (action === "not_now") toast(`Removed ${person.first_name} from your list`, { action: { label: "Undo", onClick: () => void respond({ row, person }, "undo") } });
   };
   const withdraw = async ({ row, person }: MeetEntry) => {

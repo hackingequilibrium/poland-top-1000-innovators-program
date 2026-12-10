@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { HUB_EVENT_ID, HUB_EVENT_SLUG, type HubProfile as HubProfileData } from "@/lib/hub";
 import { nameSlug } from "@/lib/hubContacts";
 import { buildMyDataExport, HUB_PRIVACY_CONTACT, HUB_PRIVACY_SETTINGS, privacyChoices, type PrivacyKey } from "@/lib/hubPrivacy";
+import { PUSH_HINTS, PUSH_LABEL, type PushSituation } from "@/lib/hubPush";
+import { disablePush, enablePush, readPushSituation, sendTestPush } from "@/lib/hubPushDevice";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { HubPhoto } from "./HubPhoto";
@@ -17,15 +19,41 @@ const ROW = "hub-focus flex min-h-[56px] w-full items-center justify-between gap
 const HEADING = "mb-2 mt-7 px-1 text-sm font-bold text-hub-muted";
 
 /** The Profile tab: who you are, your privacy switches, your data, and sign out. The form opens from the top card. */
-export function HubProfile({ profile, editing, onEditingChange, onSaved, onDirtyChange, onSignOut }: {
+export function HubProfile({ profile, editing, onEditingChange, onSaved, onDirtyChange, onSignOut, pushVersion = 0 }: {
   profile: HubProfileData; editing: boolean; onEditingChange: (editing: boolean) => void;
-  onSaved: () => Promise<void>; onDirtyChange: (dirty: boolean) => void; onSignOut: () => void;
+  onSaved: () => Promise<void>; onDirtyChange: (dirty: boolean) => void; onSignOut: () => void; pushVersion?: number;
 }) {
   const { person, membership } = profile;
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState<PrivacyKey | "confirm" | "delete" | "download" | null>(null);
   const [legal, setLegal] = useState<HubLegalDoc | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [push, setPush] = useState<PushSituation | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  useEffect(() => {
+    let current = true;
+    void readPushSituation().then((situation) => { if (current) setPush(situation); }).catch(() => undefined);
+    return () => { current = false; };
+  }, [pushVersion]);
+  const togglePush = async () => {
+    setPushBusy(true);
+    try {
+      if (push === "on") { await disablePush(); setPush(await readPushSituation()); toast.success("Notifications are off on this device."); }
+      else {
+        const next = await enablePush();
+        setPush(next);
+        if (next === "on") toast.success("Notifications are on for this device.");
+        else if (next === "blocked") toast.error("Notifications are blocked for this site in your browser settings.");
+      }
+    } catch { toast.error("Couldn’t change notifications. Please try again."); }
+    setPushBusy(false);
+  };
+  const testPush = async () => {
+    setPushBusy(true);
+    const sent = await sendTestPush().catch(() => false);
+    setPushBusy(false);
+    if (sent) toast.success("Test sent. It should appear in a moment."); else toast.error("The test couldn’t be sent. Switch notifications off and on, then try again.");
+  };
   const choices = privacyChoices(membership);
   const deleting = Boolean(membership.deletion_requested_at);
   const initials = `${person.first_name[0] ?? ""}${person.last_name[0] ?? ""}`;
@@ -102,6 +130,22 @@ export function HubProfile({ profile, editing, onEditingChange, onSaved, onDirty
         ))}
       </div>
       {!membership.privacy_reviewed_at && !deleting && <p className="mt-3 px-1 text-sm text-hub-muted">Happy with these? <button type="button" disabled={busy !== null} onClick={() => void keepSettings()} className="hub-focus rounded-sm font-bold text-[#1E2B6E] underline underline-offset-4">Keep them as they are</button></p>}
+
+      {push && <>
+        <h2 className={HEADING}>Notifications</h2>
+        <div className={CARD}>
+          {push === "on" || push === "ready"
+            ? <button type="button" role="switch" aria-checked={push === "on"} disabled={pushBusy} onClick={() => void togglePush()} className={`${ROW} disabled:opacity-60`}>
+                <span><span className="block">{PUSH_LABEL}</span><span className="block text-sm text-hub-muted">{PUSH_HINTS[push]}</span></span>
+                <span className={`shrink-0 font-bold ${push === "on" ? "text-[#1F6B3A]" : "text-hub-muted"}`}>{push === "on" ? "On" : "Off"}</span>
+              </button>
+            : <div className="flex min-h-[56px] items-center justify-between gap-4 py-3 text-base">
+                <span><span className="block">{PUSH_LABEL}</span><span className="block text-sm leading-relaxed text-hub-muted">{PUSH_HINTS[push]}</span></span>
+                <span className="shrink-0 font-bold text-hub-muted">Off</span>
+              </div>}
+          {push === "on" && <button type="button" disabled={pushBusy} onClick={() => void testPush()} className={`${ROW} disabled:opacity-60`}>Send a test notification<ChevronRight className="h-5 w-5 shrink-0 text-hub-muted" /></button>}
+        </div>
+      </>}
 
       <h2 className={HEADING}>Your data</h2>
       <div className={CARD}>

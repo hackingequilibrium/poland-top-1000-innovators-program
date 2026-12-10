@@ -3,7 +3,7 @@ import type { HubMembership, HubPerson } from "@/lib/hub";
 
 // Wording and rules for the Hub privacy notice, terms of use and the Profile privacy switches.
 export const HUB_PRIVACY_CONTACT = HUB_SUPPORT_EMAIL;
-export const HUB_PRIVACY_UPDATED = "December 9, 2026";
+export const HUB_PRIVACY_UPDATED = "December 10, 2026";
 export const HUB_OPERATOR = "Poland in Silicon Valley Center for Science, Innovation, and Entrepreneurship (PolSV)";
 
 export type LegalSection = { title: string; body: string };
@@ -11,6 +11,7 @@ export type LegalSection = { title: string; body: string };
 export const HUB_PRIVACY_SECTIONS: LegalSection[] = [
   { title: "Who runs the Hub", body: `${HUB_OPERATOR}, for Top 1000 Summit participants.` },
   { title: "What we hold about you", body: "Your name, email, title, organization, photo and bio from your registration or invitation, plus what you add yourself: goals, expertise and contact preferences." },
+  { title: "Notifications", body: "If you allow notifications on a device, we keep that device’s notification address so important updates and meeting requests can reach it. Switching notifications off in Profile, or signing out, removes it. Notifications are delivered through your browser’s own service (Apple, Google, Mozilla or Microsoft)." },
   { title: "Who sees what", body: "Organizers see your full record. Other participants see your profile only if you’re listed in People. Your email and phone are shown on your profile to participants only if you switch sharing on; both start off." },
   { title: "Meeting interest", body: "If you tap “I’d like to meet,” that person sees your name, title and note. “Not now” and withdrawals are never shown to anyone." },
   { title: "How long we keep it", body: "We keep your Hub record until you ask us to delete it. There is no automatic deletion after the summit." },

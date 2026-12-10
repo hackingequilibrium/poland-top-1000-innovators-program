@@ -96,3 +96,5 @@
 
 - [x] Make Hub agenda cards tappable with speaker previews and mobile/desktop session panels.
 - [x] Verify session → speaker → back, calendar download and responsive layouts signed in.
+
+- [x] Hub push notifications: device worker, home-screen app details, Profile switch (on by default, Profile only), organizer "notify phones" switch, meeting request and match notices, privacy wording, tests.
