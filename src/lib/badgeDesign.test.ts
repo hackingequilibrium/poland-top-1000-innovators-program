@@ -15,6 +15,7 @@ test("each category of the design gets its own band; attendees print as Particip
   assert.deepEqual(badgeBand("Volunteer"), { label: "Volunteer", color: "#B4530F" });
   assert.deepEqual(badgeBand("Organizer"), { label: "Organizer", color: "#5B3A8A" });
   assert.deepEqual(badgeBand("Mentor"), { label: "Mentor", color: "#0F6E61" });
+  assert.deepEqual(badgeBand("Community"), { label: "Community", color: "#1E4FA3" });
   assert.equal(badgeBand("Press").label, "Press");
 });
 

@@ -10,6 +10,7 @@ const BANDS: Record<string, BadgeBand> = {
   attendee: { label: "Participant", color: "#1E4FA3" },
   participant: { label: "Participant", color: "#1E4FA3" },
   "community guest": { label: "Community guest", color: "#1E4FA3" },
+  community: { label: "Community", color: "#1E4FA3" },
   speaker: { label: "Speaker", color: "#DA2F35" },
   partner: { label: "Partner", color: "#7A5A14" },
   volunteer: { label: "Volunteer", color: "#B4530F" },
