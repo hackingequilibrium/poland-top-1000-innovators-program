@@ -8,8 +8,10 @@ test("the workshop group is shortened to its number on the badge", () => {
   assert.equal(badgeGroupNumber(""), "");
 });
 
-test("each category of the design gets its own band; attendees print as Participant", () => {
-  assert.deepEqual(badgeBand("Attendee"), { label: "Participant", color: "#1E4FA3" });
+test("each category of the design gets its own band; attendees print as Attendee", () => {
+  assert.deepEqual(badgeBand("Attendee"), { label: "Attendee", color: "#1E4FA3" });
+  assert.deepEqual(badgeBand("Participant"), { label: "Attendee", color: "#1E4FA3" });
+  assert.deepEqual(badgeBand(""), { label: "Attendee", color: "#1E4FA3" });
   assert.deepEqual(badgeBand("Speaker"), { label: "Speaker", color: "#DA2F35" });
   assert.deepEqual(badgeBand("partner"), { label: "Partner", color: "#7A5A14" });
   assert.deepEqual(badgeBand("Volunteer"), { label: "Volunteer", color: "#B4530F" });

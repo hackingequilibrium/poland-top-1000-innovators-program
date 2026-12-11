@@ -7,8 +7,8 @@ export const SITE_URL = "https://top1000.polsv.org";
 export type BadgeBand = { label: string; color: string };
 // The six bands of the approved badge design, plus the nearest colour for the categories it does not show.
 const BANDS: Record<string, BadgeBand> = {
-  attendee: { label: "Participant", color: "#1E4FA3" },
-  participant: { label: "Participant", color: "#1E4FA3" },
+  attendee: { label: "Attendee", color: "#1E4FA3" },
+  participant: { label: "Attendee", color: "#1E4FA3" },
   "community guest": { label: "Community guest", color: "#1E4FA3" },
   community: { label: "Community", color: "#1E4FA3" },
   speaker: { label: "Speaker", color: "#DA2F35" },
@@ -23,7 +23,7 @@ const BANDS: Record<string, BadgeBand> = {
 /** The coloured band at the foot of a badge; a category typed by hand keeps its own wording on a neutral band. */
 export function badgeBand(category: string): BadgeBand {
   const name = category.trim();
-  return BANDS[name.toLowerCase()] ?? { label: name || "Participant", color: name ? "#475569" : "#1E4FA3" };
+  return BANDS[name.toLowerCase()] ?? { label: name || "Attendee", color: name ? "#475569" : "#1E4FA3" };
 }
 
 /** "G2" prints as "2"; no group prints nothing. */
