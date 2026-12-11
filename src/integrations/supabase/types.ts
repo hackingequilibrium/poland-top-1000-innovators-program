@@ -1419,6 +1419,58 @@ export type Database = {
         }
         Relationships: []
       }
+      summit_badges_2026: {
+        Row: {
+          badge_type: string
+          created_at: string
+          edited_at: string | null
+          email: string
+          excluded: boolean
+          first_name: string
+          id: string
+          last_name: string
+          organization: string
+          source_keys: string[]
+          sources: string[]
+          title: string
+          updated_at: string
+          workshop_group: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          badge_type?: string
+          created_at?: string
+          edited_at?: string | null
+          email?: string
+          excluded?: boolean
+          first_name?: string
+          id?: string
+          last_name?: string
+          organization?: string
+          source_keys?: string[]
+          sources?: string[]
+          title?: string
+          updated_at?: string
+          workshop_group?: string | null
+        }
+        Update: {
+          badge_type?: string
+          created_at?: string
+          edited_at?: string | null
+          email?: string
+          excluded?: boolean
+          first_name?: string
+          id?: string
+          last_name?: string
+          organization?: string
+          source_keys?: string[]
+          sources?: string[]
+          title?: string
+          updated_at?: string
+          workshop_group?: string | null
+        }
+        Relationships: []
+      }
       summit_locations_2026: {
         Row: {
           address: string

@@ -260,6 +260,13 @@
       "when": 1796949972359,
       "tag": "0036_hub_membership_workshop_group",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796951336707,
+      "tag": "0037_summit_badges_2026",
+      "breakpoints": true
     }
   ]
 }
