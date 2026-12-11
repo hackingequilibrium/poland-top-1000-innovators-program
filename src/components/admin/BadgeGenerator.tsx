@@ -7,7 +7,7 @@ import { badgeBand, badgeGroupNumber, badgeHubLink } from "@/lib/badgeDesign";
 import type { SummitBadge } from "@/lib/summitBadges";
 import { BADGE_HEIGHT, BADGE_WIDTH, BadgeBack, BadgeFront } from "@/components/admin/BadgeArt";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
@@ -76,13 +76,16 @@ export function BadgeGenerator({ badges, startId, open, onOpenChange }: { badges
             <Preview label="Front"><BadgeFront key={current.id} badge={current} link={links.get(current.id) ?? null} /></Preview>
             <Preview label="Back · same for everyone"><BadgeBack /></Preview>
           </div>
-          <div className="flex items-start gap-3 rounded-md border border-border p-3">
-            <Checkbox id="badge-with-back" checked={withBack} onCheckedChange={(checked) => setWithBack(checked === true)} className="mt-0.5" />
-            <div><Label htmlFor="badge-with-back">Add the back after each front</Label><p className="mt-1 text-xs text-muted-foreground">For two-sided printing: front, back, front, back…</p></div>
-          </div>
+          <fieldset className="rounded-md border border-border p-3">
+            <legend className="px-1 text-sm font-medium">What to print</legend>
+            <RadioGroup value={withBack ? "both" : "fronts"} onValueChange={(value) => setWithBack(value === "both")} className="gap-3">
+              <div className="flex items-start gap-3"><RadioGroupItem id="badge-fronts-only" value="fronts" className="mt-0.5" /><div><Label htmlFor="badge-fronts-only">Fronts only</Label><p className="mt-1 text-xs text-muted-foreground">One page per person, no backs.</p></div></div>
+              <div className="flex items-start gap-3"><RadioGroupItem id="badge-fronts-backs" value="both" className="mt-0.5" /><div><Label htmlFor="badge-fronts-backs">Fronts and backs</Label><p className="mt-1 text-xs text-muted-foreground">For two-sided printing: front, back, front, back…</p></div></div>
+            </RadioGroup>
+          </fieldset>
           <div className="flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={() => printFronts(badges)}>{busy ? <Loader2 className="animate-spin" /> : <Printer />} Print all {badges.length}</Button>
-            <Button variant="outline" disabled={busy} onClick={() => printFronts([current])}><Printer /> Print this badge</Button>
+            <Button disabled={busy} onClick={() => printFronts(badges)}>{busy ? <Loader2 className="animate-spin" /> : <Printer />} Print all {badges.length} {withBack ? "fronts and backs" : "fronts only"}</Button>
+            <Button variant="outline" disabled={busy} onClick={() => printFronts([current])}><Printer /> Print this badge{withBack ? "" : " (front only)"}</Button>
             <Button variant="outline" disabled={busy} onClick={() => setJob([{ key: "back", badge: null }])}><Printer /> Print the back only</Button>
           </div>
           {!people.isLoading && withoutQr > 0 && <p className="text-xs text-muted-foreground">{withoutQr} of these {badges.length} {withoutQr === 1 ? "person is" : "people are"} not in the Hub, so {withoutQr === 1 ? "that badge prints" : "those badges print"} without a QR code.</p>}

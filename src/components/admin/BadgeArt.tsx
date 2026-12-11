@@ -119,7 +119,7 @@ export function BadgeBack() {
       </div>
     </div>
     {[{ left: 22.5, url: HUB_URL, title: "Participant Hub" }, { left: 197.5, url: SITE_URL, title: "Summit website" }].map((item) => <div key={item.url} style={linkCard(item.left)}>
-      <QRCodeSVG value={item.url} size={80} fgColor={NAVY} level="M" />
+      <QRCodeSVG value={item.url} size={80} fgColor={NAVY} level="M" style={{ display: "block", margin: "0 auto" }} />
       <div style={{ marginTop: 4, fontSize: 12.5, fontWeight: 700, lineHeight: "17px" }}>{item.title}</div>
       <div style={{ marginTop: 2, fontSize: 10, fontWeight: 700, lineHeight: "15px", color: "#1E4FA3" }}>{item.url.replace("https://", "")}</div>
     </div>)}
