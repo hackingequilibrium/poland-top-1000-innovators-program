@@ -7,6 +7,17 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { defaultTracking, registrationsCsv, universityOptions, filterRegistrations, registrationSummary, type TicketRegistration, type InvoiceTracking, type InvoiceStatus } from '@/lib/ticketInvoices';
 import type { Json } from '@/integrations/supabase/types';
+import { useQuery } from '@tanstack/react-query';
+import { workshopGroupLabel, workshopGroupsByEmail } from '@/lib/hubBadges';
+import { HUB_EVENT_ID } from '@/lib/hub';
+
+// Workshop groups live on Hub participants; tickets show them by matching the holder's email.
+async function loadWorkshopGroups(): Promise<Map<string, string>> {
+  const { data, error } = await supabase.from('hub_memberships').select('workshop_group, hub_people(email)').eq('event_id', HUB_EVENT_ID).not('workshop_group', 'is', null);
+  if (error) throw error;
+  const byEmail = workshopGroupsByEmail((data ?? []).map(row => ({ email: (row.hub_people as unknown as { email: string | null } | null)?.email ?? null, group: row.workshop_group })));
+  return new Map([...byEmail].map(([email, group]) => [email, workshopGroupLabel(group)]));
+}
 
 async function loadTracking(): Promise<InvoiceTracking[]> {
   const rows: InvoiceTracking[] = [];
@@ -40,7 +51,7 @@ function StatusFields({ label, status, disabled, onChange }: { label: string; st
   </div>;
 }
 
-function RegistrationCard({ registration: r, tracking, ready, selected, onSelectedChange, onSaved }: { registration: TicketRegistration; tracking: InvoiceTracking; ready: boolean; selected: boolean; onSelectedChange: (id: string, selected: boolean) => void; onSaved: (tracking: InvoiceTracking) => void }) {
+function RegistrationCard({ registration: r, tracking, ready, selected, groups, onSelectedChange, onSaved }: { registration: TicketRegistration; tracking: InvoiceTracking; ready: boolean; selected: boolean; groups: Map<string, string>; onSelectedChange: (id: string, selected: boolean) => void; onSaved: (tracking: InvoiceTracking) => void }) {
   const [draft, setDraft] = useState(tracking);
   const [saving, setSaving] = useState(false);
   const saved = useRef(tracking);
@@ -78,7 +89,7 @@ function RegistrationCard({ registration: r, tracking, ready, selected, onSelect
     </div>
     <div><span className="text-muted-foreground">Contact:</span> {r.contact_name} · {r.contact_email} · {r.contact_phone} · {r.country}</div>
     <div className="mt-2 text-muted-foreground">Ticket holders:</div>
-    <ol className="list-decimal pl-5">{holders.map((h, i) => <li key={i}>{h.full_name} — {h.position}, {h.organization}{h.email ? ` · ${h.email}` : ''}</li>)}</ol>
+    <ol className="list-decimal pl-5">{holders.map((h, i) => <li key={i}>{h.full_name} — {h.position}, {h.organization}{h.email ? ` · ${h.email}` : ''}{groups.get(h.email?.trim().toLowerCase() ?? '') && <span className="ml-2 inline-block rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium">{groups.get(h.email?.trim().toLowerCase() ?? '')}</span>}</li>)}</ol>
     <div className="mt-2"><span className="text-muted-foreground">Billing:</span> {r.billing_org}, {r.billing_address}{r.tax_id ? ` · Tax ID ${r.tax_id}` : ''}</div>
     {r.discount_codes && <div className="mt-1"><span className="text-muted-foreground">Discount code(s):</span> {r.discount_codes}</div>}
     {r.notes && <div className="mt-1"><span className="text-muted-foreground">Notes:</span> {r.notes}</div>}
@@ -110,6 +121,7 @@ export function TicketRegistrations({ registrations, onDeleted }: { registration
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const { data: groups = new Map<string, string>() } = useQuery({ queryKey: ['admin-ticket-workshop-groups'], queryFn: loadWorkshopGroups });
   const universities = useMemo(() => universityOptions(registrations), [registrations]);
   const filtered = useMemo(() => filterRegistrations(registrations, ticketType, university), [registrations, ticketType, university]);
   const summary = useMemo(() => registrationSummary(filtered, tracking, university), [filtered, tracking, university]);
@@ -126,7 +138,7 @@ export function TicketRegistrations({ registrations, onDeleted }: { registration
     try {
       const [allRegistrations, allTracking] = await Promise.all([loadTicketRegistrations(), loadTracking()]);
       if (!allRegistrations.length) { toast.error('No ticket registrations to export'); return; }
-      const blob = new Blob([registrationsCsv(allRegistrations, allTracking)], { type: 'text/csv;charset=utf-8' });
+      const blob = new Blob([registrationsCsv(allRegistrations, allTracking, await loadWorkshopGroups().catch(() => new Map<string, string>()))], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = `ticket-registrations-2026-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -203,7 +215,7 @@ export function TicketRegistrations({ registrations, onDeleted }: { registration
     </div>}
     {registrations.length === 0 ? <p className="text-muted-foreground text-center py-12">No ticket registrations yet.</p>
       : filtered.length === 0 ? <p className="text-muted-foreground text-center py-12">No registrations match these filters.</p>
-      : <div className="space-y-4">{filtered.map(r => <RegistrationCard key={r.id} registration={r} ready={ready}
+      : <div className="space-y-4">{filtered.map(r => <RegistrationCard groups={groups} key={r.id} registration={r} ready={ready}
           selected={selectedIds.has(r.id)} onSelectedChange={onSelectedChange}
           tracking={trackingByRegistration.get(r.id) ?? defaultTracking(r.id)}
           onSaved={saved => setTracking(current => [...current.filter(t => t.registration_id !== saved.registration_id), saved])} />)}</div>}

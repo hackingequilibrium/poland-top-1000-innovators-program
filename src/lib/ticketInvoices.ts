@@ -82,13 +82,14 @@ export function spreadsheetCell(value: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-export function registrationsCsv(registrations: TicketRegistration[], tracking: InvoiceTracking[]): string {
+/** groupLabelByEmail: each holder's workshop group wording by lowercased email, added as the last column. */
+export function registrationsCsv(registrations: TicketRegistration[], tracking: InvoiceTracking[], groupLabelByEmail: Map<string, string> = new Map()): string {
   const statuses = new Map(tracking.map(t => [t.registration_id, t]));
   const rows: unknown[][] = [[
     'Registration ID', 'Registered at', 'Ticket type', 'Quantity', 'Contact name', 'Contact email',
     'Contact phone', 'Country', 'Holder number', 'Holder name', 'Holder email', 'Position', 'Organization',
     'Billing organization', 'Billing address', 'Tax ID', 'Discount codes', 'Notes', 'Invoice type',
-    'Invoice reference', 'Invoice issued', 'Paid',
+    'Invoice reference', 'Invoice issued', 'Paid', 'Workshop group',
   ]];
   for (const r of registrations) {
     const t = statuses.get(r.id) ?? defaultTracking(r.id);
@@ -99,7 +100,7 @@ export function registrationsCsv(registrations: TicketRegistration[], tracking: 
         r.contact_phone, r.country, h ? i + 1 : '', h?.full_name, h?.email, h?.position, h?.organization,
         r.billing_org, r.billing_address, r.tax_id, r.discount_codes, r.notes, t.invoice_mode,
         t.invoice_mode === 'group' ? `${r.id}/group` : `${r.id}/holder-${i + 1}`,
-        status.issued ? 'Yes' : 'No', status.paid ? 'Yes' : 'No']);
+        status.issued ? 'Yes' : 'No', status.paid ? 'Yes' : 'No', groupLabelByEmail.get(h?.email?.trim().toLowerCase() ?? '') ?? '']);
     });
   }
   return '\uFEFF' + rows.map(row => row.map(spreadsheetCell).join(',')).join('\r\n');

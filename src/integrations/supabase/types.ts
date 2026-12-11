@@ -791,6 +791,7 @@ export type Database = {
           share_phone: boolean
           terms_accepted_at: string | null
           updated_at: string
+          workshop_group: string | null
         }
         ComputedFields: never
         Insert: {
@@ -813,6 +814,7 @@ export type Database = {
           share_phone?: boolean
           terms_accepted_at?: string | null
           updated_at?: string
+          workshop_group?: string | null
         }
         Update: {
           accept_meet?: boolean
@@ -834,6 +836,7 @@ export type Database = {
           share_phone?: boolean
           terms_accepted_at?: string | null
           updated_at?: string
+          workshop_group?: string | null
         }
         Relationships: [
           {
