@@ -1457,7 +1457,7 @@ const sponsorsAndPartners: Partner[] = [
     imgClass: "h-16 md:h-24 w-auto object-contain",
   },
   {
-    name: "Katowice Gaming and Technology Hub",
+    name: "Silesian Hub for Advanced Future Technologies",
     href: "https://invest.katowice.eu/en/support-and-incentives-for-investors/katowice-gaming-and-technology-hub/",
     img: katowiceShaftAsset.url,
     imgClass: "h-14 md:h-20 w-auto object-contain",
