@@ -7,7 +7,7 @@ import renaissanceDevelopmentsAsset from "@/assets/renaissance-developments.png.
 import sfStartupLabsAsset from "@/assets/sf-startup-labs.png.asset.json";
 import bilingersAsset from "@/assets/bilingers.png.asset.json";
 import katowiceAsset from "@/assets/katowice-logo.png.asset.json";
-import katowiceShaftAsset from "@/assets/katowice-shaft-logo.png.asset.json";
+import katowiceShaftAsset from "@/assets/katowice-shaft-transparent.png.asset.json";
 import volkswagenAsset from "@/assets/volkswagen-financial-services-white.png.asset.json";
 import pillsburyLawAsset from "@/assets/pillsbury-law.svg.asset.json";
 import venueStanford from "@/assets/venue-stanford.jpg";
