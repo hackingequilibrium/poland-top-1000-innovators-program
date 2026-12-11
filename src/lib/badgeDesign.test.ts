@@ -12,12 +12,14 @@ test("each category of the design gets its own band; attendees print as Attendee
   assert.deepEqual(badgeBand("Attendee"), { label: "Attendee", color: "#1E4FA3" });
   assert.deepEqual(badgeBand("Participant"), { label: "Attendee", color: "#1E4FA3" });
   assert.deepEqual(badgeBand(""), { label: "Attendee", color: "#1E4FA3" });
-  assert.deepEqual(badgeBand("Speaker"), { label: "Speaker", color: "#DA2F35" });
+  assert.deepEqual(badgeBand("Speaker"), { label: "Speaker", color: "#15803D" });
   assert.deepEqual(badgeBand("partner"), { label: "Partner", color: "#7A5A14" });
   assert.deepEqual(badgeBand("Volunteer"), { label: "Volunteer", color: "#B4530F" });
-  assert.deepEqual(badgeBand("Organizer"), { label: "Organizer", color: "#5B3A8A" });
+  assert.deepEqual(badgeBand("Organizer"), { label: "Organizer", color: "#DA2F35" });
+  assert.deepEqual(badgeBand("Team"), { label: "Team", color: "#DA2F35" });
   assert.deepEqual(badgeBand("Mentor"), { label: "Mentor", color: "#0F6E61" });
-  assert.deepEqual(badgeBand("Community"), { label: "Community", color: "#1E4FA3" });
+  assert.deepEqual(badgeBand("Community"), { label: "Community", color: "#EA580C" });
+  assert.deepEqual(badgeBand("Community guest"), { label: "Community guest", color: "#EA580C" });
   assert.equal(badgeBand("Press").label, "Press");
 });
 
