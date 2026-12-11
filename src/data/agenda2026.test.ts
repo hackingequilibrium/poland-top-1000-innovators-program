@@ -396,7 +396,7 @@ test('Day 2: Bogdan Klich opens the unchanged Gala Dinner with a nested 20-minut
   assert.equal(day.sessions.filter(session => session.title.startsWith('Gala Dinner')).length, 1);
   assert.deepEqual(gala.subSessions, [{
     time: '6:45–7:05 PM',
-    title: 'Keynote: Science and Technology Cooperation Between Poland and the United States for a Stronger NATO',
+    title: 'Keynote: Building the Future Together: Poland–U.S. Partnership in Science, Technology and Innovation',
     details: ['Bogdan Klich'],
     sessionType: 'keynote',
   }]);

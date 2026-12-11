@@ -54,8 +54,8 @@ const blankDraft: Draft = { id: null, first_name: "", last_name: "", organizatio
 /** The badges to produce: one editable line per person. Edits stay on the badge; tickets and Hub profiles are untouched. Printing lives in BadgeGenerator. */
 export function Badges() {
   const queryClient = useQueryClient();
-  const badges = useQuery({ queryKey: ["summit-badges"], queryFn: loadBadges });
-  const candidates = useQuery({ queryKey: ["summit-badge-candidates"], queryFn: loadCandidates });
+  const badges = useQuery({ queryKey: ["summit-badges"], queryFn: loadBadges, refetchInterval: 30_000, refetchOnMount: "always" });
+  const candidates = useQuery({ queryKey: ["summit-badge-candidates"], queryFn: loadCandidates, refetchInterval: 30_000, refetchOnMount: "always" });
   const [params, setParams] = useSearchParams();
   const search = params.get("badge_q") ?? "";
   const group = params.get("badge_group") ?? "all";
@@ -135,9 +135,10 @@ export function Badges() {
       </div>
     </CardHeader>
     <CardContent className="space-y-5">
+      <p className="text-xs text-muted-foreground">New ticket and Hub sign-ups are checked automatically every 30 seconds while this page is open. New people appear below until you add their badges.</p>
       {candidates.error && <p role="alert" className="rounded-md border border-border bg-muted px-4 py-3 text-sm">Couldn’t check tickets and the Hub for new people. Reload the page to try again.</p>}
       {missing.length > 0 && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted px-4 py-3 text-sm">
-        <p><span className="font-semibold">{missing.length} {missing.length === 1 ? "person is" : "people are"} not on this list yet:</span> {missing.slice(0, 5).map((badge) => `${badge.first_name} ${badge.last_name}`.trim()).join(", ")}{missing.length > 5 ? ` and ${missing.length - 5} more` : ""}.</p>
+        <p><span className="font-semibold">{missing.length} {missing.length === 1 ? "person is" : "people are"} new to the badges list:</span> {missing.slice(0, 5).map((badge) => `${badge.first_name} ${badge.last_name}`.trim()).join(", ")}{missing.length > 5 ? ` and ${missing.length - 5} more` : ""}.</p>
         <Button size="sm" disabled={adding} onClick={addMissing}>{adding ? <Loader2 className="animate-spin" /> : <UserPlus />} Add {missing.length === 1 ? "this person" : `all ${missing.length}`}</Button>
       </div>}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Workshop group">

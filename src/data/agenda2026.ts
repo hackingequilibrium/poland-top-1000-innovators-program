@@ -556,7 +556,7 @@ export const agendaDays: AgendaDay[] = [
         "subSessions": [
           {
             "time": "6:45–7:05 PM",
-            "title": "Keynote: Science and Technology Cooperation Between Poland and the United States for a Stronger NATO",
+            "title": "Keynote: Building the Future Together: Poland–U.S. Partnership in Science, Technology and Innovation",
             "details": [
               "Bogdan Klich"
             ],

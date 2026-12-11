@@ -83,3 +83,11 @@ test("a badge needs a name and a category", () => {
   assert.equal(badgeProblem({ first_name: "Anna", last_name: "", badge_type: " " }), "Add a category for this badge.");
   assert.equal(badgeProblem({ first_name: "Anna", last_name: "Baud", badge_type: "VIP" }), "");
 });
+
+ test("a newly registered ticket holder is offered until their badge is added", () => {
+  const candidates = ticketCandidates([ticket({ full_name: "New Guest", email: "new@example.org" })]);
+  const missing = newBadges(candidates, []);
+  assert.equal(missing.length, 1);
+  assert.equal(missing[0].last_name, "Guest");
+  assert.deepEqual(newBadges(candidates, missing), []);
+});
