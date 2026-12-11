@@ -458,3 +458,14 @@ All colors MUST be HSL.
 @media (min-width: 1024px) {
   .hub-meet-card { border: 1px solid hsl(var(--hub-border)); border-radius: 20px; background: hsl(var(--hub-surface)); padding: 20px 24px 8px; }
 }
+
+/* Badge generator: pages are laid out off screen, and only they are printed. */
+.badge-print-root { position: fixed; left: -100000px; top: 0; }
+@media print {
+  body.badge-printing { margin: 0 !important; padding: 0 !important; background: #fff !important; min-height: 0 !important; }
+  body.badge-printing > *:not(.badge-print-root) { display: none !important; }
+  body.badge-printing .badge-print-root { position: static; }
+  body.badge-printing .badge-page { width: 4in; height: 6in; overflow: hidden; break-after: page; page-break-after: always; break-inside: avoid; }
+  body.badge-printing .badge-page:last-child { break-after: auto; page-break-after: auto; }
+  body.badge-printing * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}

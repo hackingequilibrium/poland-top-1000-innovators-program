@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Loader2, Pencil, Search, UserPlus } from "lucide-react";
+import { Download, Eye, Loader2, Pencil, Printer, Search, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { speakerCards } from "@/components/top1000/Sections";
@@ -11,6 +11,7 @@ import { BADGE_TYPES, WORKSHOP_GROUPS, workshopGroupLabel } from "@/lib/hubBadge
 import { BADGE_SOURCES, badgeProblem, badgeSourceLabel, filterBadges, hubCandidates, nameKey, newBadges, sheetCandidates, sortBadges, speakerCandidates, ticketCandidates, type NewSummitBadge, type SummitBadge } from "@/lib/summitBadges";
 import { spreadsheetCell } from "@/lib/ticketInvoices";
 import { loadTicketRegistrations } from "@/components/admin/TicketRegistrations";
+import { BadgeGenerator } from "@/components/admin/BadgeGenerator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,7 +50,7 @@ async function loadCandidates() {
 type Draft = { id: string | null; first_name: string; last_name: string; organization: string; title: string; badge_type: string; workshop_group: string; email: string; excluded: boolean };
 const blankDraft: Draft = { id: null, first_name: "", last_name: "", organization: "", title: "", badge_type: "Attendee", workshop_group: "none", email: "", excluded: false };
 
-/** The badges to produce: one editable line per person. Edits stay on the badge; tickets and Hub profiles are untouched. The badge design is not part of this list. */
+/** The badges to produce: one editable line per person. Edits stay on the badge; tickets and Hub profiles are untouched. Printing lives in BadgeGenerator. */
 export function Badges() {
   const queryClient = useQueryClient();
   const badges = useQuery({ queryKey: ["summit-badges"], queryFn: loadBadges });
@@ -68,6 +69,7 @@ export function Badges() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [generator, setGenerator] = useState<{ startId: string | null } | null>(null);
 
   const all = useMemo(() => badges.data ?? [], [badges.data]);
   const rows = useMemo(() => all.filter((row) => !row.excluded), [all]);
@@ -76,6 +78,7 @@ export function Badges() {
   const types = useMemo(() => [...new Set([...BADGE_TYPES, ...all.map((row) => row.badge_type)])], [all]);
   const usedTypes = useMemo(() => [...new Set(rows.map((row) => row.badge_type))].sort(), [rows]);
   const shown = filterBadges(showRemoved ? all.filter((row) => row.excluded) : rows, search, group, type, source);
+  const printable = useMemo(() => shown.filter((row) => !row.excluded), [shown]);
   const counts = [...WORKSHOP_GROUPS.map((item) => ({ id: item.id as string, label: item.label, count: rows.filter((row) => row.workshop_group === item.id).length })), { id: "none", label: "No group", count: rows.filter((row) => !row.workshop_group).length }];
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["summit-badges"] });
 
@@ -126,6 +129,7 @@ export function Badges() {
       <div><CardTitle>Badges ({rows.length})</CardTitle><p className="mt-1 max-w-2xl text-sm text-muted-foreground">One badge per person, merged from tickets, the Hub, the speaker list and the workshop sheet. Changes you make here apply to the badge only — tickets and Hub profiles stay as they are.</p></div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => setDraft(blankDraft)}><UserPlus /> Add a badge</Button>
+        <Button size="sm" disabled={!printable.length} onClick={() => setGenerator({ startId: null })}><Printer /> Badge generator</Button>
         <Button size="sm" variant="outline" disabled={!shown.length} onClick={exportCsv}><Download /> Export list (.csv)</Button>
       </div>
     </CardHeader>
@@ -149,19 +153,20 @@ export function Badges() {
         {removed > 0 && <Button variant={showRemoved ? "default" : "outline"} aria-pressed={showRemoved} onClick={() => setParam("badge_removed", showRemoved ? "" : "1")}>Removed · {removed}</Button>}
       </div>
       {shown.length ? <div className="overflow-x-auto"><Table>
-        <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Organization</TableHead><TableHead>Category</TableHead><TableHead>Workshop group</TableHead><TableHead>From</TableHead><TableHead className="text-right">Edit</TableHead></TableRow></TableHeader>
+        <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Organization</TableHead><TableHead>Category</TableHead><TableHead>Workshop group</TableHead><TableHead>From</TableHead><TableHead className="text-right">Badge</TableHead></TableRow></TableHeader>
         <TableBody>{shown.map((row) => { const name = `${row.first_name} ${row.last_name}`.trim(); return <TableRow key={row.id}>
           <TableCell className="font-medium">{name || "Name needed"}{row.edited_at && <p className="text-xs font-normal text-muted-foreground">Edited</p>}</TableCell>
           <TableCell className="max-w-xs text-sm">{row.organization || <span className="text-muted-foreground">—</span>}{row.title && <p className="text-xs text-muted-foreground">{row.title}</p>}</TableCell>
           <TableCell><Badge variant="secondary">{row.badge_type}</Badge></TableCell>
           <TableCell className="whitespace-nowrap text-sm">{row.workshop_group ? <Badge variant="outline">{workshopGroupLabel(row.workshop_group)}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
           <TableCell className="text-xs text-muted-foreground">{row.sources.map(badgeSourceLabel).join(", ")}</TableCell>
-          <TableCell className="text-right"><Button size="sm" variant="outline" aria-label={`Edit badge for ${name}`} onClick={() => setDraft({ id: row.id, first_name: row.first_name, last_name: row.last_name, organization: row.organization, title: row.title, badge_type: row.badge_type, workshop_group: row.workshop_group ?? "none", email: row.email, excluded: row.excluded })}><Pencil /> Edit</Button></TableCell>
+          <TableCell className="whitespace-nowrap text-right">{!row.excluded && <Button size="sm" variant="ghost" className="mr-1" aria-label={`Preview badge for ${name}`} onClick={() => setGenerator({ startId: row.id })}><Eye /> Preview</Button>}<Button size="sm" variant="outline" aria-label={`Edit badge for ${name}`} onClick={() => setDraft({ id: row.id, first_name: row.first_name, last_name: row.last_name, organization: row.organization, title: row.title, badge_type: row.badge_type, workshop_group: row.workshop_group ?? "none", email: row.email, excluded: row.excluded })}><Pencil /> Edit</Button></TableCell>
         </TableRow>; })}</TableBody>
       </Table></div> : <p className="py-8 text-center text-sm text-muted-foreground">{all.length ? "No badges match these filters." : "The badges list is empty."}</p>}
-      <p className="text-xs text-muted-foreground">Showing {shown.length} of {showRemoved ? removed : rows.length}. The export contains the badges shown.</p>
+      <p className="text-xs text-muted-foreground">Showing {shown.length} of {showRemoved ? removed : rows.length}. The export and the badge generator use the badges shown.</p>
     </CardContent>
 
+    <BadgeGenerator badges={printable} startId={generator?.startId ?? null} open={generator !== null} onOpenChange={(open) => { if (!open) setGenerator(null); }} />
     <Dialog open={!!draft} onOpenChange={(open) => { if (!open) setDraft(null); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{draft?.id ? "Edit badge" : "Add a badge"}</DialogTitle><DialogDescription>This changes the badge only. The person’s ticket and Hub profile are not changed.</DialogDescription></DialogHeader>
