@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 async function loadBadges(): Promise<SummitBadge[]> {
@@ -110,7 +111,7 @@ export function Badges() {
   };
 
   const exportCsv = () => {
-    const table = [["First name", "Last name", "Organization", "Title", "Category", "Workshop group", "Email", "From"], ...shown.map((row) => [row.first_name, row.last_name, row.organization, row.title, row.badge_type, workshopGroupLabel(row.workshop_group), row.email, row.sources.map(badgeSourceLabel).join("; ")])];
+    const table = [["First name", "Last name", "Organization", "Title", "Category", "Workshop group", "Email", "From"], ...shown.map((row) => [row.first_name, row.last_name, row.organization.replace(/\s*\n\s*/g, " "), row.title, row.badge_type, workshopGroupLabel(row.workshop_group), row.email, row.sources.map(badgeSourceLabel).join("; ")])];
     const csv = "\uFEFF" + table.map((line) => line.map(spreadsheetCell).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "top1000-badges.csv"; anchor.click(); URL.revokeObjectURL(url);
@@ -172,7 +173,11 @@ export function Badges() {
         <DialogHeader><DialogTitle>{draft?.id ? "Edit badge" : "Add a badge"}</DialogTitle><DialogDescription>This changes the badge only. The person’s ticket and Hub profile are not changed.</DialogDescription></DialogHeader>
         {draft && <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void save(draft); }}>
           <div className="grid gap-4 sm:grid-cols-2">{field("first_name", "First name")}{field("last_name", "Last name")}</div>
-          {field("organization", "Organization")}
+          <div className="space-y-1.5">
+            <Label htmlFor="badge-organization">Organization</Label>
+            <Textarea id="badge-organization" rows={2} className="min-h-0" aria-describedby="badge-organization-hint" value={draft?.organization ?? ""} onChange={(event) => setDraft((current) => current && { ...current, organization: event.target.value })} />
+            <p id="badge-organization-hint" className="text-xs text-muted-foreground">Press Enter to choose where the name breaks on the printed badge.</p>
+          </div>
           {field("title", "Title")}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5"><Label htmlFor="badge-type">Category</Label><Input id="badge-type" list="badge-type-options" value={draft.badge_type} onChange={(event) => setDraft({ ...draft, badge_type: event.target.value })} /><datalist id="badge-type-options">{types.map((item) => <option key={item} value={item} />)}</datalist></div>

@@ -81,7 +81,7 @@ export function BadgeFront({ badge, link }: { badge: FrontBadge; link: string | 
         {last && <FitLine text={last} size={39} min={18} style={{ fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.01em" }} />}
         <div ref={details} style={{ paddingTop: 11, fontSize: 15, lineHeight: 1.4 }}>
           {badge.title.trim() && <div style={{ ...clamp(2), color: "#2B3A5C" }}>{badge.title.trim()}</div>}
-          {badge.organization.trim() && <div style={{ ...clamp(2), marginTop: 1, fontWeight: 700 }}>{badge.organization.trim()}</div>}
+          {badge.organization.trim() && <div style={{ ...clamp(2), marginTop: 1, fontWeight: 700, whiteSpace: "pre-line" }}>{badge.organization.trim()}</div>}
         </div>
       </div>
       {group && <div style={at(0, 261, { width: 200 })}>
