@@ -107,6 +107,12 @@ export function Badges() {
     if (error) { toast.error(`Couldn’t save this badge: ${error.message}`); return; }
     toast.success(next.id ? "Badge saved." : "Badge added.");
     setDraft(null);
+    // A badge added by hand must be visible straight away, so the search and filters that could hide it are cleared.
+    if (!next.id) setParams((current) => {
+      const cleared = new URLSearchParams(current);
+      ["badge_q", "badge_group", "badge_type", "badge_source", "badge_removed"].forEach((key) => cleared.delete(key));
+      return cleared;
+    }, { replace: true });
     await refresh();
   };
 

@@ -5,3 +5,4 @@
 - A line break typed in a badge's organization is kept and printed as the break on the badge (`pre-line` in `BadgeArt.tsx`); the spreadsheet export turns it back into a space, so one cell stays one line.
 
 - Badges refreshes both saved badges and signup candidates every 30 seconds while open and on entry, so the new-person notice stays current without overwriting badge edits.
+- Adding a badge by hand clears the list search and filters, so the new badge is always visible and is not added twice.
