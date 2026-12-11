@@ -14,7 +14,8 @@ const RED = "#DA2F35";
 const DISPLAY = '"Exo 2", Inter, sans-serif';
 const card: CSSProperties = { position: "relative", width: BADGE_WIDTH, height: BADGE_HEIGHT, overflow: "hidden", background: "#fff", color: NAVY, fontFamily: "Inter, sans-serif", textAlign: "left", lineHeight: 1.2 };
 const at = (left: number, top: number, extra: CSSProperties = {}): CSSProperties => ({ position: "absolute", left, top, ...extra });
-const Slot = () => <div style={at(158, 12, { width: 68, height: 10, borderRadius: 5, background: "#E8EAEE" })} />;
+/** The logo and the "Summit II" tag share this width, so the title and the date line start at the same point. */
+const MARK = 78;
 
 /** One line that shrinks until it fits the badge width, so long names are never cut off. */
 function FitLine({ text, size, min, style }: { text: string; size: number; min: number; style?: CSSProperties }) {
@@ -63,14 +64,13 @@ export function BadgeFront({ badge, link }: { badge: FrontBadge; link: string | 
   }, [first, last, badge.title, badge.organization, limit]);
   return <div style={card}>
     <div style={at(0, 0, { width: BADGE_WIDTH, height: 161, background: NAVY, borderBottom: `5px solid ${RED}`, boxSizing: "content-box" })}>
-      <Slot />
-      <img src={logo.url} alt="" width={66} height={66} style={at(22, 32)} />
-      <div style={at(102, 36, { color: "#fff", fontFamily: DISPLAY, textTransform: "uppercase" })}>
+      <img src={logo.url} alt="" width={MARK} height={MARK} style={at(26, 26)} />
+      <div style={at(26 + MARK + 10, 32, { color: "#fff", fontFamily: DISPLAY, textTransform: "uppercase" })}>
         <div style={{ fontSize: 23.5, fontWeight: 900, lineHeight: "25px" }}>Top 1000<br />Innovators</div>
         <div style={{ marginTop: 3, fontSize: 10.2, fontWeight: 800, lineHeight: "13px" }}>of Poland in Silicon Valley</div>
       </div>
       <div style={at(26, 116, { display: "flex", alignItems: "center", gap: 10, height: 23, textTransform: "uppercase", whiteSpace: "nowrap" })}>
-        <span style={{ display: "flex", alignItems: "center", height: 23, padding: "0 9px", background: RED, color: "#fff", fontSize: 11, fontWeight: 800, letterSpacing: "0.07em" }}>Summit II</span>
+        <span style={{ display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, width: MARK, height: 23, background: RED, color: "#fff", fontSize: 11, fontWeight: 800, letterSpacing: "0.07em" }}>Summit II</span>
         <span style={{ color: "#C9D4F0", fontSize: 12, fontWeight: 700, letterSpacing: "0.04em" }}>Dec 14–17, 2026 · Silicon Valley</span>
       </div>
     </div>
@@ -111,7 +111,6 @@ const linkCard = (left: number): CSSProperties => at(left, 92.5, { width: 164, h
 export function BadgeBack() {
   return <div style={card}>
     <div style={at(0, 0, { width: BADGE_WIDTH, height: 76, background: NAVY, borderBottom: `4px solid ${RED}`, boxSizing: "content-box" })}>
-      <Slot />
       <img src={logo.url} alt="" width={40} height={40} style={at(17, 25)} />
       <div style={at(68, 29, { color: "#fff" })}>
         <div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: "20px" }}>Your Summit links</div>
