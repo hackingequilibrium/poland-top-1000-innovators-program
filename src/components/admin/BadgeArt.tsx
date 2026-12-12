@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import logo from "@/assets/polsv-badge-logo-clean.svg.asset.json";
 import backLogos from "@/assets/summit-badge-back-logos.png.asset.json";
+import katowiceLogo from "@/assets/katowice-badge-english.png.asset.json";
 import { BADGE_HEIGHT, BADGE_WIDTH, HUB_URL, SITE_URL, badgeBand, badgeGroupNumber } from "@/lib/badgeDesign";
 import type { SummitBadge } from "@/lib/summitBadges";
 
@@ -126,6 +127,9 @@ export function BadgeBack() {
       <div style={{ marginTop: 2, fontSize: 10, fontWeight: 700, lineHeight: "15px", color: "#1E4FA3" }}>{item.url.replace("https://", "")}</div>
     </div>)}
     <img src={backLogos.url} alt="Honorary patronage, sponsors and partners" width={ART_WIDTH} height={307} style={at(ART_OFFSET, 235)} />
+    <div style={at(centered(195), 460.5, { width: 81.5, height: 36, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" })}>
+      <img src={katowiceLogo.url} alt="Katowice for a change" style={{ width: 78, height: 30, objectFit: "contain" }} />
+    </div>
     <div style={at(0, 546, { width: BADGE_WIDTH, height: 30, display: "flex", alignItems: "center", justifyContent: "center", background: NAVY, color: "#fff", fontSize: 11, fontWeight: 700, letterSpacing: "0.07em" })}>POLSV.ORG · TOP1000.POLSV.ORG</div>
   </div>;
 }
