@@ -467,5 +467,7 @@ All colors MUST be HSL.
   body.badge-printing .badge-print-root { position: static; }
   body.badge-printing .badge-page { width: 4.3in; height: 6in; overflow: hidden; break-after: page; page-break-after: always; break-inside: avoid; }
   body.badge-printing .badge-page:last-child { break-after: auto; page-break-after: auto; }
+  body.badge-printing .print-sheet { overflow: hidden; break-after: page; page-break-after: always; break-inside: avoid; }
+  body.badge-printing .print-sheet:last-child { break-after: auto; page-break-after: auto; }
   body.badge-printing * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }

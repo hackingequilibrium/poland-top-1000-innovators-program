@@ -267,6 +267,13 @@
       "when": 1796951336707,
       "tag": "0037_summit_badges_2026",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797114405341,
+      "tag": "0038_gala_seating_2026",
+      "breakpoints": true
     }
   ]
 }

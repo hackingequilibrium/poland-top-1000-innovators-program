@@ -8,3 +8,6 @@
 - Adding a badge by hand clears the list search and filters, so the new badge is always visible and is not added twice.
 
 - Blank badge templates are unsaved records built by `blankBadgeTemplates` and rendered through the existing badge artwork/print portal; the unlabelled band is explicit so empty categories on real badges still default to Attendee.
+
+- Gala Dinner seating is its own admin section with admin-only tables (`gala_seating_tables_2026`, `gala_seating_guests_2026`); guests copy name and organization from a badge when added, so seating never edits badges. Move, swap and rector rules live in `src/lib/galaSeating.ts`; a swap is saved as one upsert because seats are unique per table.
+- Seating chart and labels print through the badge generator's off-screen portal (`badge-print-root`, pages marked `print-sheet`), each job setting its own US Letter page size.

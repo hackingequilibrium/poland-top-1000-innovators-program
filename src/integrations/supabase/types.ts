@@ -212,6 +212,71 @@ export type Database = {
         }
         Relationships: []
       }
+      gala_seating_guests_2026: {
+        Row: {
+          badge_id: string | null
+          created_at: string
+          id: string
+          name: string
+          organization: string
+          seat: number | null
+          table_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          badge_id?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          organization?: string
+          seat?: number | null
+          table_id?: string | null
+        }
+        Update: {
+          badge_id?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          organization?: string
+          seat?: number | null
+          table_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gala_seating_guests_2026_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: true
+            referencedRelation: "summit_badges_2026"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gala_seating_guests_2026_table_id_fkey"
+            columns: ["table_id"]
+            isOneToOne: false
+            referencedRelation: "gala_seating_tables_2026"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gala_seating_tables_2026: {
+        Row: {
+          created_at: string
+          id: string
+          number: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          number: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          number?: number
+        }
+        Relationships: []
+      }
       gala_shared_links_2026: {
         Row: {
           created_at: string

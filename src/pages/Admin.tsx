@@ -17,6 +17,7 @@ import { GalaRsvps2026 } from '@/components/admin/GalaRsvps2026';
 import { SpeakerCardDownloads } from '@/components/admin/SpeakerCardDownloads';
 import { HubAdmin } from '@/components/admin/HubAdmin';
 import { Badges } from '@/components/admin/Badges';
+import { GalaSeating } from '@/components/admin/GalaSeating';
 import type { TicketRegistration } from '@/lib/ticketInvoices';
 
 interface Submission {
@@ -944,6 +945,9 @@ const Admin = () => {
             <TabsTrigger value="badges" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
               Badges
             </TabsTrigger>
+            <TabsTrigger value="gala-seating" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
+              Gala Dinner seating
+            </TabsTrigger>
             <TabsTrigger value="tickets" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
               Ticket Registrations 2026
             </TabsTrigger>
@@ -1000,6 +1004,9 @@ const Admin = () => {
             </TabsContent>
             <TabsContent value="badges" className="mt-0">
               <Badges />
+            </TabsContent>
+            <TabsContent value="gala-seating" className="mt-0">
+              <GalaSeating />
             </TabsContent>
           <TabsContent value="submissions">
             {submissions.length > 0 && (
