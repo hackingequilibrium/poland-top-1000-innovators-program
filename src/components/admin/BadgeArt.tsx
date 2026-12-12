@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import logo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
+import logo from "@/assets/polsv-badge-logo-clean.svg.asset.json";
 import backLogos from "@/assets/summit-badge-back-logos.png.asset.json";
 import { BADGE_HEIGHT, BADGE_WIDTH, HUB_URL, SITE_URL, badgeBand, badgeGroupNumber } from "@/lib/badgeDesign";
 import type { SummitBadge } from "@/lib/summitBadges";
