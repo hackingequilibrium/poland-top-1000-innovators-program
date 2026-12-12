@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Loader2, Printer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { badgeBand, badgeGroupNumber, badgeHubLink } from "@/lib/badgeDesign";
+import { BADGE_PAGE_SIZE, badgeBand, badgeGroupNumber, badgeHubLink } from "@/lib/badgeDesign";
 import type { SummitBadge } from "@/lib/summitBadges";
 import { BADGE_HEIGHT, BADGE_WIDTH, BadgeBack, BadgeFront } from "@/components/admin/BadgeArt";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ const Preview = ({ label, children }: { label: string; children: React.ReactNode
   <figcaption className="text-center text-xs text-muted-foreground">{label}</figcaption>
 </figure>;
 
-/** Previews and prints the badges currently shown in the list. Each badge is one 4 × 6 in page. */
+/** Previews and prints the badges currently shown in the list. Each badge is one 4.3 × 6 in page. */
 export function BadgeGenerator({ badges, startId, open, onOpenChange }: { badges: SummitBadge[]; startId: string | null; open: boolean; onOpenChange: (open: boolean) => void }) {
   const people = useQuery({ queryKey: ["summit-badge-hub-people"], queryFn: loadHubPeople, enabled: open });
   const [index, setIndex] = useState(0);
@@ -44,7 +44,7 @@ export function BadgeGenerator({ badges, startId, open, onOpenChange }: { badges
     if (!job) return;
     let live = true;
     const style = document.createElement("style");
-    style.textContent = "@page { size: 4in 6in; margin: 0; }";
+    style.textContent = `@page { size: ${BADGE_PAGE_SIZE}; margin: 0; }`;
     document.head.append(style);
     document.body.classList.add("badge-printing");
     const finish = () => { if (live) setJob(null); };
@@ -64,7 +64,7 @@ export function BadgeGenerator({ badges, startId, open, onOpenChange }: { badges
   return <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
-        <DialogHeader><DialogTitle>Badge generator</DialogTitle><DialogDescription>Badges are made from the list as it is filtered now ({badges.length}). Each badge is one 4 × 6 in page; choose “Save as PDF” in the print window to get a file.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Badge generator</DialogTitle><DialogDescription>Badges are made from the list as it is filtered now ({badges.length}). Each badge is one 4.3 × 6 in page; choose “Save as PDF” in the print window to get a file.</DialogDescription></DialogHeader>
         {people.error && <p role="alert" className="rounded-md border border-border bg-muted px-4 py-3 text-sm">Couldn’t load Hub profiles, so the badges have no QR codes. Close this window and open it again.</p>}
         {current ? <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">

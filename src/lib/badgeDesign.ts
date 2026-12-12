@@ -4,6 +4,13 @@ import { nameSlug } from "@/lib/hubContacts";
 export const HUB_URL = "https://top1000.polsv.org/hub";
 export const SITE_URL = "https://top1000.polsv.org";
 
+/** Finished badge and print-page size; CSS uses 96 px per inch. */
+export const BADGE_WIDTH_INCHES = 4.3;
+export const BADGE_HEIGHT_INCHES = 6;
+export const BADGE_WIDTH = BADGE_WIDTH_INCHES * 96;
+export const BADGE_HEIGHT = BADGE_HEIGHT_INCHES * 96;
+export const BADGE_PAGE_SIZE = `${BADGE_WIDTH_INCHES}in ${BADGE_HEIGHT_INCHES}in`;
+
 export type BadgeBand = { label: string; color: string };
 // The six bands of the approved badge design, plus the nearest colour for the categories it does not show.
 const BANDS: Record<string, BadgeBand> = {

@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { badgeBand, badgeGroupNumber, badgeHubLink } from "./badgeDesign";
+import { BADGE_HEIGHT, BADGE_HEIGHT_INCHES, BADGE_PAGE_SIZE, BADGE_WIDTH, BADGE_WIDTH_INCHES, badgeBand, badgeGroupNumber, badgeHubLink } from "./badgeDesign";
+
+test("badge artwork and print pages are 4.3 × 6 inches", () => {
+  assert.equal(BADGE_WIDTH_INCHES, 4.3);
+  assert.equal(BADGE_HEIGHT_INCHES, 6);
+  assert.ok(Math.abs(BADGE_WIDTH - 412.8) < 1e-9);
+  assert.equal(BADGE_HEIGHT, 576);
+  assert.equal(BADGE_PAGE_SIZE, "4.3in 6in");
+});
 
 test("the workshop group is shortened to its number on the badge", () => {
   assert.deepEqual(["G1", "G2", "G3", "G4"].map(badgeGroupNumber), ["1", "2", "3", "4"]);
