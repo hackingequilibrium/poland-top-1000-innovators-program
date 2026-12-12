@@ -20,7 +20,7 @@ const BANDS: Record<string, BadgeBand> = {
   community: { label: "Community", color: "#EA580C" },
   speaker: { label: "Speaker", color: "#15803D" },
   partner: { label: "Partner", color: "#7A5A14" },
-  volunteer: { label: "Volunteer", color: "#B4530F" },
+  volunteer: { label: "Volunteer", color: "#DB2777" },
   organizer: { label: "Organizer", color: "#DA2F35" },
   team: { label: "Team", color: "#DA2F35" },
   mentor: { label: "Mentor", color: "#0F6E61" },
