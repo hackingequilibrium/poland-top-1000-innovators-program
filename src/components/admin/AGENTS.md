@@ -6,3 +6,5 @@
 
 - Badges refreshes both saved badges and signup candidates every 30 seconds while open and on entry, so the new-person notice stays current without overwriting badge edits.
 - Adding a badge by hand clears the list search and filters, so the new badge is always visible and is not added twice.
+
+- Blank badge templates are unsaved records built by `blankBadgeTemplates` and rendered through the existing badge artwork/print portal; the unlabelled band is explicit so empty categories on real badges still default to Attendee.

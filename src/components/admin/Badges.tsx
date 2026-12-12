@@ -136,7 +136,7 @@ export function Badges() {
       <div><CardTitle>Badges ({rows.length})</CardTitle><p className="mt-1 max-w-2xl text-sm text-muted-foreground">One badge per person, merged from tickets, the Hub, the speaker list and the workshop sheet. Changes you make here apply to the badge only — tickets and Hub profiles stay as they are.</p></div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => setDraft(blankDraft)}><UserPlus /> Add a badge</Button>
-        <Button size="sm" disabled={!printable.length} onClick={() => setGenerator({ startId: null })}><Printer /> Badge generator</Button>
+        <Button size="sm" onClick={() => setGenerator({ startId: null })}><Printer /> Badge generator</Button>
         <Button size="sm" variant="outline" disabled={!shown.length} onClick={exportCsv}><Download /> Export list (.csv)</Button>
       </div>
     </CardHeader>

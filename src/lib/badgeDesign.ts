@@ -1,3 +1,5 @@
+import { BADGE_TYPES } from "@/lib/hubBadges";
+import type { SummitBadge } from "@/lib/summitBadges";
 import { nameSlug } from "@/lib/hubContacts";
 
 /** Printed badges carry the live addresses, never the preview's, so a QR code works once it is on paper. */
@@ -28,7 +30,8 @@ const BANDS: Record<string, BadgeBand> = {
 };
 
 /** The coloured band at the foot of a badge; a category typed by hand keeps its own wording on a neutral band. */
-export function badgeBand(category: string): BadgeBand {
+export function badgeBand(category: string, unlabelled = false): BadgeBand {
+  if (unlabelled) return { label: "", color: "#0B1B3F" };
   const name = category.trim();
   return BANDS[name.toLowerCase()] ?? { label: name || "Attendee", color: name ? "#475569" : "#1E4FA3" };
 }
@@ -50,4 +53,14 @@ export function badgeHubLink(badge: { source_keys: string[]; email: string }, pe
   const person = people.find((candidate) => ids.includes(candidate.id))
     ?? (email ? people.find((candidate) => candidate.email?.trim().toLowerCase() === email) : undefined);
   return person ? `${HUB_URL}/people/${nameSlug(person)}-${person.id.slice(0, 4)}` : null;
+}
+
+/** Unsaved print templates: include standard and custom list categories, never personal data. */
+export function blankBadgeTemplates(categories: string[] = []): SummitBadge[] {
+  const types = [...BADGE_TYPES, "Community", ...categories].filter((type, index, all) =>
+    type.trim() && all.findIndex((other) => other.trim().toLowerCase() === type.trim().toLowerCase()) === index);
+  return [...types, ""].map((type, index) => ({
+    id: `blank-template-${index}`, badge_type: type.trim(), first_name: "", last_name: "", organization: "", title: "",
+    workshop_group: null, email: "", sources: [], source_keys: [], excluded: false, edited_at: null,
+  }));
 }

@@ -45,8 +45,8 @@ const clamp = (lines: number): CSSProperties => ({ display: "-webkit-box", Webki
 type FrontBadge = Pick<SummitBadge, "first_name" | "last_name" | "organization" | "title" | "badge_type" | "workshop_group">;
 
 /** Front of a badge. `link` is the person's Hub profile; without it no QR code is printed. */
-export function BadgeFront({ badge, link }: { badge: FrontBadge; link: string | null }) {
-  const band = badgeBand(badge.badge_type);
+export function BadgeFront({ badge, link, unlabelled = false }: { badge: FrontBadge; link: string | null; unlabelled?: boolean }) {
+  const band = badgeBand(badge.badge_type, unlabelled);
   const group = badgeGroupNumber(badge.workshop_group);
   const first = badge.first_name.trim();
   const last = badge.last_name.trim();

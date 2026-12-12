@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BADGE_HEIGHT, BADGE_HEIGHT_INCHES, BADGE_PAGE_SIZE, BADGE_WIDTH, BADGE_WIDTH_INCHES, badgeBand, badgeGroupNumber, badgeHubLink } from "./badgeDesign";
+import { BADGE_HEIGHT, BADGE_HEIGHT_INCHES, BADGE_PAGE_SIZE, BADGE_WIDTH, BADGE_WIDTH_INCHES, blankBadgeTemplates, badgeBand, badgeGroupNumber, badgeHubLink } from "./badgeDesign";
 
 test("badge artwork and print pages are 4.3 × 6 inches", () => {
   assert.equal(BADGE_WIDTH_INCHES, 4.3);
@@ -47,4 +47,22 @@ test("a badge without a Hub key is matched to the Hub by email", () => {
 test("someone who is not in the Hub gets no QR code", () => {
   assert.equal(badgeHubLink({ source_keys: ["name:jan kowalski"], email: "" }, people), null);
   assert.equal(badgeHubLink({ source_keys: [], email: "jan@example.org" }, people), null);
+});
+
+test("blank templates cover every type and clear all personal fields", () => {
+  const templates = blankBadgeTemplates(["Press", "speaker"]);
+  for (const type of ["Attendee", "Speaker", "Organizer", "Team", "Volunteer", "Partner", "Mentor", "Investor", "Community", "Community guest", "Press"]) {
+    assert.equal(templates.filter((badge) => badge.badge_type === type).length, 1);
+  }
+  for (const badge of templates) {
+    assert.equal(badge.first_name + badge.last_name + badge.organization + badge.title + badge.email, "");
+    assert.equal(badge.workshop_group, null);
+    assert.equal(badgeHubLink(badge, people), null);
+  }
+});
+
+test("the no-type blank has a navy bar without a label", () => {
+  const noType = blankBadgeTemplates().filter((badge) => !badge.badge_type);
+  assert.equal(noType.length, 1);
+  assert.deepEqual(badgeBand(noType[0].badge_type, true), { label: "", color: "#0B1B3F" });
 });
