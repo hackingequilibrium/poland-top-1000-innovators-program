@@ -176,7 +176,7 @@ export type AgendaSession = {
   // A bus departure: a single time, not a session, so it never counts as the day's opening item.
   transport?: boolean;
 };
-export type AgendaDay = { id: string; day: string; date: string; venue: string; theme: string; sessions: AgendaSession[] };
+export type AgendaDay = { id: string; day: string; date: string; venue: string; theme: string; note?: string; sessions: AgendaSession[] };
 
 // Schedule rows kept in the data below but not shown on the page.
 // Remove an entry here to publish the row again.
@@ -373,6 +373,7 @@ export const agendaDays: AgendaDay[] = [
     "date": "Tuesday, December 15, 2026",
     "venue": "Stanford Faculty Club and Tresidder Memorial Union",
     "theme": "Dual-Use Technologies, Energy & Sustainability",
+    "note": "Poster exhibition: posters will be on display throughout the day at Stanford.",
     "sessions": [
       {
         "time": "7:30 AM",
@@ -746,6 +747,7 @@ export const agendaDays: AgendaDay[] = [
     "date": "Thursday, December 17, 2026",
     "venue": "Computer History Museum, Mountain View",
     "theme": "Commercialization, Capital & Strategic Partnerships",
+    "note": "A separate poster exhibition will be on display at the Computer History Museum. There is no fixed time for visiting the exhibition.",
     "sessions": [
       {
         "time": "7:30 AM",

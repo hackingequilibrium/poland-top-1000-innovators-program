@@ -250,6 +250,12 @@ const Agenda = () => {
                       <span className="font-semibold text-summit-foreground">{day.venue}</span>
                     </div>
                   )}
+                  {day.note && (
+                    <p className="mt-5 border-l-2 border-summit-accent/50 pl-4 text-sm font-light leading-relaxed text-summit-muted">
+                      <span className="font-medium text-summit-foreground">Poster exhibition</span>
+                      <span className="mt-1 block">{day.note.replace(/^Poster exhibition: /, "")}</span>
+                    </p>
+                  )}
                   {day.id === "day-4" && (
                     <div className="mt-6 max-w-2xl">
                       <p className="inline-flex rounded-full border border-summit-accent/30 bg-summit-accent/10 px-3 py-1 text-xs font-medium text-summit-accent">
