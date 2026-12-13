@@ -17,8 +17,9 @@ export const badgeSourceLabel = (id: string) => BADGE_SOURCES.find((source) => s
 export type SummitBadge = {
   id: string; first_name: string; last_name: string; organization: string; title: string; badge_type: string;
   workshop_group: string | null; email: string; sources: string[]; source_keys: string[]; excluded: boolean; edited_at: string | null;
+  created_at?: string;
 };
-export type NewSummitBadge = Omit<SummitBadge, "id" | "excluded" | "edited_at">;
+export type NewSummitBadge = Omit<SummitBadge, "id" | "excluded" | "edited_at" | "created_at">;
 export type BadgeCandidate = { source: BadgeSource; keys: string[]; firstName: string; lastName: string; organization: string; title: string; email: string; type: string; group: string | null };
 
 const plain = (value: string) => value.replace(/ł/g, "l").replace(/Ł/g, "L").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -135,14 +136,20 @@ const byName = (a: Pick<SummitBadge, "first_name" | "last_name">, b: Pick<Summit
 export const sortBadges = <T extends Pick<SummitBadge, "first_name" | "last_name">>(rows: T[]) => [...rows].sort(byName);
 
 /** group: "all", a group id, or "none"; type: "all" or a badge type; source: "all" or a source id. */
-export function filterBadges(rows: SummitBadge[], search: string, group: string, type: string, source = "all") {
+export function badgeAddedDate(timestamp: string) {
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+export function filterBadges(rows: SummitBadge[], search: string, group: string, type: string, source = "all", addedSince = "") {
   const words = plain(search).split(/\s+/).filter(Boolean);
   return rows.filter((row) => {
     const text = plain(`${row.first_name} ${row.last_name} ${row.organization} ${row.email}`);
     return words.every((word) => text.includes(word))
       && (group === "all" || (group === "none" ? !row.workshop_group : row.workshop_group === group))
       && (type === "all" || row.badge_type === type)
-      && (source === "all" || row.sources.includes(source));
+      && (source === "all" || row.sources.includes(source))
+      && (!addedSince || (!!row.created_at && badgeAddedDate(row.created_at) >= addedSince));
   });
 }
 

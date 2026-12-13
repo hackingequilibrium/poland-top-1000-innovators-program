@@ -84,6 +84,14 @@ test("a badge needs a name and a category", () => {
   assert.equal(badgeProblem({ first_name: "Anna", last_name: "Baud", badge_type: "VIP" }), "");
 });
 
+test("added-on-or-after includes the selected Pacific day and later, not older badges edited today", () => {
+  const badge = (id: string, created_at: string): SummitBadge => ({ id, first_name: id, last_name: "Guest", organization: "", title: "", badge_type: "Attendee", workshop_group: null, email: "", sources: ["manual"], source_keys: [], excluded: false, edited_at: "2026-12-13T18:00:00Z", created_at });
+  const rows = [badge("old", "2026-12-13T07:59:59Z"), badge("today", "2026-12-13T08:00:00Z"), badge("later", "2026-12-14T08:00:00Z")];
+  assert.deepEqual(filterBadges(rows, "", "all", "all", "all", "2026-12-13").map((row) => row.id), ["today", "later"]);
+  assert.equal(filterBadges(rows, "", "all", "all").length, 3);
+  assert.deepEqual(filterBadges(rows, "today", "all", "Attendee", "manual", "2026-12-13").map((row) => row.id), ["today"]);
+});
+
  test("a newly registered ticket holder is offered until their badge is added", () => {
   const candidates = ticketCandidates([ticket({ full_name: "New Guest", email: "new@example.org" })]);
   const missing = newBadges(candidates, []);

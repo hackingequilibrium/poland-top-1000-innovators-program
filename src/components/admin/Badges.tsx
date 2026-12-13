@@ -8,7 +8,7 @@ import { speakerCards } from "@/components/top1000/Sections";
 import { confirmedSpeakers } from "@/data/agenda2026";
 import { HUB_EVENT_ID } from "@/lib/hub";
 import { BADGE_TYPES, WORKSHOP_GROUPS, workshopGroupLabel } from "@/lib/hubBadges";
-import { BADGE_SOURCES, badgeProblem, badgeSourceLabel, filterBadges, hubCandidates, nameKey, newBadges, sheetCandidates, sortBadges, speakerCandidates, ticketCandidates, type NewSummitBadge, type SummitBadge } from "@/lib/summitBadges";
+import { BADGE_SOURCES, badgeAddedDate, badgeProblem, badgeSourceLabel, filterBadges, hubCandidates, nameKey, newBadges, sheetCandidates, sortBadges, speakerCandidates, ticketCandidates, type NewSummitBadge, type SummitBadge } from "@/lib/summitBadges";
 import { spreadsheetCell } from "@/lib/ticketInvoices";
 import { loadTicketRegistrations } from "@/components/admin/TicketRegistrations";
 import { BadgeGenerator } from "@/components/admin/BadgeGenerator";
@@ -61,6 +61,7 @@ export function Badges() {
   const group = params.get("badge_group") ?? "all";
   const type = params.get("badge_type") ?? "all";
   const source = params.get("badge_source") ?? "all";
+  const addedSince = params.get("badge_added_since") ?? "";
   const showRemoved = params.get("badge_removed") === "1";
   const setParam = (key: string, value: string) => setParams((current) => {
     const next = new URLSearchParams(current);
@@ -78,7 +79,7 @@ export function Badges() {
   const missing = useMemo(() => (badges.data && candidates.data ? newBadges(candidates.data, badges.data) : []), [badges.data, candidates.data]);
   const types = useMemo(() => [...new Set([...BADGE_TYPES, ...all.map((row) => row.badge_type)])], [all]);
   const usedTypes = useMemo(() => [...new Set(rows.map((row) => row.badge_type))].sort(), [rows]);
-  const shown = filterBadges(showRemoved ? all.filter((row) => row.excluded) : rows, search, group, type, source);
+  const shown = filterBadges(showRemoved ? all.filter((row) => row.excluded) : rows, search, group, type, source, addedSince);
   const printable = useMemo(() => shown.filter((row) => !row.excluded), [shown]);
   const counts = [...WORKSHOP_GROUPS.map((item) => ({ id: item.id as string, label: item.label, count: rows.filter((row) => row.workshop_group === item.id).length })), { id: "none", label: "No group", count: rows.filter((row) => !row.workshop_group).length }];
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["summit-badges"] });
@@ -110,7 +111,7 @@ export function Badges() {
     // A badge added by hand must be visible straight away, so the search and filters that could hide it are cleared.
     if (!next.id) setParams((current) => {
       const cleared = new URLSearchParams(current);
-      ["badge_q", "badge_group", "badge_type", "badge_source", "badge_removed"].forEach((key) => cleared.delete(key));
+      ["badge_q", "badge_group", "badge_type", "badge_source", "badge_removed", "badge_added_since"].forEach((key) => cleared.delete(key));
       return cleared;
     }, { replace: true });
     await refresh();
@@ -160,14 +161,24 @@ export function Badges() {
         <Select value={source} onValueChange={(value) => setParam("badge_source", value)}><SelectTrigger className="lg:w-44" aria-label="Filter by where the person came from"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">From anywhere</SelectItem>{BADGE_SOURCES.map((item) => <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>)}</SelectContent></Select>
         {removed > 0 && <Button variant={showRemoved ? "default" : "outline"} aria-pressed={showRemoved} onClick={() => setParam("badge_removed", showRemoved ? "" : "1")}>Removed · {removed}</Button>}
       </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="badge-added-since">Added on or after</Label>
+          <Input id="badge-added-since" type="date" className="w-44" value={addedSince} onChange={(event) => setParam("badge_added_since", event.target.value)} />
+        </div>
+        <Button variant="outline" aria-pressed={addedSince === badgeAddedDate(new Date().toISOString())} onClick={() => setParam("badge_added_since", badgeAddedDate(new Date().toISOString()))}>Added today</Button>
+        {addedSince && <Button variant="ghost" onClick={() => setParam("badge_added_since", "")}>Clear date</Button>}
+        <p className="pb-2 text-xs text-muted-foreground">Pacific time. Uses the date the badge was added, not last edited.</p>
+      </div>
       {shown.length ? <div className="overflow-x-auto"><Table>
-        <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Organization</TableHead><TableHead>Category</TableHead><TableHead>Workshop group</TableHead><TableHead>From</TableHead><TableHead className="text-right">Badge</TableHead></TableRow></TableHeader>
+        <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Organization</TableHead><TableHead>Category</TableHead><TableHead>Workshop group</TableHead><TableHead>From</TableHead><TableHead>Added (Pacific)</TableHead><TableHead className="text-right">Badge</TableHead></TableRow></TableHeader>
         <TableBody>{shown.map((row) => { const name = `${row.first_name} ${row.last_name}`.trim(); return <TableRow key={row.id}>
           <TableCell className="font-medium">{name || "Name needed"}{row.edited_at && <p className="text-xs font-normal text-muted-foreground">Edited</p>}</TableCell>
           <TableCell className="max-w-xs text-sm">{row.organization || <span className="text-muted-foreground">—</span>}{row.title && <p className="text-xs text-muted-foreground">{row.title}</p>}</TableCell>
           <TableCell><Badge variant="secondary">{row.badge_type}</Badge></TableCell>
           <TableCell className="whitespace-nowrap text-sm">{row.workshop_group ? <Badge variant="outline">{workshopGroupLabel(row.workshop_group)}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
           <TableCell className="text-xs text-muted-foreground">{row.sources.map(badgeSourceLabel).join(", ")}</TableCell>
+          <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{row.created_at ? <time dateTime={row.created_at}>{new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(row.created_at))}</time> : "—"}</TableCell>
           <TableCell className="whitespace-nowrap text-right">{!row.excluded && <Button size="sm" variant="ghost" className="mr-1" aria-label={`Preview badge for ${name}`} onClick={() => setGenerator({ startId: row.id })}><Eye /> Preview</Button>}<Button size="sm" variant="outline" aria-label={`Edit badge for ${name}`} onClick={() => setDraft({ id: row.id, first_name: row.first_name, last_name: row.last_name, organization: row.organization, title: row.title, badge_type: row.badge_type, workshop_group: row.workshop_group ?? "none", email: row.email, excluded: row.excluded })}><Pencil /> Edit</Button></TableCell>
         </TableRow>; })}</TableBody>
       </Table></div> : <p className="py-8 text-center text-sm text-muted-foreground">{all.length ? "No badges match these filters." : "The badges list is empty."}</p>}
