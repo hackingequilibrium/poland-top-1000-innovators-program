@@ -43,6 +43,16 @@ export function moveGuest(guests: SeatingGuest[], guestId: string, target: SeatT
 const surname = (name: string) => name.trim().split(/\s+/).pop() ?? "";
 export const byGuestName = (a: Pick<SeatingGuest, "name">, b: Pick<SeatingGuest, "name">) => surname(a.name).localeCompare(surname(b.name), "pl") || a.name.localeCompare(b.name, "pl");
 
+/** Active badge holders outside the VIP list, including VIPs added by hand without a badge link. */
+export function remainingParticipants<B extends { id: string; first_name: string; last_name: string; excluded: boolean }>(badges: B[], guests: Pick<SeatingGuest, "badge_id" | "name">[]) {
+  const nameKey = (name: string) => name.trim().replace(/\s+/g, " ").toLocaleLowerCase("pl");
+  const linked = new Set(guests.map((guest) => guest.badge_id));
+  const names = new Set(guests.map((guest) => nameKey(guest.name)));
+  return badges.filter((badge) => !badge.excluded && !linked.has(badge.id) && !names.has(nameKey(`${badge.first_name} ${badge.last_name}`)))
+    .map((badge) => ({ ...badge, name: `${badge.first_name} ${badge.last_name}`.trim() }))
+    .sort(byGuestName);
+}
+
 /** Everyone with their table number, by surname, for the printed "find your table" list. */
 export function seatingList(guests: SeatingGuest[], tables: SeatingTable[]) {
   return [...guests].sort(byGuestName).map((guest) => ({ guest, table: tables.find((table) => table.id === guest.table_id)?.number ?? null }));

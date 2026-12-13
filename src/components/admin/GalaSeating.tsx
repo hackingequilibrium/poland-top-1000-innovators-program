@@ -5,7 +5,7 @@ import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, useDraggable, u
 import { Loader2, Plus, Printer, Search, Trash2, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { SEATS_PER_TABLE, byGuestName, chunk, labelOrder, moveGuest, rectorsToOffer, seatingList, seatsOf, type SeatTarget, type SeatingGuest, type SeatingTable } from "@/lib/galaSeating";
+import { SEATS_PER_TABLE, byGuestName, chunk, labelOrder, moveGuest, rectorsToOffer, remainingParticipants, seatingList, seatsOf, type SeatTarget, type SeatingGuest, type SeatingTable } from "@/lib/galaSeating";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -86,8 +86,9 @@ const PRINT = {
 type PrintKind = keyof typeof PRINT;
 const sheet = (kind: PrintKind): React.CSSProperties => ({ width: PRINT[kind].width, height: PRINT[kind].height, background: "#fff", color: "#0B1B3F", fontFamily: "Inter, Arial, sans-serif", boxSizing: "border-box" });
 
-function ChartPages({ tables, guests }: Pick<Seating, "tables" | "guests">) {
+function ChartPages({ tables, guests, badges }: Seating) {
   const list = seatingList(guests, tables);
+  const remaining = remainingParticipants(badges, guests);
   const heading = (subtitle: string) => <header style={{ marginBottom: 12 }}><p style={{ fontSize: 22, fontWeight: 700 }}>Gala Dinner · VIP seating</p><p style={{ fontSize: 12, color: "#475569" }}>TOP 1000 Summit II · {subtitle}</p></header>;
   return <>
     {chunk(tables, 4).map((group, page) => <div key={page} className="print-sheet" style={{ ...sheet("chart"), padding: "0.4in 0.5in" }}>
@@ -105,6 +106,17 @@ function ChartPages({ tables, guests }: Pick<Seating, "tables" | "guests">) {
       <div style={{ columnCount: 3, columnGap: 32, fontSize: 13, lineHeight: 1.55 }}>
         {group.map(({ guest, table }) => <div key={guest.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, borderBottom: "1px solid #E2E8F0", breakInside: "avoid" }}><span>{guest.name}</span><span style={{ fontWeight: 700, whiteSpace: "nowrap" }}>{table ? `Table ${table}` : "—"}</span></div>)}
       </div>
+    </div>)}
+    {(remaining.length ? chunk(remaining, 36) : [[]]).map((group, page) => <div key={`remaining-${page}`} data-testid="remaining-participants-sheet" className="print-sheet" style={{ ...sheet("chart"), padding: "0.4in 0.5in" }}>
+      {heading(`Remaining participants${page ? " · continued" : ""} · ${remaining.length}`)}
+      <p style={{ fontSize: 12, color: "#475569", marginBottom: 16 }}>Active badge holders not on the VIP list · by surname</p>
+      <div style={{ display: "grid", gridAutoFlow: "column", gridTemplateRows: `repeat(${Math.ceil(group.length / 3)}, auto)`, gridTemplateColumns: "repeat(3, 1fr)", columnGap: 28 }}>
+        {group.map((person) => <div key={person.id} style={{ borderBottom: "1px solid #E2E8F0", padding: "4px 0", breakInside: "avoid" }}>
+          <p style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.25 }}>{person.name}</p>
+          {person.organization && <p style={{ fontSize: 10, color: "#475569", lineHeight: 1.25, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{person.organization.replace(/\s*\n\s*/g, " ")}</p>}
+        </div>)}
+      </div>
+      {!remaining.length && <p style={{ fontSize: 13 }}>No remaining participants.</p>}
     </div>)}
   </>;
 }
@@ -246,7 +258,7 @@ export function GalaSeating() {
         </div> : <p className="py-8 text-center text-sm text-muted-foreground">No tables yet. Add a table to start seating.</p>}
         <DragOverlay>{dragging && <div style={{ width: SEAT_W, height: SEAT_H }}><div className={`${chipClass} cursor-grabbing border-[#C70828] shadow-lg`}><NameLines name={dragging.name} /></div></div>}</DragOverlay>
       </DndContext>
-      <p className="text-xs text-muted-foreground">To take someone off the VIP list, drag them to “Not seated yet” and press the × on their name. Labels print in table and seat order; pick “Save as PDF” in the print window to get a file.</p>
+      <p className="text-xs text-muted-foreground">To take someone off the VIP list, drag them to “Not seated yet” and press the × on their name. The seating document includes the chart, VIP list and a third section, “Remaining participants”, with active badge holders outside the VIP list. Labels print in table and seat order; pick “Save as PDF” in the print window to get a file.</p>
     </CardContent>
 
     <Dialog open={adding} onOpenChange={(open) => { setAdding(open); if (!open) setQuery(""); }}>
@@ -266,7 +278,7 @@ export function GalaSeating() {
     </Dialog>
 
     {job && createPortal(<div ref={printRoot} className="badge-print-root" aria-hidden="true">
-      {job === "chart" ? <ChartPages tables={tables} guests={guests} /> : job === "cards" ? <CardPages tables={tables} guests={guests} /> : <StickerPages tables={tables} guests={guests} />}
+      {job === "chart" ? <ChartPages tables={tables} guests={guests} badges={badges} /> : job === "cards" ? <CardPages tables={tables} guests={guests} /> : <StickerPages tables={tables} guests={guests} />}
     </div>, document.body)}
   </Card>;
 }

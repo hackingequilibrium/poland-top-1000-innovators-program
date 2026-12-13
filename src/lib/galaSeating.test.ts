@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isRectorTitle, labelOrder, moveGuest, rectorsToOffer, seatsOf, type SeatingGuest } from "./galaSeating";
+import { isRectorTitle, labelOrder, moveGuest, rectorsToOffer, remainingParticipants, seatsOf, type SeatingGuest } from "./galaSeating";
 
 const guest = (id: string, table_id: string | null = null, seat: number | null = null): SeatingGuest => ({ id, badge_id: null, name: id, organization: "", table_id, seat });
 const place = (guests: SeatingGuest[], id: string) => { const found = guests.find((item) => item.id === id)!; return [found.table_id, found.seat]; };
@@ -60,4 +60,17 @@ test("labels follow table and seat order with unseated people last", () => {
   const order = labelOrder([guest("z"), guest("b", "t2", 1), guest("c", "t1", 2), guest("d", "t1", 1)], tables);
   assert.deepEqual(order.map((item) => item.guest.id), ["d", "c", "b", "z"]);
   assert.deepEqual(order.map((item) => item.table), [1, 1, 2, null]);
+});
+
+test("remaining participants exclude removed badges and all VIPs, including unseated and manually added VIPs", () => {
+  const badges = [
+    { id: "a", first_name: "Anna", last_name: "Zulu", excluded: false },
+    { id: "b", first_name: "Ben", last_name: "Alpha", excluded: false },
+    { id: "linked", first_name: "Renamed", last_name: "VIP", excluded: false },
+    { id: "manual", first_name: "Maria", last_name: "Kowalska", excluded: false },
+    { id: "removed", first_name: "Dan", last_name: "", excluded: true },
+  ];
+  const guests = [{ ...guest("vip"), badge_id: "linked", name: "Original VIP" }, { ...guest("manual-vip"), name: " MARIA   Kowalska " }];
+  assert.deepEqual(remainingParticipants(badges, guests).map((person) => person.id), ["b", "a"]);
+  assert.deepEqual(remainingParticipants(badges, guests).map((person) => person.name), ["Ben Alpha", "Anna Zulu"]);
 });
