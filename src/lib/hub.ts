@@ -1,5 +1,5 @@
 import type { Database } from "@/integrations/supabase/types";
-import { agendaDays, isHiddenSession, type AgendaDay, type AgendaSession, type AgendaTrack } from "@/data/agenda2026";
+import { agendaDays, PRE_SUMMIT_DAY, isHiddenSession, type AgendaDay, type AgendaSession, type AgendaTrack } from "@/data/agenda2026";
 
 export const HUB_EVENT_SLUG = "summit-ii-2026";
 export const HUB_EVENT_ID = "10000000-0000-4000-8000-000000002026";
@@ -123,21 +123,9 @@ export function sessionEndTimestamp(day: number, time: string) {
   return new Date(`${DAY_DATES[day]}T${hours}:${mins}:00-08:00`).getTime();
 }
 
-/** The evening before the summit: Hub-only, so it stays out of the public program and needs no pass day of its own. */
+/** The evening before the summit needs no pass day of its own. */
 export const PRE_SUMMIT_DAY_NUMBER = 0;
-export const PRE_SUMMIT_DAY: AgendaDay = {
-  id: "day-0",
-  day: "Pre-Summit",
-  date: "Sunday, December 13",
-  venue: "San Francisco Airport Marriott Waterfront, San Ramon Conference Room, second floor",
-  theme: "Pre-Summit Welcome Reception",
-  sessions: [{
-    time: "5:30–7:00 PM",
-    title: "Badge Pickup & Welcome Reception",
-    subtitle: "Join us for a drink, collect your Summit badge and conference materials, and connect with fellow participants before the Summit begins.",
-    details: [],
-  }],
-};
+export { PRE_SUMMIT_DAY } from "@/data/agenda2026";
 
 /** Everyone with a pass for a main summit day (Mon–Wed) is welcome; Community Day-only guests are not shown it. */
 export const seesPreSummitDay = (accessDays: number[]) => accessDays.some((day) => day >= 1 && day <= 3);

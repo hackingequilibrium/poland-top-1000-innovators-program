@@ -187,6 +187,21 @@ export const hiddenSessions: Record<string, string[]> = {
 export const isHiddenSession = (dayId: string, session: AgendaSession) =>
   (hiddenSessions[dayId] ?? []).includes(`${session.time} | ${session.title}`);
 
+/** Shared with the Hub, outside the four main summit access days. */
+export const PRE_SUMMIT_DAY: AgendaDay = {
+  id: "day-0",
+  day: "Pre-Summit",
+  date: "Sunday, December 13",
+  venue: "San Francisco Airport Marriott Waterfront, San Ramon Conference Room, second floor",
+  theme: "Pre-Summit Welcome Reception",
+  sessions: [{
+    time: "5:30–7:00 PM",
+    title: "Badge Pickup & Welcome Reception",
+    subtitle: "Join us for a drink, collect your Summit badge and conference materials, and connect with fellow participants before the Summit begins.",
+    details: [],
+  }],
+};
+
 export const agendaDays: AgendaDay[] = [
   {
     "id": "day-1",
@@ -886,3 +901,6 @@ export function confirmedSpeakers(days: AgendaDay[] = agendaDays): ConfirmedSpea
   const c = new Intl.Collator("en", { sensitivity: "base" });
   return [...map.values()].sort((a, b) => c.compare(surname(a.name), surname(b.name)) || c.compare(a.name, b.name));
 }
+
+/** Public agenda includes Sunday without changing pass days or the main summit schedule. */
+export const publicAgendaDays: AgendaDay[] = [PRE_SUMMIT_DAY, ...agendaDays];

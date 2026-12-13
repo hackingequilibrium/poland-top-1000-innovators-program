@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { speakerBios } from "@/components/top1000/Sections";
 import privacyPolicy from "@/assets/Privacy_Policy.pdf.asset.json";
 
-import { agendaDays, agendaPhotos, agendaPhotoClasses, isHiddenSession, type AgendaSession, type AgendaSubSession, type AgendaTrack } from "@/data/agenda2026";
+import { publicAgendaDays, agendaPhotos, agendaPhotoClasses, isHiddenSession, type AgendaSession, type AgendaSubSession, type AgendaTrack } from "@/data/agenda2026";
 import { loadLocations2026, locationsByDay, safeExternalUrl, type SummitLocation2026 } from "@/lib/locations2026";
 
 const cleanName = (name: string) => name.replace(/\s*\((proposed|tentative)\)$/, ""), photoFor = (name: string) => agendaPhotos[cleanName(name)];
@@ -189,7 +189,7 @@ const LocationSummary = ({ location }: { location: SummitLocation2026 }) => {
 
 const Agenda = () => {
   const [locations, setLocations] = useState<Record<number, SummitLocation2026>>(() => locationsByDay([]));
-  const [activeDay, setActiveDay] = useState(() => window.location.hash.slice(1) || "day-1");
+  const [activeDay, setActiveDay] = useState(() => window.location.hash.slice(1) || "day-0");
 
   useEffect(() => {
     let active = true;
@@ -227,9 +227,9 @@ const Agenda = () => {
               <span className="col-start-2 inline-flex shrink-0 items-center gap-1 text-sm font-semibold sm:ml-3">Open the Hub <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
             </Link>
             <nav aria-label="Agenda days" className="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
-              {agendaDays.map((day) => (
+              {publicAgendaDays.map((day) => (
                 <Button asChild key={day.id} variant="summit" className="agenda-day-link h-11 gap-1 rounded-none px-[18px] text-sm">
-                  <a href={`#${day.id}`} aria-current={activeDay === day.id ? "true" : undefined} onClick={() => setActiveDay(day.id)}>{day.day} <span className="font-medium text-summit-muted">· {day.date.split(" ")[1].slice(0, 3)} {day.date.split(" ")[2].replace(",", "")}</span></a>
+                  <a href={`#${day.id}`} aria-current={activeDay === day.id ? "true" : undefined} onClick={() => setActiveDay(day.id)}>{day.id === "day-0" ? "Sunday" : day.day} <span className="font-medium text-summit-muted">· {day.date.split(" ")[1].slice(0, 3)} {day.date.split(" ")[2].replace(",", "")}</span></a>
                 </Button>
               ))}
             </nav>
@@ -237,14 +237,19 @@ const Agenda = () => {
         </header>
 
         <div className="mx-auto max-w-[1056px] px-6 pb-8">
-          {agendaDays.map((day) => {
+          {publicAgendaDays.map((day) => {
             const location = locations[Number(day.id.split("-")[1])];
             return (
               <section key={day.id} id={day.id} className="scroll-mt-24 pb-8 pt-5 md:pb-10">
                 <div className="border-b border-summit-foreground/25 pb-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-summit-accent">{day.day} · {location.event_date}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-summit-accent">{day.day} · {location?.event_date ?? `${day.date}, 2026`}</p>
                   <h2 className="mt-3 font-display text-2xl font-bold leading-tight md:text-[34px]">{day.theme}</h2>
-                  <LocationSummary location={location} />
+                  {location ? <LocationSummary location={location} /> : (
+                    <div className="mt-4 flex items-start gap-2 text-sm leading-relaxed">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-summit-muted" aria-hidden="true" />
+                      <span className="font-semibold text-summit-foreground">{day.venue}</span>
+                    </div>
+                  )}
                   {day.id === "day-4" && (
                     <div className="mt-6 max-w-2xl">
                       <p className="inline-flex rounded-full border border-summit-accent/30 bg-summit-accent/10 px-3 py-1 text-xs font-medium text-summit-accent">

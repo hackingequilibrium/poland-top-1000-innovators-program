@@ -1,7 +1,16 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agendaDays, confirmedSpeakers, isHiddenSession } from './agenda2026';
+import { agendaDays, publicAgendaDays, PRE_SUMMIT_DAY, confirmedSpeakers, isHiddenSession } from './agenda2026';
+
+test('Public agenda starts with the shared Sunday reception without changing the four main summit days', () => {
+  assert.equal(publicAgendaDays[0], PRE_SUMMIT_DAY);
+  assert.equal(PRE_SUMMIT_DAY.date, 'Sunday, December 13');
+  assert.equal(PRE_SUMMIT_DAY.sessions[0].time, '5:30–7:00 PM');
+  assert.equal(PRE_SUMMIT_DAY.venue, 'San Francisco Airport Marriott Waterfront, San Ramon Conference Room, second floor');
+  assert.deepEqual(publicAgendaDays.slice(1), agendaDays);
+  assert.deepEqual(agendaDays.map(day => day.id), ['day-1', 'day-2', 'day-3', 'day-4']);
+});
 
 test('Patrick Consorti joins every Innovation and Technology Readiness track alongside Hamid Farzaneh', () => {
   const tracks = agendaDays.flatMap(day => day.sessions.flatMap(session =>
