@@ -6,7 +6,7 @@ import { agendaDays, agendaPhotos } from "@/data/agenda2026";
 import { agendaDayNumbers, currentOrNextDay, DAY_DATES, HUB_EVENT_SLUG, logisticsRow, PRE_SUMMIT_DAY, type HubAgendaItem, type HubDirectoryPerson, type HubProfile } from "@/lib/hub";
 import { findPersonBySlug, nameSlug, personSlug } from "@/lib/hubContacts";
 import { Button } from "@/components/ui/button";
-import { agendaItemSpeakers, groupNumber } from "@/lib/hubAgendaSpeakers";
+import { agendaItemSpeakers, cleanAgendaName, groupNumber } from "@/lib/hubAgendaSpeakers";
 import type { SummitLocation2026 } from "@/lib/locations2026";
 import { AgendaSpeakerAvatar, HubSessionPanel } from "./HubSessionPanel";
 import { HubPhoto } from "./HubPhoto";
@@ -51,6 +51,8 @@ export function HubAgenda({ profile, myItems, locations }: { profile: HubProfile
       <div className="mt-6 space-y-4">
         {items.map((item) => {
           const names = agendaItemSpeakers(item);
+          // Speakers of nested parts (e.g. the Gala keynote) are shown with that part below, not repeated on top.
+          const topNames = item.group || item.track ? names : names.filter(name => item.session.details.some(detail => cleanAgendaName(detail) === name));
           const logistics = logisticsRow(item.session);
           if (logistics) {
             const Icon = LOGISTICS_ICONS[logistics.kind];
@@ -90,7 +92,7 @@ export function HubAgenda({ profile, myItems, locations }: { profile: HubProfile
                     <div className="flex gap-2"><dt className="font-bold text-hub-foreground">Room</dt><dd>{item.group.room || "To be announced"}</dd></div>
                     <div className="flex gap-2"><dt className="font-bold text-hub-foreground">Facilitator</dt><dd>{names.length === 0 ? "To be announced" : names.map((name, index) => { return <span key={name}>{index > 0 && ", "}<button type="button" onClick={() => { setOpenSpeaker(name); setSelectedItem(item); }} className="relative z-10 font-semibold text-hub-action underline underline-offset-4 hover:text-hub-foreground">{name}</button></span>; })}</dd></div>
                   </dl>}
-                  {names.length > 0 && <div className="mt-3 flex items-center gap-3 pr-5 text-sm leading-relaxed text-hub-muted"><span className="flex shrink-0 -space-x-3">{names.slice(0, 3).map(name => <span key={name} className="rounded-full ring-2 ring-hub-surface">{hubPerson(name)?.photo_url ? <HubPhoto source={hubPerson(name)!.photo_url} alt={name} className="h-10 w-10 rounded-full object-cover object-top" fallback={<AgendaSpeakerAvatar name={name} />} /> : <AgendaSpeakerAvatar name={name} />}</span>)}{names.length > 3 && <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-hub-raised text-xs font-bold text-hub-action ring-2 ring-hub-surface">+{names.length - 3}</span>}</span><span className="min-w-0">{names.length > 1 ? `${names[0]} and ${names.length - 1} ${names.length === 2 ? "other" : "others"}` : names[0]}</span></div>}
+                  {topNames.length > 0 && <div className="mt-3 flex items-center gap-3 pr-5 text-sm leading-relaxed text-hub-muted"><span className="flex shrink-0 -space-x-3">{topNames.slice(0, 3).map(name => <span key={name} className="rounded-full ring-2 ring-hub-surface">{hubPerson(name)?.photo_url ? <HubPhoto source={hubPerson(name)!.photo_url} alt={name} className="h-10 w-10 rounded-full object-cover object-top" fallback={<AgendaSpeakerAvatar name={name} />} /> : <AgendaSpeakerAvatar name={name} />}</span>)}{topNames.length > 3 && <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-hub-raised text-xs font-bold text-hub-action ring-2 ring-hub-surface">+{topNames.length - 3}</span>}</span><span className="min-w-0">{topNames.length > 1 ? `${topNames[0]} and ${topNames.length - 1} ${topNames.length === 2 ? "other" : "others"}` : topNames[0]}</span></div>}
                   <ChevronRight className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 text-hub-muted" />
                   {item.session.subSessions && item.session.subSessions.length > 0 && <div className="mt-4 space-y-4 border-t border-hub-border pt-4">
                     {item.session.subSessions.map(subSession => <div key={`${subSession.time}-${subSession.title}`} className="border-l-2 border-hub-border pl-3">
