@@ -7,7 +7,7 @@ import { agendaDays, agendaPhotos } from "@/data/agenda2026";
 import { agendaDayNumbers, currentOrNextDay, DAY_DATES, HUB_EVENT_SLUG, logisticsRow, PRE_SUMMIT_DAY, type HubAgendaItem, type HubDirectoryPerson, type HubProfile } from "@/lib/hub";
 import { findPersonBySlug, nameSlug, personSlug } from "@/lib/hubContacts";
 import { Button } from "@/components/ui/button";
-import { agendaItemSpeakers, groupNumber } from "@/lib/hubAgendaSpeakers";
+import { agendaItemSpeakers, groupNumber, isWorkshopItem } from "@/lib/hubAgendaSpeakers";
 import type { SummitLocation2026 } from "@/lib/locations2026";
 import { AgendaSpeakerAvatar, HubSessionPanel } from "./HubSessionPanel";
 import { HubPhoto } from "./HubPhoto";
@@ -24,7 +24,7 @@ export function HubAgenda({ profile, myItems, locations }: { profile: HubProfile
   // Facilitators link to Hub profiles only when the participant directory lists them (or it is the viewer).
   const { data: directory = [] } = useQuery({
     queryKey: ["hub-agenda-directory"],
-    enabled: myItems.some((item) => item.group?.facilitator),
+    enabled: myItems.some((item) => isWorkshopItem(item) && agendaItemSpeakers(item).length > 0),
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const all: HubDirectoryPerson[] = [];
@@ -90,7 +90,7 @@ export function HubAgenda({ profile, myItems, locations }: { profile: HubProfile
                     <div className="flex gap-2"><dt className="font-bold text-hub-foreground">Room</dt><dd>{item.group.room || "To be announced"}</dd></div>
                     <div className="flex gap-2"><dt className="font-bold text-hub-foreground">Facilitator</dt><dd>{names.length === 0 ? "To be announced" : names.map((name, index) => { const person = hubPerson(name); return <span key={name}>{index > 0 && ", "}{person ? <Link to={`/hub/people/${personSlug(person, linkable)}`} state={{ fromList: true }} className="relative z-10 font-semibold text-hub-action underline underline-offset-4 hover:text-hub-foreground">{name}</Link> : name}</span>; })}</dd></div>
                   </dl>}
-                  {names.length > 0 && <div className="mt-3 flex items-center gap-3 pr-5 text-sm leading-relaxed text-hub-muted"><span className="flex shrink-0 -space-x-3">{names.slice(0, 3).map(name => <span key={name} className="rounded-full ring-2 ring-hub-surface">{item.group && hubPerson(name)?.photo_url ? <HubPhoto source={hubPerson(name)!.photo_url} alt={name} className="h-10 w-10 rounded-full object-cover object-top" fallback={<AgendaSpeakerAvatar name={name} />} /> : <AgendaSpeakerAvatar name={name} />}</span>)}{names.length > 3 && <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-hub-raised text-xs font-bold text-hub-action ring-2 ring-hub-surface">+{names.length - 3}</span>}</span><span className="min-w-0">{names.length > 1 ? `${names[0]} and ${names.length - 1} ${names.length === 2 ? "other" : "others"}` : names[0]}</span></div>}
+                  {names.length > 0 && <div className="mt-3 flex items-center gap-3 pr-5 text-sm leading-relaxed text-hub-muted"><span className="flex shrink-0 -space-x-3">{names.slice(0, 3).map(name => <span key={name} className="rounded-full ring-2 ring-hub-surface">{isWorkshopItem(item) && hubPerson(name)?.photo_url ? <HubPhoto source={hubPerson(name)!.photo_url} alt={name} className="h-10 w-10 rounded-full object-cover object-top" fallback={<AgendaSpeakerAvatar name={name} />} /> : <AgendaSpeakerAvatar name={name} />}</span>)}{names.length > 3 && <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-hub-raised text-xs font-bold text-hub-action ring-2 ring-hub-surface">+{names.length - 3}</span>}</span><span className="min-w-0">{names.length > 1 ? `${names[0]} and ${names.length - 1} ${names.length === 2 ? "other" : "others"}` : names[0]}</span></div>}
                   <ChevronRight className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 text-hub-muted" />
                   {item.session.subSessions && item.session.subSessions.length > 0 && <div className="mt-4 space-y-4 border-t border-hub-border pt-4">
                     {item.session.subSessions.map(subSession => <div key={`${subSession.time}-${subSession.title}`} className="border-l-2 border-hub-border pl-3">
@@ -107,7 +107,7 @@ export function HubAgenda({ profile, myItems, locations }: { profile: HubProfile
         })}
       </div>
       {items.length === 0 && <div className="rounded-2xl border border-dashed border-hub-border p-10 text-center"><CalendarCheck className="mx-auto h-8 w-8 text-hub-muted" /><h2 className="mt-4 font-display text-xl">Nothing scheduled for you on this day</h2></div>}
-      {selectedItem && <HubSessionPanel key={selectedItem.key} item={selectedItem} location={locations.find(location => location.day_number === selectedItem.dayNumber)} onClose={() => setSelectedItem(null)} />}
+      {selectedItem && <HubSessionPanel key={selectedItem.key} item={selectedItem} location={locations.find(location => location.day_number === selectedItem.dayNumber)} hubPerson={hubPerson} profilePath={(person) => `/hub/people/${personSlug(person, linkable)}`} onClose={() => setSelectedItem(null)} />}
       <div className="mt-8 flex justify-center"><Button variant="ghost" onClick={() => window.print()} className="text-hub-muted hover:bg-hub-surface hover:text-hub-foreground">Print this day</Button></div>
     </div>
   );

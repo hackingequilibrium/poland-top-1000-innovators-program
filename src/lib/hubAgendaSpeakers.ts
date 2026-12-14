@@ -8,6 +8,9 @@ export const facilitatorNames = (text: string) => text.split(/\s*,\s*|\s+(?:and|
 /** "G1" or "1" → "1"; empty when the key carries no number. */
 export const groupNumber = (groupKey: string) => groupKey.replace(/\D/g, "");
 
+/** Workshops are a participant's group, a track, or a session marked as a workshop. */
+export const isWorkshopItem = (item: HubAgendaItem) => Boolean(item.group || item.track || item.session.sessionType === "workshop");
+
 /** Only names from this participant's own agenda item, never other workshop tracks. */
 export function agendaItemSpeakers(item: HubAgendaItem) {
   if (item.assignmentPending) return [];

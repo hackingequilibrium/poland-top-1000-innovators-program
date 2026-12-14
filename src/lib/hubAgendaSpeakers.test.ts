@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { facilitatorNames, groupNumber, agendaItemSpeakers } from "./hubAgendaSpeakers";
+import { isWorkshopItem, facilitatorNames, groupNumber, agendaItemSpeakers } from "./hubAgendaSpeakers";
 import type { HubAgendaItem } from "./hub";
 const base = { session: { details: ["Piotr D. Moncarz", "Maria Kaszyńska"], subSessions: [{ details: ["Bogdan Klich", "Piotr D. Moncarz"] }] } } as HubAgendaItem;
 test("session speakers include all names and nested keynote speakers once", () => {
@@ -23,4 +23,10 @@ test("the group label shows the group number", () => {
   assert.equal(groupNumber("G1"), "1");
   assert.equal(groupNumber("3"), "3");
   assert.equal(groupNumber("TTO"), "");
+});
+
+test("groups, tracks and workshop sessions count as workshops, plenaries do not", () => {
+  assert.equal(isWorkshopItem({ ...base, group: { facilitator: "Nico Fara" } as HubAgendaItem["group"] }), true);
+  assert.equal(isWorkshopItem({ session: { sessionType: "workshop", details: [] } } as unknown as HubAgendaItem), true);
+  assert.equal(isWorkshopItem(base), false);
 });

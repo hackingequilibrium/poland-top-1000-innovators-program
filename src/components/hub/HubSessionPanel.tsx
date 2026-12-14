@@ -1,11 +1,15 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { CalendarPlus, ChevronLeft, ChevronRight, Clock, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { agendaPhotos } from "@/data/agenda2026";
 import { speakerBios, speakerCards } from "@/components/top1000/Sections";
-import { agendaItemSpeakers, groupNumber } from "@/lib/hubAgendaSpeakers";
+import { agendaItemSpeakers, groupNumber, isWorkshopItem } from "@/lib/hubAgendaSpeakers";
+import { titleLine } from "@/lib/hubContacts";
+import type { HubDirectoryPerson } from "@/lib/hub";
+import { HubPhoto } from "./HubPhoto";
 import { agendaCalendar } from "@/lib/hubHome";
 import { DAY_DATES, sessionStartTimestamp, sessionEndTimestamp, type HubAgendaItem } from "@/lib/hub";
 import { safeExternalUrl, type SummitLocation2026 } from "@/lib/locations2026";
@@ -18,7 +22,12 @@ export function AgendaSpeakerAvatar({ name, large = false }: { name: string; lar
   </span>;
 }
 
-export function HubSessionPanel({ item, location, onClose }: { item: HubAgendaItem; location?: SummitLocation2026; onClose: () => void }) {
+type PanelPerson = Pick<HubDirectoryPerson, "id" | "first_name" | "last_name" | "title" | "affiliation" | "photo_url">;
+
+export function HubSessionPanel({ item, location, onClose, hubPerson, profilePath }: { item: HubAgendaItem; location?: SummitLocation2026; onClose: () => void; hubPerson?: (name: string) => PanelPerson | null; profilePath?: (person: PanelPerson) => string }) {
+  const navigate = useNavigate();
+  // Workshop speakers come from their Hub profile when the directory lists them, otherwise from the website.
+  const inHub = (name: string) => (isWorkshopItem(item) && hubPerson && profilePath ? hubPerson(name) : null);
   const mobile = useIsMobile();
   const [speaker, setSpeaker] = useState<string | null>(null);
   const title = item.group?.title || item.track?.title || item.session.title;
@@ -51,7 +60,7 @@ export function HubSessionPanel({ item, location, onClose }: { item: HubAgendaIt
           <p className="mt-3 flex items-start gap-2 text-sm"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-hub-muted" /><span>{venue}{maps && <> · <a href={maps} target="_blank" rel="noreferrer" className="font-bold text-hub-action underline underline-offset-4">Directions</a></>}</span></p>
           {(item.track?.note || item.session.subtitle) && <p className="mt-5 text-sm leading-relaxed text-hub-muted">{item.track?.note || item.session.subtitle}</p>}
           {item.session.subSessions?.map(sub => <div key={sub.title} className="mt-5 border-l-2 border-hub-border pl-3"><p className="text-xs font-bold text-hub-accent">{sub.time}</p><p className="mt-1 text-sm font-semibold">{sub.title}</p></div>)}
-          {names.length > 0 && <section className="mt-6 border-t border-hub-border pt-5"><h3 className="text-xs font-bold uppercase text-hub-muted">Speakers ({names.length})</h3><div className="mt-3 divide-y divide-hub-border">{names.map(name => <Button key={name} variant="ghost" onClick={() => setSpeaker(name)} className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-4 text-left text-hub-foreground hover:bg-hub hover:text-hub-foreground"><AgendaSpeakerAvatar name={name} /><span className="min-w-0 flex-1"><span className="block text-base font-bold">{name}</span>{speakerBios[name]?.role && <span className="mt-0.5 block text-sm font-normal leading-snug text-hub-muted">{speakerBios[name].role}</span>}</span><ChevronRight className="text-hub-muted" /></Button>)}</div></section>}
+          {names.length > 0 && <section className="mt-6 border-t border-hub-border pt-5"><h3 className="text-xs font-bold uppercase text-hub-muted">Speakers ({names.length})</h3><div className="mt-3 divide-y divide-hub-border">{names.map(name => { const person = inHub(name); const role = person ? titleLine(person) : speakerBios[name]?.role; return <Button key={name} variant="ghost" onClick={() => person ? navigate(profilePath!(person), { state: { fromList: true } }) : setSpeaker(name)} className="h-auto w-full justify-start gap-3 whitespace-normal rounded-none px-0 py-4 text-left text-hub-foreground hover:bg-hub hover:text-hub-foreground">{person?.photo_url ? <HubPhoto source={person.photo_url} alt={name} className="h-10 w-10 shrink-0 rounded-full object-cover object-top" fallback={<AgendaSpeakerAvatar name={name} />} /> : <AgendaSpeakerAvatar name={name} />}<span className="min-w-0 flex-1"><span className="block text-base font-bold">{name}</span>{role && <span className="mt-0.5 block text-sm font-normal leading-snug text-hub-muted">{role}</span>}</span><ChevronRight className="text-hub-muted" /></Button>; })}</div></section>}
           {item.group?.resources_url && safeExternalUrl(item.group.resources_url) && <a href={item.group.resources_url} target="_blank" rel="noreferrer" className="mt-5 inline-block text-sm font-bold text-hub-action underline">Preparation materials</a>}
         </>}
       </div>
