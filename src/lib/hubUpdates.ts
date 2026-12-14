@@ -139,12 +139,13 @@ export function speakerEmailRecipients<T extends { name: string; email: string |
 
 /**
  * The updates addressed to one participant: summit-wide ones, their roles, their days, their workshop groups
+ * (a session's group, or their group number G1–G4 / "any" for everyone who has a number)
  * and notices sent to them personally. Organizers can read every update, so their own Hub is filtered here too
  * and never shows another participant's personal notice.
  */
 export function updatesForParticipant<T extends Pick<HubAnnouncement, "target_type" | "target_value">>(
   updates: T[],
-  me: { personId: string; roles: string[]; accessDays: number[]; groupIds: string[] },
+  me: { personId: string; roles: string[]; accessDays: number[]; groupIds: string[]; workshopGroup?: string | null },
 ) {
   return updates.filter((update) => {
     switch (update.target_type) {
@@ -153,6 +154,7 @@ export function updatesForParticipant<T extends Pick<HubAnnouncement, "target_ty
       case "day": return me.accessDays.some((day) => String(day) === update.target_value);
       case "person": return update.target_value === me.personId;
       case "group": return me.groupIds.includes(update.target_value);
+      case "workshop_group": return Boolean(me.workshopGroup) && (update.target_value === "any" || update.target_value === me.workshopGroup);
       default: return false;
     }
   });

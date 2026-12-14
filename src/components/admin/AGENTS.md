@@ -13,3 +13,6 @@
 - Gala Dinner seating is its own admin section with admin-only tables (`gala_seating_tables_2026`, `gala_seating_guests_2026`); guests copy name and organization from a badge when added, so seating never edits badges. Move, swap and rector rules live in `src/lib/galaSeating.ts`; a swap is saved as one upsert because seats are unique per table.
 - Seating chart and labels print through the badge generator's off-screen portal (`badge-print-root`, pages marked `print-sheet`), each job setting its own US Letter page size.
 - Remaining participants follows the chart and VIP list, derived by `remainingParticipants` from active badges excluding VIP badge links and normalized names; paginate long lists so no participants are clipped.
+
+- Hub updates can target `workshop_group` (`any` or G1–G4, read from `hub_memberships.workshop_group`); the audience rule is repeated in `hub_can_view_announcement`, `hub_push_targets`, `hub_email_targets` and `updatesForParticipant`, so change all four together.
+- Emailing an update to its audience goes through the admin-only `hub-update-email` function and the `hub-update` template, which claims `hub_announcements.emailed_at` before sending so retries never email twice; recipients are signed-in audience members only.

@@ -97,7 +97,7 @@ export default function Hub() {
       setGroups((groupResult.data ?? []) as HubWorkshopGroup[]);
       // Organizers can read every update; their own Hub still shows only what is addressed to them.
       setAnnouncements(updatesForParticipant((announcementResult.data ?? []) as HubAnnouncement[], {
-        personId, roles: membershipResult.data.roles, accessDays: membershipResult.data.access_days,
+        personId, roles: membershipResult.data.roles, accessDays: membershipResult.data.access_days, workshopGroup: membershipResult.data.workshop_group,
         groupIds: (assignmentResult.data ?? []).filter((assignment) => assignment.person_id === personId).map((assignment) => assignment.group_id),
       }));
       setReadIds(new Set((readsResult.data ?? []).map((row) => row.announcement_id)));

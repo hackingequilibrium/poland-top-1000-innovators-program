@@ -88,3 +88,11 @@ test("an organizer's own Updates hold only what is addressed to them", async () 
   const mine = updatesForParticipant(all, { personId: "me", roles: ["speaker", "team"], accessDays: [1, 2], groupIds: ["g1"] });
   assert.deepEqual(mine.map((item) => item.id), ["everyone", "my-role", "my-day", "my-group", "my-match"]);
 });
+
+test("an update for people with a workshop group reaches only people who have one", async () => {
+  const { updatesForParticipant } = await import("./hubUpdates");
+  const all = [{ id: "any", target_type: "workshop_group", target_value: "any" }, { id: "g1", target_type: "workshop_group", target_value: "G1" }, { id: "g2", target_type: "workshop_group", target_value: "G2" }];
+  const base = { personId: "me", roles: ["participant"], accessDays: [1, 2], groupIds: [] };
+  assert.deepEqual(updatesForParticipant(all, { ...base, workshopGroup: "G2" }).map((item) => item.id), ["any", "g2"]);
+  assert.deepEqual(updatesForParticipant(all, { ...base, workshopGroup: null }).map((item) => item.id), []);
+});

@@ -415,6 +415,7 @@ export type Database = {
           category: string
           created_at: string
           created_by: string | null
+          emailed_at: string | null
           event_id: string
           expires_at: string | null
           id: string
@@ -439,6 +440,7 @@ export type Database = {
           category?: string
           created_at?: string
           created_by?: string | null
+          emailed_at?: string | null
           event_id: string
           expires_at?: string | null
           id?: string
@@ -462,6 +464,7 @@ export type Database = {
           category?: string
           created_at?: string
           created_by?: string | null
+          emailed_at?: string | null
           event_id?: string
           expires_at?: string | null
           id?: string
@@ -1889,6 +1892,14 @@ export type Database = {
           title: string
           verticals: string[]
           website: string
+        }[]
+      }
+      hub_email_targets: {
+        Args: { p_announcement_id: string }
+        Returns: {
+          email: string
+          first_name: string
+          person_id: string
         }[]
       }
       hub_is_active_member: { Args: { p_event_id: string }; Returns: boolean }

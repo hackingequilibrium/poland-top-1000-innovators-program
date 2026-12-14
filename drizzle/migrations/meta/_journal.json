@@ -274,6 +274,20 @@
       "when": 1797114405341,
       "tag": "0038_gala_seating_2026",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797229622729,
+      "tag": "0039_hub_update_workshop_group_audience_and_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797229692311,
+      "tag": "0040_hub_email_targets_signed_in_only",
+      "breakpoints": true
     }
   ]
 }
