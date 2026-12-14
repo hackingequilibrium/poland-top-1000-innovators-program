@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isWorkshopItem, facilitatorNames, groupNumber, agendaItemSpeakers } from "./hubAgendaSpeakers";
+import { speakerSessions, isWorkshopItem, facilitatorNames, groupNumber, agendaItemSpeakers } from "./hubAgendaSpeakers";
 import type { HubAgendaItem } from "./hub";
 const base = { session: { details: ["Piotr D. Moncarz", "Maria Kaszyńska"], subSessions: [{ details: ["Bogdan Klich", "Piotr D. Moncarz"] }] } } as HubAgendaItem;
 test("session speakers include all names and nested keynote speakers once", () => {
@@ -29,4 +29,11 @@ test("groups, tracks and workshop sessions count as workshops, plenaries do not"
   assert.equal(isWorkshopItem({ ...base, group: { facilitator: "Nico Fara" } as HubAgendaItem["group"] }), true);
   assert.equal(isWorkshopItem({ session: { sessionType: "workshop", details: [] } } as unknown as HubAgendaItem), true);
   assert.equal(isWorkshopItem(base), false);
+});
+
+test("a speaker's sessions cover plenaries, nested keynotes and workshops on the viewer's agenda only", () => {
+  const workshop = { session: { details: [] }, group: { facilitator: "Nico Fara, Bogdan Klich" } } as unknown as HubAgendaItem;
+  const other = { session: { details: ["Esther Wojcicki"] } } as unknown as HubAgendaItem;
+  assert.deepEqual(speakerSessions([base, other, workshop], "Bogdan Klich"), [base, workshop]);
+  assert.deepEqual(speakerSessions([base, other, workshop], "Someone Else"), []);
 });

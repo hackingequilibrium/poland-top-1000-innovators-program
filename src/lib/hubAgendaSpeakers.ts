@@ -20,3 +20,6 @@ export function agendaItemSpeakers(item: HubAgendaItem) {
   const nested = item.group || item.track ? [] : (item.session.subSessions ?? []).flatMap(session => session.details);
   return [...new Set([...names, ...nested].map(cleanAgendaName).filter(Boolean))];
 }
+
+/** Every session on this participant's own agenda where the person speaks or facilitates, in agenda order. */
+export const speakerSessions = (items: HubAgendaItem[], name: string) => items.filter(item => agendaItemSpeakers(item).includes(name));
