@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { WorkshopGroupLists } from "@/components/admin/WorkshopGroupLists";
 
 export function HubAssignments({ participants, blocks, groups, assignments, onRefresh }: {
   participants: AdminParticipant[]; blocks: HubWorkshopBlock[]; groups: HubWorkshopGroup[]; assignments: HubAssignment[]; onRefresh: () => Promise<void>;
@@ -94,6 +95,7 @@ export function HubAssignments({ participants, blocks, groups, assignments, onRe
   };
 
   return <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><div><CardTitle>Workshop Groups &amp; Assignments</CardTitle><p className="mt-1 text-sm text-muted-foreground">One active assignment per participant and block. Changes appear on My Agenda immediately.</p></div><div className="flex gap-2"><label><input type="file" accept=".csv,text/csv" className="hidden" onChange={(event) => void readImport(event.target.files?.[0])} /><span className="inline-flex h-9 cursor-pointer items-center rounded-md border bg-background px-3 text-sm font-medium"><Upload className="mr-2 h-4 w-4" /> Import CSV</span></label><Button variant="outline" size="sm" onClick={exportRoster}><Download /> Export roster</Button></div></div></CardHeader><CardContent className="space-y-6">
+    <WorkshopGroupLists blocks={blocks} groups={groups} participants={participants} />
     <div className="grid gap-3 sm:grid-cols-2"><div><Label htmlFor="assignment-block">Workshop block</Label><Select value={activeBlockId} onValueChange={setBlockId}><SelectTrigger id="assignment-block"><SelectValue /></SelectTrigger><SelectContent>{blocks.map((item) => <SelectItem key={item.id} value={item.id}>Day {item.day_number} · {item.block_key} · {item.time_label}</SelectItem>)}</SelectContent></Select></div><div className="flex items-end"><Button variant="outline" onClick={() => setCreating(true)} disabled={!block}><Plus /> Add group</Button></div></div>
     <p className="text-xs text-muted-foreground">Assignment CSV columns: email, block_id (for example D2-WORKSHOP-2A), group_id (for example B). Unknown people, groups, access violations, duplicates and full groups are rejected before import.</p>
     <div className="grid gap-3 sm:grid-cols-3">{blockGroups.map((group) => <div key={group.id} className={`rounded-lg border p-4 ${group.capacity && (counts[group.id] ?? 0) >= group.capacity ? "border-destructive" : ""}`}><p className="font-medium">{group.group_key} · {group.title}</p><p className="mt-2 text-2xl font-semibold">{counts[group.id] ?? 0}<span className="text-sm font-normal text-muted-foreground">{group.capacity ? ` / ${group.capacity}` : " assigned"}</span></p><p className="mt-1 text-xs text-muted-foreground">{group.room || "Room not set"}{group.facilitator ? ` · ${group.facilitator}` : ""}</p></div>)}</div>
