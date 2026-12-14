@@ -91,7 +91,8 @@ export default function Hub() {
       if (!personResult.data || !membershipResult.data) throw new Error("Your Hub profile could not be loaded.");
       if (membershipResult.data.account_status === "deactivated") throw new Error("This Hub account has been deactivated. Contact the summit team.");
       setProfile({ person: personResult.data as HubPerson, membership: membershipResult.data as HubMembership });
-      setAssignments((assignmentResult.data ?? []) as HubAssignment[]);
+      // Organizers can read every assignment; their own agenda shows only theirs.
+      setAssignments(((assignmentResult.data ?? []) as HubAssignment[]).filter((assignment) => assignment.person_id === personId));
       setBlocks((blockResult.data ?? []) as HubWorkshopBlock[]);
       setGroups((groupResult.data ?? []) as HubWorkshopGroup[]);
       // Organizers can read every update; their own Hub still shows only what is addressed to them.
