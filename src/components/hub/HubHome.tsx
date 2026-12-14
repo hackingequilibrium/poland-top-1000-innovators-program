@@ -101,7 +101,7 @@ export function HubHome({ profile, items, announcements, readIds, meet, location
   const nextDay = next ? relativeDay(DAY_DATES[next.dayNumber], now, event.timezone) : null;
   const nextLocation = next ? locations.find((candidate) => candidate.day_number === next.dayNumber) : undefined;
   const first = useMemo(() => items.filter((item) => item.dayNumber >= 1 && !item.session.transport).sort((a, b) => (startOf(a) ?? 0) - (startOf(b) ?? 0))[0] ?? null, [items]);
-  const workshop = items.find((item) => item.assignment && item.dayNumber === selectedDay) ?? items.find((item) => item.assignment);
+  const groupNumber = /^G(\d)$/i.exec(membership.workshop_group?.trim() ?? "")?.[1];
   const pinned = pinnedUpdates(announcements, now);
   // A pinned update already has its own row, so the "new" banner points to something else.
   const unreadUpdate = bannerUpdate(announcements.filter((update) => !pinned.includes(update)), readIds);
@@ -382,9 +382,7 @@ export function HubHome({ profile, items, announcements, readIds, meet, location
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hub-raised text-[hsl(var(--hub-action))]"><Layers className="h-5 w-5" aria-hidden="true" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-base font-bold">Workshop group</span>
-            <span className="mt-0.5 block text-sm text-hub-muted">{workshop
-              ? `${workshop.group?.title || "Assigned"} · ${shortDayLabel(DAY_DATES[workshop.dayNumber])}, ${workshop.session.time}${workshop.group?.room ? ` · ${workshop.group.room}` : ""}`
-              : "Not assigned yet"}</span>
+            <span className="mt-0.5 block text-sm text-hub-muted">{groupNumber ? `Group ${groupNumber}` : "Not assigned yet"}</span>
           </span>
         </button>}
 
