@@ -1,11 +1,16 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { Bus, CalendarCheck, Coffee, Utensils, ChevronRight } from "lucide-react";
 import { agendaDays, agendaPhotos } from "@/data/agenda2026";
-import { agendaDayNumbers, currentOrNextDay, DAY_DATES, logisticsRow, PRE_SUMMIT_DAY, type HubAgendaItem, type HubProfile } from "@/lib/hub";
+import { agendaDayNumbers, currentOrNextDay, DAY_DATES, HUB_EVENT_SLUG, logisticsRow, PRE_SUMMIT_DAY, type HubAgendaItem, type HubDirectoryPerson, type HubProfile } from "@/lib/hub";
+import { findPersonBySlug, nameSlug, personSlug } from "@/lib/hubContacts";
 import { Button } from "@/components/ui/button";
-import { agendaItemSpeakers } from "@/lib/hubAgendaSpeakers";
+import { agendaItemSpeakers, groupNumber } from "@/lib/hubAgendaSpeakers";
 import type { SummitLocation2026 } from "@/lib/locations2026";
 import { AgendaSpeakerAvatar, HubSessionPanel } from "./HubSessionPanel";
+import { HubPhoto } from "./HubPhoto";
 
 const LOGISTICS_ICONS = { bus: Bus, break: Coffee, lunch: Utensils };
 const startLabel = (time: string) => time.split("–")[0].replace(/\s*(AM|PM)$/, "");
@@ -16,6 +21,24 @@ export function HubAgenda({ profile, myItems, locations }: { profile: HubProfile
   const [selectedDay, setSelectedDay] = useState(currentOrNextDay(days));
   const day = [PRE_SUMMIT_DAY, ...agendaDays].find((candidate) => candidate.id === `day-${selectedDay}`);
   const items = myItems.filter((item) => item.dayNumber === selectedDay);
+  // Facilitators link to Hub profiles only when the participant directory lists them (or it is the viewer).
+  const { data: directory = [] } = useQuery({
+    queryKey: ["hub-agenda-directory"],
+    enabled: myItems.some((item) => item.group?.facilitator),
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const all: HubDirectoryPerson[] = [];
+      for (let offset = 0; offset < 1000; offset += 100) {
+        const { data, error } = await supabase.rpc("hub_directory", { p_event_slug: HUB_EVENT_SLUG, p_search: "", p_role: "", p_day: null, p_limit: 100, p_offset: offset });
+        if (error) throw error;
+        all.push(...(data ?? []));
+        if (!data || data.length < 100) break;
+      }
+      return all;
+    },
+  });
+  const linkable = [...directory.filter((person) => person.id !== profile.person.id), profile.person];
+  const hubPerson = (name: string) => findPersonBySlug(linkable, nameSlug({ first_name: name, last_name: "" }));
 
   return (
     <div>
@@ -52,11 +75,12 @@ export function HubAgenda({ profile, myItems, locations }: { profile: HubProfile
                   <p className="mt-3 text-sm leading-relaxed text-hub-muted">Your workshop group, room and facilitator will appear here once the organizers assign you.</p>
                 </div>
               ) : (
-                <Button variant="ghost" aria-label={`View session: ${item.group?.title || item.track?.title || item.session.title}`} onClick={() => setSelectedItem(item)} className={`relative block h-auto min-w-0 w-full whitespace-normal rounded-lg border bg-hub-surface p-4 text-left text-hub-foreground hover:bg-hub-surface hover:text-hub-foreground sm:p-5 ${selectedItem?.key === item.key ? "border-hub-action ring-4 ring-hub-raised" : "border-hub-border"}`}>
+                <div className={`relative min-w-0 rounded-lg border bg-hub-surface p-4 text-left text-hub-foreground sm:p-5 ${selectedItem?.key === item.key ? "border-hub-action ring-4 ring-hub-raised" : "border-hub-border"}`}>
+                  <button type="button" aria-label={`View session: ${item.group?.title || item.track?.title || item.session.title}`} onClick={() => setSelectedItem(item)} className="absolute inset-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hub-action print:hidden" />
                   {(item.role || item.group) && <div className="flex flex-wrap items-center gap-2">
                     {item.role === "speaking" && <span className="rounded-full bg-[hsl(var(--hub-soft-red))] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-hub-accent">You’re speaking</span>}
                     {item.role === "facilitating" && <span className="rounded-full bg-[hsl(var(--hub-soft-red))] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-hub-accent">Facilitating</span>}
-                    {item.group && <span className="rounded-full border border-hub-border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-hub-muted">Your group</span>}
+                    {item.group && <span className="rounded-full border border-hub-border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-hub-muted">{groupNumber(item.group.group_key) ? `Your group: ${groupNumber(item.group.group_key)}` : "Your group"}</span>}
                   </div>}
                   <h2 className={`font-display text-xl font-semibold leading-snug ${item.role || item.group ? "mt-2" : ""}`}>{item.group?.title || item.track?.title || item.session.title}</h2>
                   <p className="mt-1 text-sm text-hub-muted">{item.session.time}</p>
@@ -64,10 +88,10 @@ export function HubAgenda({ profile, myItems, locations }: { profile: HubProfile
                   {!item.group && !item.track && item.session.subtitle && <p className="mt-2 text-sm text-hub-muted">{item.session.subtitle}</p>}
                   {item.group && <dl className="mt-3 space-y-1 text-sm text-hub-muted">
                     <div className="flex gap-2"><dt className="font-bold text-hub-foreground">Room</dt><dd>{item.group.room || "To be announced"}</dd></div>
-                    <div className="flex gap-2"><dt className="font-bold text-hub-foreground">Facilitator</dt><dd>{item.group.facilitator || "To be announced"}</dd></div>
+                    <div className="flex gap-2"><dt className="font-bold text-hub-foreground">Facilitator</dt><dd>{names.length === 0 ? "To be announced" : names.map((name, index) => { const person = hubPerson(name); return <span key={name}>{index > 0 && ", "}{person ? <Link to={`/hub/people/${personSlug(person, linkable)}`} state={{ fromList: true }} className="relative z-10 font-semibold text-hub-action underline underline-offset-4 hover:text-hub-foreground">{name}</Link> : name}</span>; })}</dd></div>
                   </dl>}
-                  {names.length > 0 && <div className="mt-3 flex items-center gap-3 pr-5 text-sm leading-relaxed text-hub-muted"><span className="flex shrink-0 -space-x-3">{names.slice(0, 3).map(name => <span key={name} className="rounded-full ring-2 ring-hub-surface"><AgendaSpeakerAvatar name={name} /></span>)}{names.length > 3 && <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-hub-raised text-xs font-bold text-hub-action ring-2 ring-hub-surface">+{names.length - 3}</span>}</span><span className="min-w-0">{names.length > 1 ? `${names[0]} and ${names.length - 1} ${names.length === 2 ? "other" : "others"}` : names[0]}</span></div>}
-                  <ChevronRight className="absolute right-3 top-1/2 h-4 w-4 text-hub-muted" />
+                  {names.length > 0 && <div className="mt-3 flex items-center gap-3 pr-5 text-sm leading-relaxed text-hub-muted"><span className="flex shrink-0 -space-x-3">{names.slice(0, 3).map(name => <span key={name} className="rounded-full ring-2 ring-hub-surface">{item.group && hubPerson(name)?.photo_url ? <HubPhoto source={hubPerson(name)!.photo_url} alt={name} className="h-10 w-10 rounded-full object-cover object-top" fallback={<AgendaSpeakerAvatar name={name} />} /> : <AgendaSpeakerAvatar name={name} />}</span>)}{names.length > 3 && <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-hub-raised text-xs font-bold text-hub-action ring-2 ring-hub-surface">+{names.length - 3}</span>}</span><span className="min-w-0">{names.length > 1 ? `${names[0]} and ${names.length - 1} ${names.length === 2 ? "other" : "others"}` : names[0]}</span></div>}
+                  <ChevronRight className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 text-hub-muted" />
                   {item.session.subSessions && item.session.subSessions.length > 0 && <div className="mt-4 space-y-4 border-t border-hub-border pt-4">
                     {item.session.subSessions.map(subSession => <div key={`${subSession.time}-${subSession.title}`} className="border-l-2 border-hub-border pl-3">
                       <p className="text-xs font-bold text-hub-accent">{subSession.time}</p>
@@ -76,7 +100,7 @@ export function HubAgenda({ profile, myItems, locations }: { profile: HubProfile
                     </div>)}
                   </div>}
                   {item.group?.resources_url && <p className="mt-3 text-sm font-bold text-hub-action">Preparation materials available</p>}
-                </Button>
+                </div>
               )}
             </article>
           );

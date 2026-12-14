@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { agendaPhotos } from "@/data/agenda2026";
 import { speakerBios, speakerCards } from "@/components/top1000/Sections";
-import { agendaItemSpeakers } from "@/lib/hubAgendaSpeakers";
+import { agendaItemSpeakers, groupNumber } from "@/lib/hubAgendaSpeakers";
 import { agendaCalendar } from "@/lib/hubHome";
 import { DAY_DATES, sessionStartTimestamp, sessionEndTimestamp, type HubAgendaItem } from "@/lib/hub";
 import { safeExternalUrl, type SummitLocation2026 } from "@/lib/locations2026";
@@ -45,7 +45,7 @@ export function HubSessionPanel({ item, location, onClose }: { item: HubAgendaIt
           <Button variant="outline" onClick={() => setSpeaker(null)} className="mt-3 h-auto w-full justify-between whitespace-normal border-hub-border bg-hub-surface p-4 text-left text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground"><span><span className="block font-bold">{title}</span><span className="mt-1 block text-xs font-normal text-hub-muted">{date} · {item.session.time}</span></span><ChevronRight /></Button>
           {info?.bio.length ? <><h3 className="mt-7 text-xs font-bold uppercase text-hub-muted">About</h3><div className="mt-3 space-y-3 text-sm leading-relaxed text-hub-muted">{info.bio.map(p => <p key={p}>{p}</p>)}</div></> : null}
         </> : <>
-          <span className="inline-block rounded-full bg-hub-raised px-3 py-1 text-xs font-bold text-hub-action">{item.group || item.track ? "Workshop · Your group" : item.session.sessionType === "workshop" ? "Workshop · All participants" : "Plenary · Everyone"}</span>
+          <span className="inline-block rounded-full bg-hub-raised px-3 py-1 text-xs font-bold text-hub-action">{item.group && groupNumber(item.group.group_key) ? `Workshop · Your group: ${groupNumber(item.group.group_key)}` : item.group || item.track ? "Workshop · Your group" : item.session.sessionType === "workshop" ? "Workshop · All participants" : "Plenary · Everyone"}</span>
           <SheetTitle className="mt-5 font-display text-2xl leading-snug text-hub-foreground">{title}</SheetTitle>
           <p className="mt-4 flex items-start gap-2 text-sm"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-hub-muted" />{date} · {item.session.time}</p>
           <p className="mt-3 flex items-start gap-2 text-sm"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-hub-muted" /><span>{venue}{maps && <> · <a href={maps} target="_blank" rel="noreferrer" className="font-bold text-hub-action underline underline-offset-4">Directions</a></>}</span></p>
