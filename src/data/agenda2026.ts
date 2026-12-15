@@ -470,7 +470,8 @@ export const agendaDays: AgendaDay[] = [
       },
       {
         "time": "11:50 AM–12:10 PM",
-        "title": "Intellectual Property: From Disclosure to Protection",
+        "title": "IP as a Living Asset: How Patents and Data Work Together to Create Commercial Value",
+        "sessionType": "presentation",
         "subtitle": "Plenary session · All participants",
         "details": [
           "Soody Tronson"

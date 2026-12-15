@@ -277,7 +277,7 @@ test('Day 2: the morning order after Designing Your Innovation Journey', () => {
     '10:45–11:05 AM | Building a Silicon Valley Legend',
     '11:05–11:35 AM | Semiconductors Sovereignty',
     '11:35–11:50 AM | Bringing Polish History to Light – Digitization of the Hoover Institution Collections',
-    '11:50 AM–12:10 PM | Intellectual Property: From Disclosure to Protection',
+    '11:50 AM–12:10 PM | IP as a Living Asset: How Patents and Data Work Together to Create Commercial Value',
     '12:10–1:05 PM | Networking Lunch',
   ]);
   const semi = day.sessions.find(session => session.title === 'Semiconductors Sovereignty');
@@ -301,7 +301,7 @@ test('Day 2: Building a Silicon Valley Legend takes the 10:45 slot and Hoover di
 test('Day 2: the Intellectual Property plenary runs 20 minutes', () => {
   const day = agendaDays.find(day => day.id === 'day-2');
   assert.ok(day);
-  const session = day.sessions.find(s => s.title === 'Intellectual Property: From Disclosure to Protection');
+  const session = day.sessions.find(s => s.title === 'IP as a Living Asset: How Patents and Data Work Together to Create Commercial Value');
   assert.ok(session);
   assert.equal(session.time, '11:50 AM–12:10 PM');
   assert.deepEqual(session.details, ['Soody Tronson']);

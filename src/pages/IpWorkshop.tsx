@@ -138,7 +138,7 @@ const IpWorkshop = () => {
             IP Workshop Sign-Up
           </h1>
           <p className="text-center font-inter font-light text-sm md:text-base text-white/80 mb-0.5 leading-snug">
-            Intellectual Property: From Disclosure to Protection — with Soody Tronson
+            IP as a Living Asset: How Patents and Data Work Together to Create Commercial Value — with Soody Tronson
           </p>
           <p className="text-center font-inter font-light text-sm text-summit-accent mb-10">
             Tuesday, December 15, 2026 · Stanford University
