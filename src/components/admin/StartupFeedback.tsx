@@ -1,10 +1,11 @@
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
+import { closestCenter, DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, Download, Loader2, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Download, GripVertical, Loader2, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { HUB_EVENT_ID } from "@/lib/hub";
-import { feedbackCounts, startupFeedbackCsv, type FeedbackAuthor, type HubStartup, type StartupFeedback as Note } from "@/lib/hubStartups";
+import { feedbackCounts, reorderStartups, startupFeedbackCsv, type FeedbackAuthor, type HubStartup, type StartupFeedback as Note } from "@/lib/hubStartups";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,6 +30,21 @@ const QUERY_KEY = ["admin-startup-feedback"];
 const when = (value: string) => new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 type Field = "name" | "presenters" | "summary";
 
+function DraggableStartupRow({ startup, disabled, first, last, move, children }: { startup: HubStartup; disabled: boolean; first: boolean; last: boolean; move: (direction: -1 | 1) => void; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging, transform } = useDraggable({ id: startup.id, disabled });
+  const { setNodeRef: setDropRef, isOver } = useDroppable({ id: startup.id, disabled });
+  const label = startup.name || `Startup ${startup.position}`;
+  return <TableRow ref={node => { setNodeRef(node); setDropRef(node); }} className={isOver ? "bg-muted outline outline-2 outline-primary" : ""} style={{ opacity: isDragging ? 0.5 : 1, transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined }}>
+    <TableCell><div className="flex items-center gap-1">
+      <Button ref={setActivatorNodeRef} size="icon" variant="ghost" disabled={disabled} {...attributes} {...listeners} aria-label={`Drag ${label} to reorder`} className="touch-none cursor-grab active:cursor-grabbing"><GripVertical /></Button>
+      <div className="flex flex-col">
+        <Button size="icon" variant="ghost" className="h-6 w-6" disabled={disabled || first} aria-label={`Move ${label} up`} onClick={() => move(-1)}><ArrowUp className="h-3 w-3" /></Button>
+        <Button size="icon" variant="ghost" className="h-6 w-6" disabled={disabled || last} aria-label={`Move ${label} down`} onClick={() => move(1)}><ArrowDown className="h-3 w-3" /></Button>
+      </div>
+    </div></TableCell>{children}
+  </TableRow>;
+}
+
 /** Organizer-only: edit the startups participants can give feedback on, read every note and export them. */
 export function StartupFeedback() {
   const queryClient = useQueryClient();
@@ -50,13 +66,30 @@ export function StartupFeedback() {
   const [importRows, setImportRows] = useState<StartupImportRow[]>([]);
   const [importError, setImportError] = useState("");
   const [importFile, setImportFile] = useState("");
+  const [pendingOrder, setPendingOrder] = useState<HubStartup[] | null>(null);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
-  const startups = data?.startups ?? [];
+  const startups = pendingOrder ?? data?.startups ?? [];
   const notes = (data?.notes ?? []).filter((note) => startups.some((startup) => startup.id === note.startup_id));
   const counts = feedbackCounts(notes);
   const authorById = new Map((data?.authors ?? []).map((author) => [author.id, author]));
   const named = startups.filter((startup) => startup.name.trim()).length;
   const reload = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY });
+  const moveStartup = async (movingId: string, targetId: string) => {
+    if (busy || isFetching || pendingOrder) return;
+    const next = reorderStartups(startups, movingId, targetId);
+    if (next === startups) return;
+    setBusy(true); setPendingOrder(next);
+    try {
+      const { error } = await supabase.rpc("hub_reorder_startups", { p_event_id: HUB_EVENT_ID, p_ordered_ids: next.map(row => row.id), p_expected_ids: startups.map(row => row.id) });
+      if (error) throw error;
+      await Promise.all([reload(), queryClient.invalidateQueries({ queryKey: ["hub-startups"] })]);
+      toast.success("Startup order saved. Feedback kept with each startup.");
+    } catch {
+      toast.error("Couldn’t save the order. Refresh and try again; your feedback is unchanged.");
+      await reload();
+    } finally { setPendingOrder(null); setBusy(false); }
+  };
   const downloadTemplate = () => {
     const url = URL.createObjectURL(new Blob([startupTemplateCsv()], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "top1000-startups-template.csv"; anchor.click(); URL.revokeObjectURL(url);
@@ -123,7 +156,7 @@ export function StartupFeedback() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2"><Checkbox id="startup-export-names" checked={includeNames} onCheckedChange={(checked) => setIncludeNames(checked === true)} /><Label htmlFor="startup-export-names" className="text-sm font-normal">Include who wrote it</Label></div>
         <Button size="sm" variant="outline" disabled={busy || !notes.length} onClick={() => void exportCsv()}><Download /> Export feedback (.csv)</Button>
-        <Button size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}><RefreshCw /> Refresh</Button>
+        <Button size="sm" variant="outline" disabled={busy || isFetching} onClick={() => void refetch()}><RefreshCw /> Refresh</Button>
       </div>
     </CardHeader>
     <CardContent className="space-y-5">
@@ -148,22 +181,24 @@ export function StartupFeedback() {
       </section>
       {isLoading && <div className="flex justify-center py-10" role="status"><Loader2 className="animate-spin" /></div>}
       {isError && <p className="py-8 text-center text-sm text-destructive">Startup feedback could not be loaded. Use Refresh to try again.</p>}
-      {data && <div className="overflow-x-auto"><Table>
-        <TableHeader><TableRow><TableHead className="w-12">No.</TableHead><TableHead className="min-w-[200px]">Startup name</TableHead><TableHead className="min-w-[200px]">Presenters</TableHead><TableHead className="min-w-[260px]">Short summary</TableHead><TableHead>Feedback</TableHead><TableHead className="w-10" /></TableRow></TableHeader>
-        <TableBody>{startups.map((startup) => {
+      {data && <><p className="text-sm text-muted-foreground">Drag the grip beside a startup to rearrange the list, or use the up/down buttons. Order saves automatically and is also used in the Hub. No. follows the new order; use the current numbers for future CSV updates. Feedback stays with its startup.</p>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => { if (over) void moveStartup(String(active.id), String(over.id)); }}>
+      <div className="overflow-x-auto"><Table aria-label="Startup order">
+        <TableHeader><TableRow><TableHead className="w-24">Order</TableHead><TableHead className="w-12">No.</TableHead><TableHead className="min-w-[200px]">Startup name</TableHead><TableHead className="min-w-[200px]">Presenters</TableHead><TableHead className="min-w-[260px]">Short summary</TableHead><TableHead>Feedback</TableHead><TableHead className="w-10" /></TableRow></TableHeader>
+        <TableBody>{startups.map((startup, index) => {
           const count = counts.get(startup.id) ?? 0;
           const isOpen = expanded === startup.id;
           const label = startup.name || `Startup ${startup.position}`;
           return <Fragment key={startup.id}>
-            <TableRow>
+            <DraggableStartupRow startup={startup} disabled={busy || isFetching} first={index === 0} last={index === startups.length - 1} move={direction => void moveStartup(startup.id, startups[index + direction].id)}>
               <TableCell className="font-medium">{startup.position}</TableCell>
-              <TableCell><Input key={startup.name} aria-label={`Name of startup ${startup.position}`} defaultValue={startup.name} maxLength={200} placeholder="Not named yet" onBlur={(event) => void saveField(startup, "name", event.target.value)} /></TableCell>
-              <TableCell><Input key={startup.presenters} aria-label={`Presenters of startup ${startup.position}`} defaultValue={startup.presenters} maxLength={500} onBlur={(event) => void saveField(startup, "presenters", event.target.value)} /></TableCell>
-              <TableCell><Textarea key={startup.summary} aria-label={`Summary of startup ${startup.position}`} defaultValue={startup.summary} maxLength={2000} rows={1} className="min-h-10" onBlur={(event) => void saveField(startup, "summary", event.target.value)} /></TableCell>
+              <TableCell><Input key={startup.name} disabled={busy} aria-label={`Name of startup ${startup.position}`} defaultValue={startup.name} maxLength={200} placeholder="Not named yet" onBlur={(event) => void saveField(startup, "name", event.target.value)} /></TableCell>
+              <TableCell><Input key={startup.presenters} disabled={busy} aria-label={`Presenters of startup ${startup.position}`} defaultValue={startup.presenters} maxLength={500} onBlur={(event) => void saveField(startup, "presenters", event.target.value)} /></TableCell>
+              <TableCell><Textarea key={startup.summary} disabled={busy} aria-label={`Summary of startup ${startup.position}`} defaultValue={startup.summary} maxLength={2000} rows={1} className="min-h-10" onBlur={(event) => void saveField(startup, "summary", event.target.value)} /></TableCell>
               <TableCell>{count > 0 ? <Button size="sm" variant="ghost" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : startup.id)}>{isOpen ? <ChevronDown /> : <ChevronRight />} {count} {count === 1 ? "note" : "notes"}</Button> : <span className="px-3 text-sm text-muted-foreground">None yet</span>}</TableCell>
-              <TableCell>{count === 0 && <Button size="icon" variant="ghost" aria-label={`Remove ${label}`} title="Remove" onClick={() => void remove(startup)}><Trash2 /></Button>}</TableCell>
-            </TableRow>
-            {isOpen && <TableRow className="bg-muted/40 hover:bg-muted/40"><TableCell /><TableCell colSpan={5}><ul className="space-y-4 py-2" aria-label={`Feedback for ${label}`}>{notes.filter((note) => note.startup_id === startup.id).sort((a, b) => a.updated_at.localeCompare(b.updated_at)).map((note) => {
+              <TableCell>{count === 0 && <Button size="icon" variant="ghost" disabled={busy} aria-label={`Remove ${label}`} title="Remove" onClick={() => void remove(startup)}><Trash2 /></Button>}</TableCell>
+            </DraggableStartupRow>
+            {isOpen && <TableRow className="bg-muted/40 hover:bg-muted/40"><TableCell /><TableCell /><TableCell colSpan={5}><ul className="space-y-4 py-2" aria-label={`Feedback for ${label}`}>{notes.filter((note) => note.startup_id === startup.id).sort((a, b) => a.updated_at.localeCompare(b.updated_at)).map((note) => {
               const author = authorById.get(note.person_id);
               return <li key={note.id}>
                 <p className="text-sm font-medium">{author ? `${author.first_name} ${author.last_name}`.trim() : "Unknown participant"}<span className="font-normal text-muted-foreground">{author && [author.title, author.affiliation].filter(Boolean).length ? ` · ${[author.title, author.affiliation].filter(Boolean).join(", ")}` : ""} · {when(note.updated_at)}</span></p>
@@ -172,7 +207,7 @@ export function StartupFeedback() {
             })}</ul></TableCell></TableRow>}
           </Fragment>;
         })}</TableBody>
-      </Table></div>}
+      </Table></div></DndContext></>}
       {data && <Button size="sm" variant="outline" disabled={busy} onClick={() => void add()}><Plus /> Add startup</Button>}
     </CardContent>
   </Card>;

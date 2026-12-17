@@ -105,3 +105,4 @@
 - [x] Rename Bogdan Klich’s Gala keynote across the shared agenda; verified in the running public agenda.
 
 - [x] Add startup CSV template and validated upload preview; preserve feedback (9 tests passed; browser checked with simulated data, not a signed-in live import).
+- [x] Add saved drag-and-drop startup ordering, preserving feedback and Hub order (11 tests passed; browser dragging, reload, arrows and failed-save recovery checked with simulated data, not a signed-in live save).

@@ -10,6 +10,18 @@ export type FeedbackAuthor = { id: string; first_name: string; last_name: string
 
 const plain = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+/** Move a startup, not its feedback; reuse the existing numbered slots. */
+export function reorderStartups<T extends HubStartup>(startups: T[], movingId: string, targetId: string): T[] {
+  const ordered = [...startups].sort((a, b) => a.position - b.position);
+  const from = ordered.findIndex(row => row.id === movingId);
+  const to = ordered.findIndex(row => row.id === targetId);
+  if (from < 0 || to < 0 || from === to) return startups;
+  const slots = ordered.map(row => row.position);
+  const [moving] = ordered.splice(from, 1);
+  ordered.splice(to, 0, moving);
+  return ordered.map((row, index) => ({ ...row, position: slots[index] }));
+}
+
 /** Participants see a startup only once it has a name; empty slots stay with the organizers. */
 export function listedStartups<T extends HubStartup>(startups: T[], search = ""): T[] {
   const query = plain(search.trim());

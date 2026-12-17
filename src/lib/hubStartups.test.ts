@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { feedbackAction, feedbackCounts, listedStartups, startupFeedbackCsv, STARTUP_FEEDBACK_MAX, STARTUP_FEEDBACK_NOTICE } from "./hubStartups";
+import { feedbackAction, feedbackCounts, listedStartups, reorderStartups, startupFeedbackCsv, STARTUP_FEEDBACK_MAX, STARTUP_FEEDBACK_NOTICE } from "./hubStartups";
 
 const startups = [
   { id: "b", position: 2, name: "Żuraw Robotics", presenters: "Jan Nowak", summary: "" },
@@ -13,6 +13,24 @@ const feedback = [
   { id: "3", startup_id: "a", person_id: "p2", feedback: "Talk to hospitals", updated_at: "2026-12-17T11:00:00Z" },
 ];
 const authors = [{ id: "p1", first_name: "Agata", last_name: "Braja", title: "Director", affiliation: "PolSV", email: "a@x.org" }];
+
+test("dragging moves startups in both directions and preserves identity, content and feedback", () => {
+  const before = structuredClone(startups);
+  const moved = reorderStartups(startups, "a", "c");
+  assert.deepEqual(moved.map(row => [row.id, row.position]), [["b", 1], ["c", 2], ["a", 3]]);
+  assert.deepEqual(listedStartups(moved).map(row => row.id), ["b", "a"]);
+  assert.equal(moved.find(row => row.id === "a")?.name, "Alpha Bio");
+  assert.match(startupFeedbackCsv(moved, feedback, authors), /"3","Alpha Bio","Ewa Lis"/);
+  assert.deepEqual(reorderStartups(moved, "a", "b").map(row => row.id), ["a", "b", "c"]);
+  assert.deepEqual(startups, before);
+});
+
+test("reordering retains gaps in slot numbers and ignores cancelled or invalid moves", () => {
+  const gapped = [startups[2], { ...startups[0], position: 8 }];
+  assert.deepEqual(reorderStartups(gapped, "b", "a").map(row => [row.id, row.position]), [["b", 1], ["a", 8]]);
+  assert.equal(reorderStartups(startups, "a", "a"), startups);
+  assert.equal(reorderStartups(startups, "missing", "a"), startups);
+});
 
 test("participants see only named startups, in slot order, searchable by name or presenter", () => {
   assert.deepEqual(listedStartups(startups).map((startup) => startup.id), ["a", "b"]);

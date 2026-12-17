@@ -2044,6 +2044,14 @@ export type Database = {
         Args: { p_assignment_id: string }
         Returns: undefined
       }
+      hub_reorder_startups: {
+        Args: {
+          p_event_id: string
+          p_expected_ids: string[]
+          p_ordered_ids: string[]
+        }
+        Returns: undefined
+      }
       hub_request_deletion: {
         Args: { p_cancel?: boolean; p_event_slug: string }
         Returns: undefined
