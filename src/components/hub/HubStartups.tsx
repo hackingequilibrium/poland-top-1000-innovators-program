@@ -66,7 +66,7 @@ export function HubStartups({ personId }: { personId: string }) {
   return (
     <div className="mx-auto w-full max-w-[760px]">
       <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Startups</h1>
-      <p className="mt-3 text-hub-muted" role="status">{all.length > 0 ? `Feedback given for ${done} of ${all.length} · ` : ""}share your advice with each team — only the organizers read it</p>
+      <p className="mt-3 text-hub-muted" role="status">{all.length > 0 ? `Feedback given for ${done} of ${all.length} · ` : ""}Share your feedback with each team</p>
 
       {isLoading && <div className="mt-12 flex justify-center" role="status"><Loader2 className="h-6 w-6 animate-spin text-hub-muted" /></div>}
       {isError && <div className="mt-8 rounded-2xl border border-hub-border bg-hub-surface p-8 text-center"><p className="text-sm text-hub-muted">The startups could not be loaded.</p><Button variant="outline" onClick={() => void refetch()} className="mt-4 rounded-lg border-hub-border bg-hub-surface font-bold text-hub-foreground hover:bg-hub-raised hover:text-hub-foreground">Try again</Button></div>}
