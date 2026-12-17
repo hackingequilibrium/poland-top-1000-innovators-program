@@ -288,6 +288,13 @@
       "when": 1797229692311,
       "tag": "0040_hub_email_targets_signed_in_only",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797476756269,
+      "tag": "0041_hub_startup_feedback",
+      "breakpoints": true
     }
   ]
 }

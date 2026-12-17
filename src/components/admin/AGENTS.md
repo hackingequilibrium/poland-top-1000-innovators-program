@@ -17,3 +17,5 @@
 - Hub updates can target `workshop_group` (`any` or G1–G4, read from `hub_memberships.workshop_group`); the audience rule is repeated in `hub_can_view_announcement`, `hub_push_targets`, `hub_email_targets` and `updatesForParticipant`, so change all four together.
 - Emailing an update to its audience goes through the admin-only `hub-update-email` function and the `hub-update` template, which claims `hub_announcements.emailed_at` before sending so retries never email twice; recipients are signed-in audience members only.
 - Printable workshop group lists (Hub → Workshop assignments) are built by `groupRosters` and `workshopSheets` in `src/lib/workshopLists.ts`: people come from the group number on active badges plus Hub-only participants with a group, not from Hub assignments, so guests without a Hub account are listed; they print through the same off-screen portal as badges.
+
+- Startup feedback is its own top-level admin section (`StartupFeedback.tsx`): fields save on blur, a startup with feedback cannot be deleted (clear its name to hide it), and the export re-reads everything in pages before building the file.

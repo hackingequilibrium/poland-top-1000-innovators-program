@@ -18,6 +18,7 @@ import { SpeakerCardDownloads } from '@/components/admin/SpeakerCardDownloads';
 import { HubAdmin } from '@/components/admin/HubAdmin';
 import { Badges } from '@/components/admin/Badges';
 import { GalaSeating } from '@/components/admin/GalaSeating';
+import { StartupFeedback } from '@/components/admin/StartupFeedback';
 import type { TicketRegistration } from '@/lib/ticketInvoices';
 
 interface Submission {
@@ -945,6 +946,9 @@ const Admin = () => {
             <TabsTrigger value="badges" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
               Badges
             </TabsTrigger>
+            <TabsTrigger value="startup-feedback" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
+              Startup feedback
+            </TabsTrigger>
             <TabsTrigger value="gala-seating" className="rounded-md justify-start w-full text-left data-[state=active]:bg-[#C70828] data-[state=active]:text-white text-muted-foreground hover:text-foreground">
               Gala Dinner seating
             </TabsTrigger>
@@ -1004,6 +1008,9 @@ const Admin = () => {
             </TabsContent>
             <TabsContent value="badges" className="mt-0">
               <Badges />
+            </TabsContent>
+            <TabsContent value="startup-feedback" className="mt-0">
+              <StartupFeedback />
             </TabsContent>
             <TabsContent value="gala-seating" className="mt-0">
               <GalaSeating />

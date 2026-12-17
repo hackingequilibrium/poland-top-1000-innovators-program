@@ -13,6 +13,7 @@ import { HubHome } from "@/components/hub/HubHome";
 import { HubAgenda } from "@/components/hub/HubAgenda";
 import { HubPeople } from "@/components/hub/HubPeople";
 import { HubUpdates } from "@/components/hub/HubUpdates";
+import { HubStartups } from "@/components/hub/HubStartups";
 import { HubProfile } from "@/components/hub/HubProfileHome";
 import { HubLegal } from "@/components/hub/HubLegal";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export default function Hub() {
   const activeView: HubView = peopleMatch ? "people" : view;
   const profileSlug = peopleMatch?.[1] ? decodeURIComponent(peopleMatch[1]) : null;
   // Links such as /hub/agenda (used in updates and emails) open the matching screen.
-  const linkedView = location.pathname.match(/^\/hub\/(agenda|updates|profile)\/?$/)?.[1] as HubView | undefined;
+  const linkedView = location.pathname.match(/^\/hub\/(agenda|startups|updates|profile)\/?$/)?.[1] as HubView | undefined;
   useEffect(() => {
     if (!linkedView) return;
     setView(linkedView);
@@ -177,6 +178,7 @@ export default function Hub() {
         {activeView === "home" && <HubHome profile={profile} items={myItems} announcements={announcements} readIds={readIds} meet={meet} locations={locations} event={eventDates} onNavigate={changeView} onEditProfile={() => changeView("profile", true)} />}
         {activeView === "agenda" && <HubAgenda profile={profile} myItems={myItems} locations={locations} />}
         {activeView === "people" && <HubPeople me={profile} slug={profileSlug} meet={meet} onMeetChange={loadMeet} onClose={() => { if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1); else navigate("/hub/people", { replace: true }); }} onCompleteProfile={() => changeView("profile", true)} onOpenPrivacy={() => changeView("profile")} />}
+        {activeView === "startups" && <HubStartups personId={profile.person.id} />}
         {activeView === "updates" && <HubUpdates announcements={announcements} readIds={readIds} event={eventDates} onNavigate={changeView} onRead={(id) => setReadIds((current) => new Set([...current, id]))} />}
         {activeView === "profile" && <HubProfile profile={profile} editing={profileEditing} onEditingChange={setProfileEditing} onSaved={() => load(false)} onDirtyChange={setProfileDirty} onSignOut={() => void signOut()} pushVersion={pushVersion} />}
       </HubShell>

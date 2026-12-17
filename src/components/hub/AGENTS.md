@@ -17,3 +17,5 @@
 - The home-screen manifest and touch icon are added by Hub.tsx while the Hub is open, not in index.html, so the public site is not installable as the Hub.
 
 - A workshop group's `facilitator` text is split into people by `facilitatorNames` (hubAgendaSpeakers.ts); facilitator names on a card open the session panel on that speaker; the People link appears only when the loaded directory (or the viewer) has that exact name, so hidden people are never linked. The card is a div with a stretched button so those links are not nested inside a button.
+
+- Startup feedback: `hub_startups` (admin-edited, listed to participants only once named) and `hub_startup_feedback` (one row per startup and person; RLS lets a participant read and write only their own, admins read all). Listing, save/remove and export rules plus the participant notice wording live in `src/lib/hubStartups.ts`; never add a participant-facing read of other people's notes or counts.

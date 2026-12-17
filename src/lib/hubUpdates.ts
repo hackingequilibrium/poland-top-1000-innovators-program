@@ -94,7 +94,7 @@ export function messageParts(message: string) {
 export const plainMessage = (message: string) => messageParts(message).map((part) => part.text).join("");
 
 const HUB_HOSTS = ["top1000.polsv.org"];
-const HUB_VIEWS = ["home", "agenda", "people", "updates", "profile"] as const;
+const HUB_VIEWS = ["home", "agenda", "people", "startups", "updates", "profile"] as const;
 
 /** A link that points at a Hub screen opens inside the Hub instead of a new tab. */
 export function hubViewFromLink(link: string, currentHost = ""): (typeof HUB_VIEWS)[number] | null {

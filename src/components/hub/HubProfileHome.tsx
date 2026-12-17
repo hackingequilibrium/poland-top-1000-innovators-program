@@ -78,14 +78,15 @@ export function HubProfile({ profile, editing, onEditingChange, onSaved, onDirty
   };
   const download = async () => {
     setBusy("download");
-    const [meet, saved, assignments] = await Promise.all([
+    const [meet, saved, assignments, startupFeedback] = await Promise.all([
       supabase.rpc("hub_meet_overview", { p_event_slug: HUB_EVENT_SLUG }),
       supabase.from("hub_saved_contacts").select("contact_person_id").eq("event_id", HUB_EVENT_ID).eq("owner_person_id", person.id),
       supabase.from("hub_assignments").select("*").eq("event_id", HUB_EVENT_ID).eq("person_id", person.id),
+      supabase.from("hub_startup_feedback").select("startup_id,feedback,created_at,updated_at").eq("person_id", person.id),
     ]);
     setBusy(null);
-    if (meet.error || saved.error || assignments.error) { toast.error("Couldn’t prepare your data. Please try again."); return; }
-    const data = buildMyDataExport({ person, membership, exportedAt: new Date().toISOString(), meetingRequests: meet.data ?? [], savedContacts: (saved.data ?? []).map((row) => row.contact_person_id), assignments: assignments.data ?? [] });
+    if (meet.error || saved.error || assignments.error || startupFeedback.error) { toast.error("Couldn’t prepare your data. Please try again."); return; }
+    const data = buildMyDataExport({ person, membership, exportedAt: new Date().toISOString(), meetingRequests: meet.data ?? [], savedContacts: (saved.data ?? []).map((row) => row.contact_person_id), assignments: assignments.data ?? [], startupFeedback: startupFeedback.data ?? [] });
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const anchor = document.createElement("a");
     anchor.href = url; anchor.download = "top1000-hub-my-data.json";

@@ -1106,6 +1106,91 @@ export type Database = {
           },
         ]
       }
+      hub_startup_feedback: {
+        Row: {
+          created_at: string
+          feedback: string
+          id: string
+          person_id: string
+          startup_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          feedback: string
+          id?: string
+          person_id: string
+          startup_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          feedback?: string
+          id?: string
+          person_id?: string
+          startup_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_startup_feedback_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "hub_people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_startup_feedback_startup_id_fkey"
+            columns: ["startup_id"]
+            isOneToOne: false
+            referencedRelation: "hub_startups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_startups: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          name: string
+          position: number
+          presenters: string
+          summary: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          name?: string
+          position: number
+          presenters?: string
+          summary?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          name?: string
+          position?: number
+          presenters?: string
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_startups_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "hub_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hub_workshop_blocks: {
         Row: {
           block_key: string

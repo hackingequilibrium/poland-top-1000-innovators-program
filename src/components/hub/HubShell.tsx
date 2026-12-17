@@ -1,17 +1,18 @@
 import "@fontsource/manrope/700.css";
 import "@fontsource/manrope/800.css";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Bell, CalendarDays, Home, LogOut, UserRound, Users } from "lucide-react";
+import { Bell, CalendarDays, Home, LogOut, Rocket, UserRound, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { HubPhoto } from "@/components/hub/HubPhoto";
 import polsvLogo from "@/assets/polsv-logo-color-dark-bg.svg.asset.json";
 
-export type HubView = "home" | "agenda" | "people" | "updates" | "profile";
+export type HubView = "home" | "agenda" | "people" | "startups" | "updates" | "profile";
 const NAVIGATION = [
   { id: "home" as const, label: "Home", icon: Home },
   { id: "agenda" as const, label: "Agenda", icon: CalendarDays },
   { id: "people" as const, label: "People", icon: Users },
+  { id: "startups" as const, label: "Startups", icon: Rocket },
   { id: "updates" as const, label: "Updates", icon: Bell },
   { id: "profile" as const, label: "Profile", icon: UserRound },
 ];
@@ -46,6 +47,6 @@ export function HubShell({ active, onChange, unread, requests = 0, name, photoUr
       </div>
     </header>
     <main className={`mx-auto w-full max-w-6xl px-5 pb-28 sm:px-8 lg:pb-16 lg:pt-9 ${active === "home" ? "pt-2" : "pt-6"} ${active === "people" ? "hub-people-main" : ""}`}>{children}</main>
-    <nav aria-label="Mobile Hub navigation" className="hub-tabbar fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-hub-border bg-hub-surface pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 lg:hidden">{NAVIGATION.map(({id,label,icon:Icon}) => <Button key={id} variant="ghost" onClick={() => onChange(id)} aria-current={active === id ? "page" : undefined} className={`relative h-14 flex-col gap-1 rounded-none px-0 text-xs ${active === id ? "text-hub-accent" : "text-hub-muted"}`}><span className="relative"><Icon className="!h-6 !w-6" />{badge(id) > 0 && <span className="absolute -right-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-hub-accent px-1 text-[10px] font-bold leading-none text-white" aria-label={badgeLabel(id)}>{badge(id) > 99 ? "99+" : badge(id)}</span>}</span>{label}</Button>)}</nav>
+    <nav aria-label="Mobile Hub navigation" className="hub-tabbar fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 border-t border-hub-border bg-hub-surface pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 lg:hidden">{NAVIGATION.map(({id,label,icon:Icon}) => <Button key={id} variant="ghost" onClick={() => onChange(id)} aria-current={active === id ? "page" : undefined} className={`relative h-14 flex-col gap-1 rounded-none px-0 text-[11px] ${active === id ? "text-hub-accent" : "text-hub-muted"}`}><span className="relative"><Icon className="!h-6 !w-6" />{badge(id) > 0 && <span className="absolute -right-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-hub-accent px-1 text-[10px] font-bold leading-none text-white" aria-label={badgeLabel(id)}>{badge(id) > 99 ? "99+" : badge(id)}</span>}</span>{label}</Button>)}</nav>
   </div>;
 }
