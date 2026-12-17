@@ -1,6 +1,6 @@
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, Download, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, Loader2, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { HUB_EVENT_ID } from "@/lib/hub";
@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { parseStartupImport, startupTemplateCsv, type StartupImportRow } from "@/lib/startupImport";
 
 const PAGE = 1000;
 /** Reads every row, a page at a time, so the list and the export are never cut short. */
@@ -45,6 +46,10 @@ export function StartupFeedback() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [includeNames, setIncludeNames] = useState(true);
   const [busy, setBusy] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [importRows, setImportRows] = useState<StartupImportRow[]>([]);
+  const [importError, setImportError] = useState("");
+  const [importFile, setImportFile] = useState("");
 
   const startups = data?.startups ?? [];
   const notes = (data?.notes ?? []).filter((note) => startups.some((startup) => startup.id === note.startup_id));
@@ -52,6 +57,34 @@ export function StartupFeedback() {
   const authorById = new Map((data?.authors ?? []).map((author) => [author.id, author]));
   const named = startups.filter((startup) => startup.name.trim()).length;
   const reload = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY });
+  const downloadTemplate = () => {
+    const url = URL.createObjectURL(new Blob([startupTemplateCsv()], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = "top1000-startups-template.csv"; anchor.click(); URL.revokeObjectURL(url);
+  };
+  const previewFile = async (file: File) => {
+    setImportRows([]); setImportError(""); setImportFile(file.name);
+    setBusy(true);
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error("Choose a CSV file smaller than 2 MB.");
+      setImportRows(parseStartupImport(await file.text()));
+    } catch (error) { setImportError(error instanceof Error ? error.message : "Couldn’t read that file. Please try again."); }
+    finally { setBusy(false); }
+  };
+  const importStartups = async () => {
+    setBusy(true); setImportError("");
+    try {
+      const fresh = await refetch();
+      if (fresh.isError || !fresh.data) throw new Error("Couldn’t check the current startups. Nothing was imported. Try again.");
+      const existing = new Map(fresh.data.startups.map(startup => [startup.position, startup]));
+      const payload = importRows.map(row => ({ ...row, event_id: HUB_EVENT_ID, ...(existing.has(row.position) ? { id: existing.get(row.position)!.id } : {}) }));
+      const { error } = await supabase.from("hub_startups").upsert(payload, { onConflict: "event_id,position", defaultToNull: false });
+      if (error) throw new Error("Couldn’t import the startups. Nothing was saved. Please try again.");
+      toast.success(`${importRows.length} startups imported. Existing feedback kept.`);
+      setImportRows([]); setImportFile("");
+      await reload();
+    } catch (error) { setImportError(error instanceof Error ? error.message : "Couldn’t import the startups. Please try again."); }
+    finally { setBusy(false); }
+  };
 
   const saveField = async (startup: HubStartup, field: Field, value: string) => {
     const next = value.trim();
@@ -95,6 +128,24 @@ export function StartupFeedback() {
     </CardHeader>
     <CardContent className="space-y-5">
       <p className="text-sm text-muted-foreground">A startup appears in the Hub as soon as it has a name; empty slots stay hidden. Changes save when you leave a field. Each participant can leave one note per startup and edit it later. Only admins can read the notes, and participants are told their feedback is passed on to the startup with their name.</p>
+      <section aria-label="Import startups" className="space-y-3 rounded-lg border p-4">
+        <h3 className="font-medium">Import startups from a spreadsheet</h3>
+        <p className="text-sm text-muted-foreground">Download the 40-slot template, fill in startup names and optional presenters and summaries, then save as CSV and upload. No. matches an existing slot: filled rows replace its details, including blank optional fields, but keep all feedback. Empty rows are skipped. Review before confirming.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={downloadTemplate}><Download /> Download CSV template</Button>
+          <Button size="sm" variant="outline" disabled={busy || !data} onClick={() => fileInput.current?.click()}><Upload /> Upload startups CSV</Button>
+          <input ref={fileInput} type="file" accept=".csv,text/csv" aria-label="Startup CSV file" className="sr-only" disabled={busy || !data} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void previewFile(file); }} />
+        </div>
+        {importError && <p role="alert" className="text-sm text-destructive">{importError}</p>}
+        {importRows.length > 0 && <div className="space-y-3">
+          <p className="text-sm font-medium">Preview: {importFile} · {importRows.length} startups · {importRows.filter(row => startups.some(startup => startup.position === row.position)).length} existing slots to update</p>
+          <div className="max-h-80 overflow-auto"><Table>
+            <TableHeader><TableRow><TableHead>No.</TableHead><TableHead>Startup name</TableHead><TableHead>Presenters</TableHead><TableHead>Short summary</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+            <TableBody>{importRows.map(row => <TableRow key={row.position}><TableCell>{row.position}</TableCell><TableCell>{row.name}</TableCell><TableCell>{row.presenters}</TableCell><TableCell className="whitespace-pre-line">{row.summary}</TableCell><TableCell>{startups.some(startup => startup.position === row.position) ? "Update slot" : "Add slot"}</TableCell></TableRow>)}</TableBody>
+          </Table></div>
+          <div className="flex gap-2"><Button size="sm" disabled={busy} onClick={() => void importStartups()}>{busy ? <Loader2 className="animate-spin" /> : <Upload />} Confirm import ({importRows.length})</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => { setImportRows([]); setImportFile(""); setImportError(""); }}>Cancel import</Button></div>
+        </div>}
+      </section>
       {isLoading && <div className="flex justify-center py-10" role="status"><Loader2 className="animate-spin" /></div>}
       {isError && <p className="py-8 text-center text-sm text-destructive">Startup feedback could not be loaded. Use Refresh to try again.</p>}
       {data && <div className="overflow-x-auto"><Table>

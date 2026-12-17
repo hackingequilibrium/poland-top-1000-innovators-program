@@ -103,3 +103,5 @@
 
 - [x] Automatically refresh the new-person notice in Badges; badge matching tests pass (live admin notice not exercised).
 - [x] Rename Bogdan Klich’s Gala keynote across the shared agenda; verified in the running public agenda.
+
+- [x] Add startup CSV template and validated upload preview; preserve feedback (9 tests passed; browser checked with simulated data, not a signed-in live import).
